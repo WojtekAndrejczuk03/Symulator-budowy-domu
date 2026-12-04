@@ -189,6 +189,17 @@ namespace HouseBuilder.EditorTools
             label.color = Color.white;
             label.rectTransform.sizeDelta = new Vector2(10f, 2f);
 
+            var guidesObject = new GameObject("GuideLines", typeof(MeshFilter), typeof(MeshRenderer));
+            guidesObject.transform.SetParent(toolObject.transform, false);
+            guidesObject.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            var guides = guidesObject.AddComponent<GuideLinesView>();
+            var guidesSerialized = new SerializedObject(guides);
+            guidesSerialized.FindProperty("_lineMaterial").objectReferenceValue =
+                GetOrCreateMaterial("GuideLine", UnlitShader, new Color(0.55f, 0.8f, 1f));
+            guidesSerialized.FindProperty("_alignedMaterial").objectReferenceValue =
+                GetOrCreateMaterial("GuideLineAligned", UnlitShader, new Color(1f, 0.95f, 0.35f));
+            guidesSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             var tool = toolObject.AddComponent<FoundationTool>();
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
@@ -196,6 +207,7 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshRenderer>();
             serialized.FindProperty("_dimensionsLabel").objectReferenceValue = label;
+            serialized.FindProperty("_guides").objectReferenceValue = guides;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

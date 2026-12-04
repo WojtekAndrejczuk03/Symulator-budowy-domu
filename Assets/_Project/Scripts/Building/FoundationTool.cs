@@ -1,5 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
+using HouseBuilder.View;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,7 +10,8 @@ namespace HouseBuilder.Building
     /// <summary>
     /// Draws the foundation with rectangles: the first left click picks one corner,
     /// the second click the opposite corner. Ctrl on the second click subtracts the
-    /// rectangle instead of adding it. Right click or Esc cancels.
+    /// rectangle instead of adding it. Right click or Esc cancels. While drawing, guide
+    /// lines extend the edges of the existing footprint.
     /// </summary>
     public class FoundationTool : MonoBehaviour
     {
@@ -20,6 +22,7 @@ namespace HouseBuilder.Building
         [Header("Preview")]
         [SerializeField] private Renderer _preview;
         [SerializeField] private TMP_Text _dimensionsLabel;
+        [SerializeField] private GuideLinesView _guides;
         [SerializeField] private Color _addColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private Color _removeColor = new Color(0.95f, 0.25f, 0.2f, 0.45f);
         [SerializeField] private float _labelHeight = 0.5f;
@@ -35,14 +38,58 @@ namespace HouseBuilder.Building
         private Vector2Int _start;
         private Vector2Int _end;
 
+        // Guides of the footprint on the floor being drawn; refreshed when the building changes.
+        private GuideLines _guideLines;
+        private bool _hasFootprint;
+        private CellRect _footprintBounds;
+
         // The click that captures the mouse must not start a rectangle, so clicks count
         // only if the mouse was already captured in the previous frame.
         private bool _cursorWasLocked;
 
         private void Awake()
         {
+            if (!HasAllReferences())
+            {
+                enabled = false;
+                return;
+            }
+
             _propertyBlock = new MaterialPropertyBlock();
             SetPreviewVisible(false);
+        }
+
+        // A scene built by an older version of the scene builder may miss newer references.
+        private bool HasAllReferences()
+        {
+            bool ok = _controller != null && _cursor != null && _camera != null
+                      && _preview != null && _dimensionsLabel != null && _guides != null;
+            if (!ok)
+            {
+                Debug.LogError("FoundationTool: brakuje referencji w scenie. Przebuduj scenę: " +
+                               "HouseBuilder → Utwórz scenę testową.", this);
+            }
+
+            return ok;
+        }
+
+        // Start, not Awake: the controller creates the building data in its Awake.
+        private void Start()
+        {
+            if (!enabled)
+            {
+                return;
+            }
+
+            _controller.Building.BuildingChanged += OnBuildingChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (_controller != null && _controller.Building != null)
+            {
+                _controller.Building.BuildingChanged -= OnBuildingChanged;
+            }
         }
 
         private void Update()
@@ -85,6 +132,23 @@ namespace HouseBuilder.Building
             _floor = _cursor.ActiveFloor;
             _start = _cursor.Cell;
             _end = _start;
+            RefreshGuides();
+        }
+
+        // Undo / redo while drawing changes the footprint the guides come from.
+        private void OnBuildingChanged(int floor)
+        {
+            if (_isDrawing && floor == _floor)
+            {
+                RefreshGuides();
+            }
+        }
+
+        private void RefreshGuides()
+        {
+            FloorData floor = _controller.Building.GetFloor(_floor);
+            _guideLines = GuideLines.FromCells(floor.Cells);
+            _hasFootprint = CellRect.TryGetBounds(floor.Cells, out _footprintBounds);
         }
 
         private void Commit(bool subtract)
@@ -125,12 +189,25 @@ namespace HouseBuilder.Building
             label.position = rect.WorldCenter(height + _labelHeight);
             label.rotation = Quaternion.LookRotation(label.position - _camera.transform.position);
             _dimensionsLabel.text = $"{rect.WidthMeters:0.##} × {rect.DepthMeters:0.##} m";
+
+            if (_hasFootprint)
+            {
+                _guides.Show(_guideLines, _footprintBounds, rect, _floor);
+            }
+            else
+            {
+                _guides.Hide();
+            }
         }
 
         private void SetPreviewVisible(bool visible)
         {
             _preview.gameObject.SetActive(visible);
             _dimensionsLabel.gameObject.SetActive(visible);
+            if (!visible)
+            {
+                _guides.Hide();
+            }
         }
     }
 }

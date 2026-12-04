@@ -67,6 +67,21 @@ namespace HouseBuilder.Tests
         }
 
         [Test]
+        public void TryGetBounds_CoversAllCells()
+        {
+            var cells = new[] { new Vector2Int(4, 1), new Vector2Int(2, 6), new Vector2Int(3, 3) };
+
+            Assert.IsTrue(CellRect.TryGetBounds(cells, out CellRect bounds));
+            Assert.AreEqual(CellRect.FromCorners(new Vector2Int(2, 1), new Vector2Int(4, 6)), bounds);
+        }
+
+        [Test]
+        public void TryGetBounds_NoCells_ReturnsFalse()
+        {
+            Assert.IsFalse(CellRect.TryGetBounds(new Vector2Int[0], out _));
+        }
+
+        [Test]
         public void WorldCenter_IsMiddleOfCoveredArea()
         {
             CellRect rect = CellRect.FromCorners(new Vector2Int(2, 0), new Vector2Int(3, 2));

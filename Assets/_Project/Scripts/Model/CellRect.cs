@@ -28,6 +28,26 @@ namespace HouseBuilder.Model
             return new CellRect(Vector2Int.Min(a, b), Vector2Int.Max(a, b));
         }
 
+        /// <summary>
+        /// Smallest rectangle containing all the cells. Returns false if there are no cells.
+        /// </summary>
+        public static bool TryGetBounds(IEnumerable<Vector2Int> cells, out CellRect bounds)
+        {
+            bool any = false;
+            Vector2Int min = default;
+            Vector2Int max = default;
+
+            foreach (Vector2Int cell in cells)
+            {
+                min = any ? Vector2Int.Min(min, cell) : cell;
+                max = any ? Vector2Int.Max(max, cell) : cell;
+                any = true;
+            }
+
+            bounds = new CellRect(min, max);
+            return any;
+        }
+
         /// <summary>Number of cells along X.</summary>
         public int Width => Max.x - Min.x + 1;
 

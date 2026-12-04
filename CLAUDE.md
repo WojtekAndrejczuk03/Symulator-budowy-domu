@@ -91,7 +91,7 @@ docs/
 ## Postęp (MVP do 20 grudnia 2026)
 
 - [x] Kontroler FPP, siatka, GridCursor (scena testowa: menu `HouseBuilder → Utwórz scenę testową`)
-- [ ] Fundament (dodaj/odejmij prostokąt, linie pomocnicze, wymiary)
+- [x] Fundament (dodaj/odejmij prostokąt, linie pomocnicze, wymiary)
 - [ ] Ściany zewnętrzne z obrysu, ściany wewnętrzne, gumka, undo/redo
 - [ ] Okna i drzwi, drugie piętro, schody
 - [ ] Dach płaski i dwuspadowy

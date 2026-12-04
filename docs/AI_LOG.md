@@ -58,3 +58,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** testy z konsoli nie ruszyły przy otwartym edytorze, więc poszły z Test Runnera; ręczny import TMP Essential Resources; podana przez AI przewidywana liczba testów była błędna (63 zamiast 55).
 - **Czas:** około 1 h.
 - **Commit:** `feat: rysowanie fundamentu prostokątami`.
+
+## 2026-12-04 — Linie pomocnicze fundamentu (krok 2)
+
+- **Cel:** podczas rysowania prostokąta przedłużać krawędzie istniejącej płyty, żeby łatwo wyrównać nowy prostokąt do starego.
+- **Narzędzie:** Claude Code (praca samodzielna w czasie przerwy).
+- **Kluczowe prompty:** „możesz działać i zrobić jakieś dodatkowe rzeczy, idę na przerwę”.
+- **Co AI zrobiło dobrze:** linie liczone w modelu z obrysu (`GuideLines`, testy), linia, na której leży bok prostokąta, podświetlona na żółto; przy otwartym edytorze sprawdziło kompilację kompilatorem z instalacji Unity i odpaliło testy logiki własnym runnerem na Mono z Unity; po zgłoszeniu błędu znalazło przyczynę w logu edytora.
+- **Co trzeba było poprawić ręcznie:** scena została zbudowana starą wersją buildera (menu kliknięte przed rekompilacją), przez co narzędzie wywalało się na starcie; AI dodało sprawdzanie referencji z czytelnym komunikatem, a scenę trzeba było przebudować.
+- **Czas:** około 0,5 h.
+- **Commit:** `feat: linie pomocnicze przy rysowaniu fundamentu`.
