@@ -48,3 +48,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** pierwsze uruchomienie testów z konsoli nie poszło, bo edytor był otwarty; trzeba go było zamknąć. Unity przy okazji zaktualizowało ustawienia URP (osobny commit).
 - **Czas:** około 0,5 h.
 - **Commit:** `feat: model danych domu i CommandStack z cofaniem`.
+
+## 2026-12-04 — Narzędzie fundamentu (krok 1)
+
+- **Cel:** rysowanie fundamentu prostokątami z dwóch kliknięć (dodaj, Ctrl = odejmij), podgląd z wymiarami, płyta fundamentu na scenie, cofnij / ponów pod Ctrl+Z / Ctrl+Y.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** „zróbmy narzędzie fundamentu”, akceptacja planu z podziałem na dwa kroki (linie pomocnicze osobno) i płytą 0,15 m.
+- **Co AI zrobiło dobrze:** `CellRect` i `OutlineService` jako czysta logika z testami (obrys od razu do wykorzystania przy ścianach zewnętrznych); widok odbudowuje tylko zmienioną kondygnację; zauważyło, że siatka i kursor muszą leżeć na wierzchu płyty, żeby podświetlenie nie rozjeżdżało się z liniami; klik łapiący mysz nie zaczyna prostokąta.
+- **Co trzeba było poprawić ręcznie:** testy z konsoli nie ruszyły przy otwartym edytorze, więc poszły z Test Runnera; ręczny import TMP Essential Resources; podana przez AI przewidywana liczba testów była błędna (63 zamiast 55).
+- **Czas:** około 1 h.
+- **Commit:** `feat: rysowanie fundamentu prostokątami`.

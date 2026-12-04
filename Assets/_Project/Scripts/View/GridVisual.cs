@@ -32,6 +32,9 @@ namespace HouseBuilder.View
 
         private void BuildMesh()
         {
+            // The grid lies on the ground floor surface (top of the foundation slab),
+            // the same plane the grid cursor aims at.
+            float height = GridMath.FloorElevation(0) + _heightOffset;
             int size = GridSettings.PlotSize;
             float length = size * GridSettings.CellSize;
             int lineCount = (size + 1) * 2;
@@ -45,12 +48,12 @@ namespace HouseBuilder.View
                 float offset = i * GridSettings.CellSize;
 
                 // Line along Z at x = offset.
-                vertices[v++] = new Vector3(offset, _heightOffset, 0f);
-                vertices[v++] = new Vector3(offset, _heightOffset, length);
+                vertices[v++] = new Vector3(offset, height, 0f);
+                vertices[v++] = new Vector3(offset, height, length);
 
                 // Line along X at z = offset.
-                vertices[v++] = new Vector3(0f, _heightOffset, offset);
-                vertices[v++] = new Vector3(length, _heightOffset, offset);
+                vertices[v++] = new Vector3(0f, height, offset);
+                vertices[v++] = new Vector3(length, height, offset);
             }
 
             for (int i = 0; i < indices.Length; i++)

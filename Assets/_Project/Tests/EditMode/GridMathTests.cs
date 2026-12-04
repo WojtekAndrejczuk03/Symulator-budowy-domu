@@ -34,11 +34,11 @@ namespace HouseBuilder.Tests
             Assert.AreEqual(cell, GridMath.WorldToCell(GridMath.CellCenter(cell, 0f)));
         }
 
-        [TestCase(0, 0f)]
-        [TestCase(1, 3f)]
-        public void FloorElevation_IsFloorTimesFloorHeight(int floor, float expected)
+        [TestCase(0, 0.15f)]
+        [TestCase(1, 3.15f)]
+        public void FloorElevation_IsTopOfSlabOfTheStorey(int floor, float expected)
         {
-            Assert.AreEqual(expected, GridMath.FloorElevation(floor));
+            Assert.AreEqual(expected, GridMath.FloorElevation(floor), 1e-5f);
         }
 
         [TestCase(0, 0, true)]

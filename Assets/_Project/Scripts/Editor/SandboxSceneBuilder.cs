@@ -2,6 +2,7 @@ using HouseBuilder.Building;
 using HouseBuilder.Model;
 using HouseBuilder.Player;
 using HouseBuilder.View;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace HouseBuilder.EditorTools
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
         private const string MaterialsFolder = "Assets/_Project/Materials";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
+        private const string TmpResourcesFolder = "Assets/TextMesh Pro";
 
         private const string LitShader = "Universal Render Pipeline/Lit";
         private const string UnlitShader = "Universal Render Pipeline/Unlit";
@@ -31,6 +33,7 @@ namespace HouseBuilder.EditorTools
         private const float PlayerRadius = 0.3f;
         private const float EyeHeight = 1.65f;
         private const float EdgeMarkerThickness = 0.08f;
+        private const float DimensionsFontSize = 4f;
 
         [MenuItem("HouseBuilder/Utwórz scenę testową")]
         public static void Build()
@@ -44,6 +47,13 @@ namespace HouseBuilder.EditorTools
                 !EditorUtility.DisplayDialog("Scena testowa",
                     $"Scena {ScenePath} już istnieje. Zbudować ją od nowa?", "Tak", "Anuluj"))
             {
+                return;
+            }
+
+            if (!AssetDatabase.IsValidFolder(TmpResourcesFolder))
+            {
+                Debug.LogError("Brak zasobów TextMeshPro. Kliknij Window → TextMeshPro → " +
+                               "Import TMP Essential Resources i uruchom budowanie sceny ponownie.");
                 return;
             }
 
@@ -63,7 +73,9 @@ namespace HouseBuilder.EditorTools
             CreateGround(plotCenter, plotLength);
             CreateGrid();
             Camera playerCamera = CreatePlayer(inputActions, plotCenter);
-            CreateGridCursor(playerCamera);
+            GridCursor gridCursor = CreateGridCursor(playerCamera);
+            BuildToolController controller = CreateBuilding();
+            CreateFoundationTool(controller, gridCursor, playerCamera);
             CreateCrosshair();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -121,7 +133,7 @@ namespace HouseBuilder.EditorTools
             return camera;
         }
 
-        private static void CreateGridCursor(Camera playerCamera)
+        private static GridCursor CreateGridCursor(Camera playerCamera)
         {
             var cursorRoot = new GameObject("GridCursor");
 
@@ -141,6 +153,49 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_cellHighlight").objectReferenceValue = cellHighlight.transform;
             serialized.FindProperty("_edgeHighlight").objectReferenceValue = edgeHighlight.transform;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return gridCursor;
+        }
+
+        private static BuildToolController CreateBuilding()
+        {
+            var buildingObject = new GameObject("Building");
+            var controller = buildingObject.AddComponent<BuildToolController>();
+
+            var view = buildingObject.AddComponent<BuildingView>();
+            var serialized = new SerializedObject(view);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_slabMaterial").objectReferenceValue =
+                GetOrCreateMaterial("Concrete", LitShader, new Color(0.62f, 0.62f, 0.6f));
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            return controller;
+        }
+
+        private static void CreateFoundationTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("FoundationTool");
+
+            GameObject preview = CreateMarker(PrimitiveType.Quad, "RectPreview", toolObject.transform,
+                GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
+            preview.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            var labelObject = new GameObject("DimensionsLabel");
+            labelObject.transform.SetParent(toolObject.transform, false);
+            var label = labelObject.AddComponent<TextMeshPro>();
+            label.fontSize = DimensionsFontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.rectTransform.sizeDelta = new Vector2(10f, 2f);
+
+            var tool = toolObject.AddComponent<FoundationTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshRenderer>();
+            serialized.FindProperty("_dimensionsLabel").objectReferenceValue = label;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -183,7 +238,8 @@ namespace HouseBuilder.EditorTools
             image.raycastTarget = false;
         }
 
-        private static Material GetOrCreateMaterial(string name, string shaderName, Color color)
+        private static Material GetOrCreateMaterial(string name, string shaderName, Color color,
+            bool transparent = false)
         {
             string path = $"{MaterialsFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -201,8 +257,28 @@ namespace HouseBuilder.EditorTools
 
             material = new Material(shader);
             material.SetColor("_BaseColor", color);
+            if (transparent)
+            {
+                MakeTransparent(material);
+            }
+
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        // Same properties the URP material inspector sets for Surface Type = Transparent.
+        private static void MakeTransparent(Material material)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)RenderQueue.Transparent;
         }
 
         private static void AddSceneToBuildSettings()

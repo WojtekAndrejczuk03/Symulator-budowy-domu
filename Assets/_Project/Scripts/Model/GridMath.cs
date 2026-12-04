@@ -25,10 +25,12 @@ namespace HouseBuilder.Model
                 (cell.y + 0.5f) * GridSettings.CellSize);
         }
 
-        /// <summary>Height of the floor surface of a storey (0 = ground floor).</summary>
+        /// <summary>
+        /// Height of the floor surface of a storey (0 = ground floor): the top of its slab.
+        /// </summary>
         public static float FloorElevation(int floor)
         {
-            return floor * GridSettings.FloorHeight;
+            return GridSettings.SlabThickness + floor * GridSettings.FloorHeight;
         }
 
         /// <summary>True if the cell lies on the plot.</summary>

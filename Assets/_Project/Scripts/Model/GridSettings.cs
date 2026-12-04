@@ -11,6 +11,12 @@ namespace HouseBuilder.Model
         /// <summary>Height of one storey in meters.</summary>
         public const float FloorHeight = 3f;
 
+        /// <summary>
+        /// Thickness of the foundation and ceiling slabs in meters. A storey's floor surface
+        /// is the top of its slab, so the ground floor starts this high above the plot.
+        /// </summary>
+        public const float SlabThickness = 0.15f;
+
         /// <summary>Number of storeys the player can build on.</summary>
         public const int MaxFloors = 2;
 
