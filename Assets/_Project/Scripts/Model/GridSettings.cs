@@ -17,6 +17,12 @@ namespace HouseBuilder.Model
         /// </summary>
         public const float SlabThickness = 0.15f;
 
+        /// <summary>Thickness of walls in meters. A wall is centered on its grid edge.</summary>
+        public const float WallThickness = 0.2f;
+
+        /// <summary>Height of walls: from the floor surface up to the next storey's slab.</summary>
+        public const float WallHeight = FloorHeight - SlabThickness;
+
         /// <summary>Number of storeys the player can build on.</summary>
         public const int MaxFloors = 2;
 

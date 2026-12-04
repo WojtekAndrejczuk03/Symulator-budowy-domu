@@ -1,6 +1,7 @@
 using HouseBuilder.Building;
 using HouseBuilder.Model;
 using HouseBuilder.Player;
+using HouseBuilder.UI;
 using HouseBuilder.View;
 using TMPro;
 using UnityEditor;
@@ -34,6 +35,8 @@ namespace HouseBuilder.EditorTools
         private const float EyeHeight = 1.65f;
         private const float EdgeMarkerThickness = 0.08f;
         private const float DimensionsFontSize = 4f;
+        private const float HudFontSize = 28f;
+        private const float HudMargin = 24f;
 
         [MenuItem("HouseBuilder/Utwórz scenę testową")]
         public static void Build()
@@ -43,7 +46,8 @@ namespace HouseBuilder.EditorTools
                 return;
             }
 
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
+            // In batch mode (-executeMethod from the console) there is nobody to ask.
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null && !Application.isBatchMode &&
                 !EditorUtility.DisplayDialog("Scena testowa",
                     $"Scena {ScenePath} już istnieje. Zbudować ją od nowa?", "Tak", "Anuluj"))
             {
@@ -71,12 +75,14 @@ namespace HouseBuilder.EditorTools
             var plotCenter = new Vector3(plotLength / 2f, 0f, plotLength / 2f);
 
             CreateGround(plotCenter, plotLength);
-            CreateGrid();
+            GameObject grid = CreateGrid();
             Camera playerCamera = CreatePlayer(inputActions, plotCenter);
             GridCursor gridCursor = CreateGridCursor(playerCamera);
             BuildToolController controller = CreateBuilding();
-            CreateFoundationTool(controller, gridCursor, playerCamera);
-            CreateCrosshair();
+            FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
+            ConfigureController(controller, gridCursor, grid, foundationTool);
+            Transform hud = CreateHud();
+            CreateModeLabel(hud, controller);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings();
@@ -97,12 +103,13 @@ namespace HouseBuilder.EditorTools
                 GetOrCreateMaterial("Ground", LitShader, new Color(0.36f, 0.55f, 0.27f));
         }
 
-        private static void CreateGrid()
+        private static GameObject CreateGrid()
         {
             var grid = new GameObject("PlotGrid", typeof(MeshFilter), typeof(MeshRenderer), typeof(GridVisual));
             var renderer = grid.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = GetOrCreateMaterial("GridLines", UnlitShader, new Color(0.2f, 0.32f, 0.16f));
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            return grid;
         }
 
         private static Camera CreatePlayer(InputActionAsset inputActions, Vector3 plotCenter)
@@ -167,12 +174,31 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_slabMaterial").objectReferenceValue =
                 GetOrCreateMaterial("Concrete", LitShader, new Color(0.62f, 0.62f, 0.6f));
+            serialized.FindProperty("_wallMaterial").objectReferenceValue =
+                GetOrCreateMaterial("Plaster", LitShader, new Color(0.93f, 0.9f, 0.84f));
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             return controller;
         }
 
-        private static void CreateFoundationTool(BuildToolController controller, GridCursor gridCursor,
+        private static void ConfigureController(BuildToolController controller, GridCursor gridCursor,
+            GameObject grid, params MonoBehaviour[] tools)
+        {
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_grid").objectReferenceValue = grid;
+
+            SerializedProperty toolsProperty = serialized.FindProperty("_tools");
+            toolsProperty.arraySize = tools.Length;
+            for (int i = 0; i < tools.Length; i++)
+            {
+                toolsProperty.GetArrayElementAtIndex(i).objectReferenceValue = tools[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static FoundationTool CreateFoundationTool(BuildToolController controller, GridCursor gridCursor,
             Camera playerCamera)
         {
             var toolObject = new GameObject("FoundationTool");
@@ -209,6 +235,7 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_dimensionsLabel").objectReferenceValue = label;
             serialized.FindProperty("_guides").objectReferenceValue = guides;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
         }
 
         private static GameObject CreateMarker(PrimitiveType type, string name, Transform parent, Material material)
@@ -224,7 +251,8 @@ namespace HouseBuilder.EditorTools
             return marker;
         }
 
-        private static void CreateCrosshair()
+        // Screen-space canvas with the crosshair in the middle.
+        private static Transform CreateHud()
         {
             var canvasObject = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler));
             canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -237,6 +265,30 @@ namespace HouseBuilder.EditorTools
 
             CreateCrosshairBar(crosshair.transform, "Horizontal", new Vector2(16f, 2f));
             CreateCrosshairBar(crosshair.transform, "Vertical", new Vector2(2f, 16f));
+            return canvasObject.transform;
+        }
+
+        private static void CreateModeLabel(Transform hud, BuildToolController controller)
+        {
+            var labelObject = new GameObject("ModeLabel", typeof(RectTransform));
+            labelObject.transform.SetParent(hud, false);
+
+            var rect = labelObject.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(HudMargin, -HudMargin);
+            rect.sizeDelta = new Vector2(900f, 60f);
+
+            var label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.fontSize = HudFontSize;
+            label.alignment = TextAlignmentOptions.TopLeft;
+            label.color = Color.white;
+            label.raycastTarget = false;
+
+            var modeHud = labelObject.AddComponent<BuildModeHud>();
+            var serialized = new SerializedObject(modeHud);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_label").objectReferenceValue = label;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void CreateCrosshairBar(Transform parent, string name, Vector2 size)

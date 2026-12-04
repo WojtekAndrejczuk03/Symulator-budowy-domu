@@ -11,9 +11,10 @@ namespace HouseBuilder.Building
     /// Draws the foundation with rectangles: the first left click picks one corner,
     /// the second click the opposite corner. Ctrl on the second click subtracts the
     /// rectangle instead of adding it. Right click or Esc cancels. While drawing, guide
-    /// lines extend the edges of the existing footprint.
+    /// lines extend the edges of the existing footprint. Exterior walls follow the
+    /// footprint automatically (see <see cref="EditFootprintCommand"/>).
     /// </summary>
-    public class FoundationTool : MonoBehaviour
+    public class FoundationTool : MonoBehaviour, IBuildTool
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private GridCursor _cursor;
@@ -47,9 +48,15 @@ namespace HouseBuilder.Building
         // only if the mouse was already captured in the previous frame.
         private bool _cursorWasLocked;
 
+        // False if the scene misses references; the tool then stays off.
+        private bool _isValid;
+
+        public string DisplayName => "Fundament";
+
         private void Awake()
         {
-            if (!HasAllReferences())
+            _isValid = HasAllReferences();
+            if (!_isValid)
             {
                 enabled = false;
                 return;
@@ -76,12 +83,28 @@ namespace HouseBuilder.Building
         // Start, not Awake: the controller creates the building data in its Awake.
         private void Start()
         {
-            if (!enabled)
+            if (_isValid)
             {
-                return;
+                _controller.Building.BuildingChanged += OnBuildingChanged;
             }
+        }
 
-            _controller.Building.BuildingChanged += OnBuildingChanged;
+        private void OnEnable()
+        {
+            if (!_isValid)
+            {
+                enabled = false;
+            }
+        }
+
+        // Switching tools or leaving build mode drops an unfinished rectangle.
+        private void OnDisable()
+        {
+            if (_isValid)
+            {
+                Cancel();
+                SetPreviewVisible(false);
+            }
         }
 
         private void OnDestroy()
@@ -155,8 +178,8 @@ namespace HouseBuilder.Building
         {
             CellRect rect = CellRect.FromCorners(_start, _end);
             ICommand command = subtract
-                ? new RemoveCellsCommand(_floor, rect.Cells())
-                : (ICommand)new AddCellsCommand(_floor, rect.Cells());
+                ? EditFootprintCommand.Remove(_floor, rect.Cells())
+                : EditFootprintCommand.Add(_floor, rect.Cells());
 
             _controller.Commands.Execute(command);
             _isDrawing = false;
@@ -202,6 +225,12 @@ namespace HouseBuilder.Building
 
         private void SetPreviewVisible(bool visible)
         {
+            // When the scene unloads, the preview objects may already be destroyed.
+            if (_preview == null || _dimensionsLabel == null || _guides == null)
+            {
+                return;
+            }
+
             _preview.gameObject.SetActive(visible);
             _dimensionsLabel.gameObject.SetActive(visible);
             if (!visible)

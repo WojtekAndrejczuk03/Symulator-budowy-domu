@@ -18,6 +18,18 @@ namespace HouseBuilder.Model
             Dir = dir;
         }
 
+        /// <summary>
+        /// The cell on the other side of the edge: above <see cref="Cell"/> for a North edge,
+        /// to its right for an East edge.
+        /// </summary>
+        public Vector2Int OtherCell => Dir == EdgeDir.North ? Cell + Vector2Int.up : Cell + Vector2Int.right;
+
+        /// <summary>Grid vertex where the edge starts (its lower X / Z end).</summary>
+        public Vector2Int StartVertex => Dir == EdgeDir.North ? Cell + Vector2Int.up : Cell + Vector2Int.right;
+
+        /// <summary>Grid vertex where the edge ends (its upper X / Z end).</summary>
+        public Vector2Int EndVertex => Cell + Vector2Int.one;
+
         public bool Equals(EdgeId other) => Cell == other.Cell && Dir == other.Dir;
 
         public override bool Equals(object obj) => obj is EdgeId other && Equals(other);

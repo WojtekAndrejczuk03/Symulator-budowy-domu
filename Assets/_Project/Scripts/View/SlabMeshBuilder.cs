@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using HouseBuilder.Model;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace HouseBuilder.View
 {
@@ -16,17 +15,13 @@ namespace HouseBuilder.View
         {
             float size = GridSettings.CellSize;
             float top = GridSettings.SlabThickness;
-
-            var vertices = new List<Vector3>();
-            var normals = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var triangles = new List<int>();
+            var data = new MeshData();
 
             foreach (Vector2Int cell in cells)
             {
                 float x = cell.x * size;
                 float z = cell.y * size;
-                AddQuad(vertices, normals, uvs, triangles, Vector3.up,
+                data.AddQuad(Vector3.up,
                     new Vector3(x, top, z), new Vector3(x, top, z + size),
                     new Vector3(x + size, top, z + size), new Vector3(x + size, top, z));
             }
@@ -41,52 +36,10 @@ namespace HouseBuilder.View
                 Vector3 from = center - along;
                 Vector3 to = center + along;
 
-                AddQuad(vertices, normals, uvs, triangles, outward,
-                    from, from + Vector3.up * top, to + Vector3.up * top, to);
+                data.AddQuad(outward, from, from + Vector3.up * top, to + Vector3.up * top, to);
             }
 
-            mesh.Clear();
-            mesh.indexFormat = vertices.Count > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            mesh.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateBounds();
-        }
-
-        // Corners in clockwise order as seen from the side the normal points to.
-        private static void AddQuad(List<Vector3> vertices, List<Vector3> normals, List<Vector2> uvs,
-            List<int> triangles, Vector3 normal, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-        {
-            int start = vertices.Count;
-            vertices.Add(a);
-            vertices.Add(b);
-            vertices.Add(c);
-            vertices.Add(d);
-
-            for (int i = 0; i < 4; i++)
-            {
-                normals.Add(normal);
-            }
-
-            // World-aligned UVs, so textures tile at 1 unit per meter.
-            bool horizontal = normal == Vector3.up;
-            uvs.Add(Uv(a, horizontal));
-            uvs.Add(Uv(b, horizontal));
-            uvs.Add(Uv(c, horizontal));
-            uvs.Add(Uv(d, horizontal));
-
-            triangles.Add(start);
-            triangles.Add(start + 1);
-            triangles.Add(start + 2);
-            triangles.Add(start);
-            triangles.Add(start + 2);
-            triangles.Add(start + 3);
-        }
-
-        private static Vector2 Uv(Vector3 point, bool horizontal)
-        {
-            return horizontal ? new Vector2(point.x, point.z) : new Vector2(point.x + point.z, point.y);
+            data.ApplyTo(mesh);
         }
     }
 }

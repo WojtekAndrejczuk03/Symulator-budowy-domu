@@ -68,3 +68,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** scena została zbudowana starą wersją buildera (menu kliknięte przed rekompilacją), przez co narzędzie wywalało się na starcie; AI dodało sprawdzanie referencji z czytelnym komunikatem, a scenę trzeba było przebudować.
 - **Czas:** około 0,5 h.
 - **Commit:** `feat: linie pomocnicze przy rysowaniu fundamentu`.
+
+## 2026-12-04 — Ściany zewnętrzne z obrysu, tryb budowy (krok 1 ścian)
+
+- **Cel:** ściany zewnętrzne generowane razem z fundamentem, tryb spacer / budowa pod B, przełączanie narzędzi klawiszami, napis z trybem w HUD.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** „leć dalej”, akceptacja planu z regułą „zmieniają się tylko krawędzie dotknięte zmianą płyty” i grubością ścian 0,2 m.
+- **Co AI zrobiło dobrze:** płyta i ściany zmieniają się jedną komendą (`EditFootprintCommand`), więc Ctrl+Z cofa oba naraz; ręcznie usunięta ściana nie odrasta; słupki w narożnikach liczone w modelu (`WallJoints`) zamiast wyszczerbionych rogów; zauważyło, że zewnętrzna połowa ściany wisiałaby 15 cm nad trawą, i puściło ściany od spodu płyty; scenę przebudowało i testy odpaliło samo z konsoli (76/76).
+- **Co trzeba było poprawić ręcznie:** budowanie sceny z konsoli nie działało, bo okno „Zbudować od nowa?” w trybie wsadowym zwraca „Anuluj”; AI pominęło pytanie w trybie wsadowym. Na koniec zajęć nie było czasu sprawdzić ścian w trybie Play — do zrobienia na początku następnej sesji.
+- **Czas:** około 1 h.
+- **Commit:** `feat: ściany zewnętrzne z obrysu i tryb budowy`.

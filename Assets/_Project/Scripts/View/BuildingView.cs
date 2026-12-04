@@ -6,32 +6,46 @@ namespace HouseBuilder.View
 {
     /// <summary>
     /// Shows the building data in the scene. Listens to <see cref="BuildingData.BuildingChanged"/>
-    /// and rebuilds only the storey that changed. For now: the slab of each storey.
+    /// and rebuilds only the storey that changed: its slab and its walls.
     /// </summary>
     public class BuildingView : MonoBehaviour
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private Material _slabMaterial;
+        [SerializeField] private Material _wallMaterial;
 
         private BuildingData _building;
-        private FloorSlab[] _slabs;
+        private FloorParts[] _floors;
 
-        private sealed class FloorSlab
+        // One mesh object with a collider, shown only when it has geometry.
+        private sealed class MeshPart
         {
             public GameObject GameObject;
             public Mesh Mesh;
             public MeshCollider Collider;
         }
 
+        private sealed class FloorParts
+        {
+            public MeshPart Slab;
+            public MeshPart Walls;
+        }
+
         // Start, not Awake: the controller creates the building data in its Awake.
         private void Start()
         {
             _building = _controller.Building;
-            _slabs = new FloorSlab[_building.Floors.Count];
+            _floors = new FloorParts[_building.Floors.Count];
 
-            for (int level = 0; level < _slabs.Length; level++)
+            for (int level = 0; level < _floors.Length; level++)
             {
-                _slabs[level] = CreateSlab(level);
+                float floorSurface = GridMath.FloorElevation(level);
+                _floors[level] = new FloorParts
+                {
+                    // The slab's top is the floor surface of the storey.
+                    Slab = CreatePart($"Floor{level}_Slab", floorSurface - GridSettings.SlabThickness, _slabMaterial),
+                    Walls = CreatePart($"Floor{level}_Walls", floorSurface, _wallMaterial)
+                };
                 Rebuild(level);
             }
 
@@ -45,55 +59,65 @@ namespace HouseBuilder.View
                 _building.BuildingChanged -= Rebuild;
             }
 
-            if (_slabs == null)
+            if (_floors == null)
             {
                 return;
             }
 
-            foreach (FloorSlab slab in _slabs)
+            foreach (FloorParts floor in _floors)
             {
-                Destroy(slab.Mesh);
+                Destroy(floor.Slab.Mesh);
+                Destroy(floor.Walls.Mesh);
             }
         }
 
-        private FloorSlab CreateSlab(int level)
+        private MeshPart CreatePart(string name, float height, Material material)
         {
-            var slabObject = new GameObject($"Floor{level}_Slab");
-            slabObject.transform.SetParent(transform, false);
+            var partObject = new GameObject(name);
+            partObject.transform.SetParent(transform, false);
+            partObject.transform.localPosition = new Vector3(0f, height, 0f);
 
-            // The slab's top is the floor surface of the storey.
-            slabObject.transform.localPosition =
-                new Vector3(0f, GridMath.FloorElevation(level) - GridSettings.SlabThickness, 0f);
+            var mesh = new Mesh { name = name };
+            partObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            partObject.AddComponent<MeshRenderer>().sharedMaterial = material;
 
-            var mesh = new Mesh { name = $"Floor{level}_Slab" };
-            slabObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            slabObject.AddComponent<MeshRenderer>().sharedMaterial = _slabMaterial;
-
-            return new FloorSlab
+            return new MeshPart
             {
-                GameObject = slabObject,
+                GameObject = partObject,
                 Mesh = mesh,
-                Collider = slabObject.AddComponent<MeshCollider>()
+                Collider = partObject.AddComponent<MeshCollider>()
             };
         }
 
         private void Rebuild(int level)
         {
             FloorData floor = _building.GetFloor(level);
-            FloorSlab slab = _slabs[level];
+            FloorParts parts = _floors[level];
 
-            bool hasCells = floor.Cells.Count > 0;
-            slab.GameObject.SetActive(hasCells);
-            if (!hasCells)
+            if (Show(parts.Slab, floor.Cells.Count > 0))
             {
-                return;
+                SlabMeshBuilder.Build(parts.Slab.Mesh, floor.Cells);
+                RefreshCollider(parts.Slab);
             }
 
-            SlabMeshBuilder.Build(slab.Mesh, floor.Cells);
+            if (Show(parts.Walls, floor.Walls.Count > 0))
+            {
+                WallMeshBuilder.Build(parts.Walls.Mesh, floor.Walls);
+                RefreshCollider(parts.Walls);
+            }
+        }
 
-            // Re-assigning makes the collider pick up the changed mesh.
-            slab.Collider.sharedMesh = null;
-            slab.Collider.sharedMesh = slab.Mesh;
+        private static bool Show(MeshPart part, bool visible)
+        {
+            part.GameObject.SetActive(visible);
+            return visible;
+        }
+
+        // Re-assigning makes the collider pick up the changed mesh.
+        private static void RefreshCollider(MeshPart part)
+        {
+            part.Collider.sharedMesh = null;
+            part.Collider.sharedMesh = part.Mesh;
         }
     }
 }

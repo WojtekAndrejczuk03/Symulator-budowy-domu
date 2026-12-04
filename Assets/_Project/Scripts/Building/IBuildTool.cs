@@ -1,0 +1,13 @@
+namespace HouseBuilder.Building
+{
+    /// <summary>
+    /// A build tool (foundation, wall, eraser...). Tools are components switched on and off
+    /// by <see cref="BuildToolController"/>: only the active tool is enabled, and only in
+    /// build mode. A tool must cancel any unfinished operation when it gets disabled.
+    /// </summary>
+    public interface IBuildTool
+    {
+        /// <summary>Name shown in the HUD.</summary>
+        string DisplayName { get; }
+    }
+}

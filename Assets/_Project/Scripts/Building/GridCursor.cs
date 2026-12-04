@@ -35,6 +35,18 @@ namespace HouseBuilder.Building
             UpdateHighlights();
         }
 
+        // Disabled in walk mode: no target and no highlights.
+        private void OnDisable()
+        {
+            HasTarget = false;
+
+            // When the scene unloads, the highlights may already be destroyed.
+            if (_cellHighlight != null && _edgeHighlight != null)
+            {
+                UpdateHighlights();
+            }
+        }
+
         private void UpdateTarget()
         {
             float elevation = GridMath.FloorElevation(ActiveFloor);
