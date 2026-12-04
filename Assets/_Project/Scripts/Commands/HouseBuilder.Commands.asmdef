@@ -1,0 +1,16 @@
+{
+    "name": "HouseBuilder.Commands",
+    "rootNamespace": "HouseBuilder.Commands",
+    "references": [
+        "HouseBuilder.Model"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

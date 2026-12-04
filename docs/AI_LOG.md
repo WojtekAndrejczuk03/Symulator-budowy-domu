@@ -38,3 +38,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** push na GitHuba wymagał jednorazowego logowania w przeglądarce. Unity przy pierwszym otwarciu poprosiło o aktualizację materiałów URP (zaakceptowane). Jednorazowy skrypt Unity Hub (`HubForceResolve.cs`) nie usunął się sam, więc trzeba go było skasować.
 - **Czas:** około 1 h.
 - **Commit:** `feat: kontroler FPP, siatka działki i GridCursor`.
+
+## 2026-12-04 — BuildingData i CommandStack (cofnij / ponów)
+
+- **Cel:** model danych domu (kondygnacje, kratki, moduły ścian) i wzorzec Command z historią cofnij / ponów, zanim powstanie pierwsze narzędzie.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** „zróbmy BuildingData i CommandStack”, akceptacja planu z `internal` i osobnym `.asmdef` na komendy.
+- **Co AI zrobiło dobrze:** zasadę „dane zmieniają się tylko przez komendy” wymusza kompilator (`internal` + `InternalsVisibleTo`), a nie tylko umowa; komendy zapamiętują, co faktycznie zmieniły, więc cofnięcie prostokąta nachodzącego na fundament usuwa tylko nowe kratki; puste komendy nie trafiają do historii; 21 testów EditMode.
+- **Co trzeba było poprawić ręcznie:** pierwsze uruchomienie testów z konsoli nie poszło, bo edytor był otwarty; trzeba go było zamknąć. Unity przy okazji zaktualizowało ustawienia URP (osobny commit).
+- **Czas:** około 0,5 h.
+- **Commit:** `feat: model danych domu i CommandStack z cofaniem`.
