@@ -35,6 +35,9 @@ namespace HouseBuilder.View
         [SerializeField] private Color _ground = new Color32(0x8F, 0xBF, 0x7A, 0xFF);
         [SerializeField] private Color _sun = new Color32(0xFF, 0xF1, 0xD6, 0xFF);
 
+        [Header("UI")]
+        [SerializeField] private Color _uiText = new Color32(0x5B, 0x46, 0x36, 0xFF);
+
         public Color WallCream => _wallCream;
         public Color WallPeach => _wallPeach;
         public Color RoofTeal => _roofTeal;
@@ -51,6 +54,7 @@ namespace HouseBuilder.View
         public Color SkyHorizon => _skyHorizon;
         public Color Ground => _ground;
         public Color Sun => _sun;
+        public Color UiText => _uiText;
 
         /// <summary>
         /// Colors used on surfaces, each of which gets its own material. Sky and light colors are left out.

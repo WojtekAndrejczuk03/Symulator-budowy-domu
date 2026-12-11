@@ -8,7 +8,7 @@ namespace HouseBuilder.Building
 {
     /// <summary>
     /// Owns the building data and the command history, switches between walk and build
-    /// mode (B) and between build tools (1, 2, ...), and handles undo / redo.
+    /// mode (B) and between build tools (1, 2, ... or the mouse wheel), and handles undo / redo.
     /// Build tools execute their commands through <see cref="Commands"/>.
     /// </summary>
     public class BuildToolController : MonoBehaviour
@@ -30,6 +30,15 @@ namespace HouseBuilder.Building
 
         public bool IsBuildMode { get; private set; }
         public IBuildTool ActiveTool => _buildTools.Length > 0 ? _buildTools[_activeTool] : null;
+
+        /// <summary>Number of tool slots, empty ones included; slot i is selected with key i + 1.</summary>
+        public int SlotCount => _buildTools.Length;
+
+        /// <summary>Index of the active slot.</summary>
+        public int ActiveSlot => _activeTool;
+
+        /// <summary>The tool in a slot, or null for an empty slot.</summary>
+        public IBuildTool GetTool(int slot) => _buildTools[slot];
 
         /// <summary>Raised when the mode or the active tool changes.</summary>
         public event Action StateChanged;
@@ -85,6 +94,14 @@ namespace HouseBuilder.Building
                 return;
             }
 
+            float scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+            if (scroll != 0f)
+            {
+                // Like a hotbar: scrolling down moves to the next tool.
+                SelectNextTool(scroll < 0f ? 1 : -1);
+                return;
+            }
+
             for (int i = 0; i < _tools.Length; i++)
             {
                 // Key.Digit1 .. Key.Digit9 are consecutive in the Key enum.
@@ -132,6 +149,21 @@ namespace HouseBuilder.Building
 
             _activeTool = index;
             UpdateToolStates();
+        }
+
+        /// <summary>Selects the next non-empty slot in the given direction, wrapping around.</summary>
+        public void SelectNextTool(int direction)
+        {
+            for (int step = 1; step <= _buildTools.Length; step++)
+            {
+                int index = ((_activeTool + direction * step) % _buildTools.Length + _buildTools.Length)
+                            % _buildTools.Length;
+                if (_buildTools[index] != null)
+                {
+                    SelectTool(index);
+                    return;
+                }
+            }
         }
 
         private void UpdateToolStates()

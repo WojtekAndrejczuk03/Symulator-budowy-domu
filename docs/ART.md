@@ -34,6 +34,7 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 | SkyHorizon | `#FFD9B8` | horyzont, mgła, ambient z boku |
 | Ground | `#8FBF7A` | niebo (dół), ambient z dołu |
 | Sun | `#FFF1D6` | kolor słońca |
+| UiText | `#5B4636` | tekst interfejsu (ciemny brąz zamiast czerni) |
 
 ## Geometria
 

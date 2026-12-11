@@ -39,6 +39,8 @@ namespace HouseBuilder.EditorTools
         private const float DimensionsFontSize = 4f;
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
+        private const float ToolbarSpacing = 10f;
+        private static readonly Vector2 ToolbarSlotSize = new Vector2(112f, 84f);
 
         [MenuItem("HouseBuilder/Utwórz scenę testową")]
         public static void Build()
@@ -90,6 +92,7 @@ namespace HouseBuilder.EditorTools
                 foundationTool, wallTool, null, null, null, null, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
+            CreateToolbar(hud, controller);
             LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -351,6 +354,79 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_label").objectReferenceValue = label;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Tool bar at the bottom: a row of rounded slots, filled by ToolbarHud at runtime.
+        private static void CreateToolbar(Transform hud, BuildToolController controller)
+        {
+            var bar = new GameObject("Toolbar", typeof(RectTransform), typeof(HorizontalLayoutGroup),
+                typeof(ContentSizeFitter));
+            bar.transform.SetParent(hud, false);
+
+            var barRect = bar.GetComponent<RectTransform>();
+            barRect.anchorMin = barRect.anchorMax = barRect.pivot = new Vector2(0.5f, 0f);
+            barRect.anchoredPosition = new Vector2(0f, HudMargin);
+
+            var layout = bar.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = ToolbarSpacing;
+            layout.childAlignment = TextAnchor.LowerCenter;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+            var fitter = bar.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Disabled template; the layout ignores it.
+            var slot = new GameObject("SlotTemplate", typeof(RectTransform), typeof(Image));
+            slot.transform.SetParent(bar.transform, false);
+            var slotRect = slot.GetComponent<RectTransform>();
+            slotRect.sizeDelta = ToolbarSlotSize;
+            slotRect.pivot = new Vector2(0.5f, 0f); // the active slot grows upwards
+            var slotImage = slot.GetComponent<Image>();
+            slotImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            slotImage.type = Image.Type.Sliced;
+            slotImage.raycastTarget = false;
+            slot.SetActive(false);
+
+            TextMeshProUGUI keyLabel = CreateSlotLabel(slot.transform, "Key", 20f, TextAlignmentOptions.TopLeft,
+                FontStyles.Bold);
+            TextMeshProUGUI nameLabel = CreateSlotLabel(slot.transform, "Name", 22f, TextAlignmentOptions.Bottom,
+                FontStyles.Normal);
+
+            ArtPalette palette = ArtPaletteCreator.GetOrCreate();
+            Color slotColor = palette.FrameWhite;
+            slotColor.a = 0.9f;
+
+            var toolbar = bar.AddComponent<ToolbarHud>();
+            var serialized = new SerializedObject(toolbar);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_slotTemplate").objectReferenceValue = slotImage;
+            serialized.FindProperty("_keyLabelTemplate").objectReferenceValue = keyLabel;
+            serialized.FindProperty("_nameLabelTemplate").objectReferenceValue = nameLabel;
+            serialized.FindProperty("_slotColor").colorValue = slotColor;
+            serialized.FindProperty("_activeColor").colorValue = palette.AccentYellow;
+            serialized.FindProperty("_textColor").colorValue = palette.UiText;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static TextMeshProUGUI CreateSlotLabel(Transform slot, string name, float fontSize,
+            TextAlignmentOptions alignment, FontStyles style)
+        {
+            var labelObject = new GameObject(name, typeof(RectTransform));
+            labelObject.transform.SetParent(slot, false);
+
+            var rect = labelObject.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(10f, 8f);
+            rect.offsetMax = new Vector2(-10f, -6f);
+
+            var label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.fontSize = fontSize;
+            label.fontStyle = style;
+            label.alignment = alignment;
+            label.raycastTarget = false;
+            return label;
         }
 
         private static void CreateCrosshairBar(Transform parent, string name, Vector2 size)
