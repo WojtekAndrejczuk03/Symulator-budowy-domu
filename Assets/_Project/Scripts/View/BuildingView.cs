@@ -13,6 +13,9 @@ namespace HouseBuilder.View
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private Material _slabMaterial;
         [SerializeField] private Material _wallMaterial;
+        [SerializeField] private Material _frameMaterial;
+        [SerializeField] private Material _glassMaterial;
+        [SerializeField] private Material _woodMaterial;
 
         private BuildingData _building;
         private FloorParts[] _floors;
@@ -43,8 +46,9 @@ namespace HouseBuilder.View
                 _floors[level] = new FloorParts
                 {
                     // The slab's top is the floor surface of the storey.
-                    Slab = CreatePart($"Floor{level}_Slab", floorSurface - GridSettings.SlabThickness, _slabMaterial),
-                    Walls = CreatePart($"Floor{level}_Walls", floorSurface, _wallMaterial)
+                    Slab = CreatePart($"Floor{level}_Slab", floorSurface - GridSettings.SlabThickness,
+                        new[] { _slabMaterial }),
+                    Walls = CreatePart($"Floor{level}_Walls", floorSurface, WallMaterials())
                 };
                 Rebuild(level);
             }
@@ -71,7 +75,18 @@ namespace HouseBuilder.View
             }
         }
 
-        private MeshPart CreatePart(string name, float height, Material material)
+        // Order matches the submeshes of WallMeshBuilder.
+        private Material[] WallMaterials()
+        {
+            var materials = new Material[WallMeshBuilder.SubmeshCount];
+            materials[WallMeshBuilder.WallSubmesh] = _wallMaterial;
+            materials[WallMeshBuilder.FrameSubmesh] = _frameMaterial;
+            materials[WallMeshBuilder.GlassSubmesh] = _glassMaterial;
+            materials[WallMeshBuilder.WoodSubmesh] = _woodMaterial;
+            return materials;
+        }
+
+        private MeshPart CreatePart(string name, float height, Material[] materials)
         {
             var partObject = new GameObject(name);
             partObject.transform.SetParent(transform, false);
@@ -79,7 +94,7 @@ namespace HouseBuilder.View
 
             var mesh = new Mesh { name = name };
             partObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            partObject.AddComponent<MeshRenderer>().sharedMaterial = material;
+            partObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
 
             return new MeshPart
             {

@@ -49,7 +49,8 @@ Assets/
       Model/       dane + czyste algorytmy (HouseBuilder.Model.asmdef)
       Commands/
       Building/    GridCursor, BuildToolController, narzędzia
-      View/        BuildingView, meshe dachu
+      View/        BuildingView, meshe ścian i dachu
+        Geometry/  MeshData, RoundedBoxMesh (HouseBuilder.Geometry.asmdef, testowane)
       Player/  UI/  Save/
     Prefabs/  Materials/  Scenes/
     Art/AI/        grafiki z generatorów AI

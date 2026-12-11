@@ -47,8 +47,12 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 | Promień zaokrąglenia ściany | 0.04 m |
 | Grubość ramy okna | 0.12 m |
 | Wysunięcie parapetu | 0.08 m |
+| Szerokość otworu okna i drzwi | 0.72 m (1 m minus grubość ściany) |
+| Wysokość parapetu okna / góra otworów | 0.9 m / 2.1 m |
 
-Wartości trafiają do klasy stałych, żadnych magicznych liczb w kodzie widoku.
+Ściany na jednej linii łączą się w jeden odcinek (`WallRuns`), więc długa ściana nie ma rowków co metr. Odcinek wystaje o pół grubości za swoje końce i tym wypełnia narożniki i trójniki. Rama okna i drzwi leży na licu ściany wokół otworu, a nie w nim: nie zwęża przejścia i zakrywa styki kawałków ściany. Okno ma parapet, szybę i szprosy dzielące je na cztery szybki. Drzwi mają na razie drewnianą ramę bez skrzydła; skrzydło dojdzie z narzędziem do drzwi (obrót R, warianty Q/E).
+
+Grubość ściany jest w `GridSettings`, reszta w `WallStyle`. Żadnych magicznych liczb w kodzie widoku.
 
 ## Materiały
 

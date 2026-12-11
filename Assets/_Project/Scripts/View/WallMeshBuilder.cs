@@ -5,44 +5,164 @@ using UnityEngine;
 namespace HouseBuilder.View
 {
     /// <summary>
-    /// Builds the mesh of all walls of a storey: one box per wall module, centered on its
-    /// edge, plus square posts where walls turn, branch or end (see <see cref="WallJoints"/>).
+    /// Builds the mesh of all walls of a storey from rounded boxes. Collinear modules are merged into
+    /// runs (see <see cref="WallRuns"/>), so a straight wall is one piece instead of a block per meter.
+    /// Each run reaches half a wall thickness past its ends, which fills corners, T-joints and free ends.
+    /// Windows and doors are openings in the run with a frame around them; a window also gets a sill,
+    /// a glass pane and bars dividing it.
+    ///
     /// Local height 0 is the storey's floor surface. Walls start at the bottom of the slab:
     /// the outer half of an exterior wall overhangs the slab edge and must reach the ground.
+    /// The mesh has one submesh per material, see the *Submesh constants.
     /// </summary>
     public static class WallMeshBuilder
     {
+        public const int WallSubmesh = 0;
+        public const int FrameSubmesh = 1;
+        public const int GlassSubmesh = 2;
+        public const int WoodSubmesh = 3;
+        public const int SubmeshCount = 4;
+
         public static void Build(Mesh mesh, IReadOnlyCollection<WallData> walls)
         {
-            float size = GridSettings.CellSize;
-            float half = GridSettings.WallThickness / 2f;
-            float height = GridSettings.WallHeight;
-            var bottom = new Vector3(0f, -GridSettings.SlabThickness, 0f);
-            var data = new MeshData();
-            var edges = new List<EdgeId>(walls.Count);
-
-            foreach (WallData wall in walls)
+            var data = new MeshData(SubmeshCount);
+            foreach (WallRun run in WallRuns.Build(walls))
             {
-                // Window and door modules get their own shapes later; for now every module is solid.
-                EdgeId edge = wall.Edge;
-                edges.Add(edge);
-
-                Vector3 start = VertexPosition(edge.StartVertex);
-                Vector3 end = VertexPosition(edge.EndVertex);
-                Vector3 thickness = edge.Dir == EdgeDir.North ? new Vector3(0f, 0f, half) : new Vector3(half, 0f, 0f);
-
-                data.AddBox(start - thickness + bottom, end + thickness + Vector3.up * height);
-            }
-
-            foreach (Vector2Int vertex in WallJoints.GetPostVertices(edges))
-            {
-                Vector3 center = VertexPosition(vertex);
-                data.AddBox(center - new Vector3(half, 0f, half) + bottom, center + new Vector3(half, height, half));
+                new RunBuilder(data, run).Build();
             }
 
             data.ApplyTo(mesh);
+        }
 
-            Vector3 VertexPosition(Vector2Int vertex) => new Vector3(vertex.x * size, 0f, vertex.y * size);
+        /// <summary>
+        /// Places boxes in run coordinates: "along" from the run's start vertex, height from the floor
+        /// surface, centered across the run's grid line.
+        /// </summary>
+        private readonly struct RunBuilder
+        {
+            private const float Bottom = -GridSettings.SlabThickness;
+            private const float Top = GridSettings.WallHeight;
+            private const float Thickness = GridSettings.WallThickness;
+
+            private readonly MeshData _data;
+            private readonly WallRun _run;
+            private readonly Vector3 _origin;
+            private readonly bool _alongX;
+
+            public RunBuilder(MeshData data, WallRun run)
+            {
+                _data = data;
+                _run = run;
+                _origin = new Vector3(run.Start.x, 0f, run.Start.y) * GridSettings.CellSize;
+                _alongX = run.Dir == EdgeDir.North;
+            }
+
+            public void Build()
+            {
+                float size = GridSettings.CellSize;
+                float runEnd = _run.Length * size;
+                float cursor = -Thickness / 2f;
+
+                for (int i = 0; i < _run.Length; i++)
+                {
+                    WallModule module = _run.Modules[i];
+                    if (module == WallModule.Solid)
+                    {
+                        continue;
+                    }
+
+                    float center = (i + 0.5f) * size;
+                    float from = center - WallStyle.OpeningWidth / 2f;
+                    float to = center + WallStyle.OpeningWidth / 2f;
+
+                    // Full-height wall up to the opening, then the pieces around the opening itself.
+                    WallPiece(cursor, from, Bottom, Top);
+                    if (module == WallModule.Window)
+                    {
+                        AddWindow(from, to);
+                    }
+                    else
+                    {
+                        AddDoor(from, to);
+                    }
+
+                    cursor = to;
+                }
+
+                WallPiece(cursor, runEnd + Thickness / 2f, Bottom, Top);
+            }
+
+            private void AddWindow(float from, float to)
+            {
+                const float sillTop = WallStyle.WindowSillHeight;
+                const float sillBottom = sillTop - WallStyle.SillThickness;
+
+                // Wall below the sill and above the opening; their tops and bottoms hide under the sill and frame.
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom,
+                    (sillBottom + sillTop) / 2f);
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top);
+
+                AddFrame(from, to, sillTop, FrameSubmesh);
+
+                float sillOuter = WallStyle.FrameWidth + WallStyle.SillSideOverhang;
+                Box(from - sillOuter, to + sillOuter, sillBottom, sillTop, Thickness + 2f * WallStyle.SillOverhang,
+                    WallStyle.FrameRadius, FrameSubmesh);
+
+                Box(from, to, sillTop, WallStyle.OpeningTop, WallStyle.GlassThickness, 0f, GlassSubmesh);
+
+                // Bars dividing the window into four panes.
+                float middle = (from + to) / 2f;
+                float middleHeight = (sillTop + WallStyle.OpeningTop) / 2f;
+                float halfBar = WallStyle.MuntinWidth / 2f;
+                Box(middle - halfBar, middle + halfBar, sillTop, WallStyle.OpeningTop, WallStyle.MuntinDepth,
+                    WallStyle.FrameRadius / 2f, FrameSubmesh);
+                Box(from, to, middleHeight - halfBar, middleHeight + halfBar, WallStyle.MuntinDepth,
+                    WallStyle.FrameRadius / 2f, FrameSubmesh);
+            }
+
+            private void AddDoor(float from, float to)
+            {
+                // Threshold from the ground up to the floor surface, and the wall above the opening.
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom, 0f);
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top);
+
+                AddFrame(from, to, 0f, WoodSubmesh);
+            }
+
+            // Frame bars on both sides and over the opening, standing out from both wall faces.
+            // They sit outside the opening, so they never narrow it, and cover the seams around it.
+            private void AddFrame(float from, float to, float bottom, int submesh)
+            {
+                const float width = WallStyle.FrameWidth;
+                const float depth = Thickness + 2f * WallStyle.FrameProtrusion;
+                const float top = WallStyle.OpeningTop + width;
+
+                Box(from - width, from, bottom, top, depth, WallStyle.FrameRadius, submesh);
+                Box(to, to + width, bottom, top, depth, WallStyle.FrameRadius, submesh);
+                Box(from - width, to + width, WallStyle.OpeningTop, top, depth, WallStyle.FrameRadius, submesh);
+            }
+
+            private void WallPiece(float from, float to, float bottom, float top)
+            {
+                Box(from, to, bottom, top, Thickness, WallStyle.WallRadius, WallSubmesh);
+            }
+
+            private void Box(float from, float to, float bottom, float top, float depth, float radius, int submesh)
+            {
+                float length = to - from;
+                if (length <= 0f || top <= bottom)
+                {
+                    return;
+                }
+
+                Vector3 along = _alongX ? Vector3.right : Vector3.forward;
+                Vector3 center = _origin + along * ((from + to) / 2f) + Vector3.up * ((bottom + top) / 2f);
+                Vector3 size = _alongX
+                    ? new Vector3(length, top - bottom, depth)
+                    : new Vector3(depth, top - bottom, length);
+
+                RoundedBoxMesh.Append(_data, center, size, radius, WallStyle.RoundingSegments, submesh);
+            }
         }
     }
 }

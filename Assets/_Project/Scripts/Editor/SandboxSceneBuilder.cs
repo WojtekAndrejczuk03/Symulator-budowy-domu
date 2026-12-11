@@ -22,10 +22,9 @@ namespace HouseBuilder.EditorTools
     {
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
         private const string MaterialsFolder = "Assets/_Project/Materials";
-        private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
+        public const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string TmpResourcesFolder = "Assets/TextMesh Pro";
 
-        private const string LitShader = UrpMaterialUtility.LitShader;
         private const string UnlitShader = UrpMaterialUtility.UnlitShader;
 
         // Ground extends beyond the plot so the player does not fall off the edge.
@@ -33,6 +32,9 @@ namespace HouseBuilder.EditorTools
         private const float PlayerHeight = 1.8f;
         private const float PlayerRadius = 0.3f;
         private const float EyeHeight = 1.65f;
+
+        /// <summary>Spawn slightly above the ground so the character controller does not start inside it.</summary>
+        public const float PlayerSpawnHeight = 0.1f;
         private const float EdgeMarkerThickness = 0.08f;
         private const float DimensionsFontSize = 4f;
         private const float HudFontSize = 28f;
@@ -76,13 +78,14 @@ namespace HouseBuilder.EditorTools
 
             CreateGround(plotCenter, plotLength);
             GameObject grid = CreateGrid();
-            Camera playerCamera = CreatePlayer(inputActions, plotCenter);
+            Camera playerCamera = CreatePlayer(inputActions, new Vector3(plotCenter.x, PlayerSpawnHeight, 5f));
             GridCursor gridCursor = CreateGridCursor(playerCamera);
             BuildToolController controller = CreateBuilding();
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
             ConfigureController(controller, gridCursor, grid, foundationTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
+            LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings();
@@ -100,7 +103,7 @@ namespace HouseBuilder.EditorTools
             ground.transform.position = plotCenter;
             ground.transform.localScale = new Vector3(scale, 1f, scale);
             ground.GetComponent<MeshRenderer>().sharedMaterial =
-                GetOrCreateMaterial("Ground", LitShader, new Color(0.36f, 0.55f, 0.27f));
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
         }
 
         private static GameObject CreateGrid()
@@ -112,10 +115,14 @@ namespace HouseBuilder.EditorTools
             return grid;
         }
 
-        private static Camera CreatePlayer(InputActionAsset inputActions, Vector3 plotCenter)
+        /// <summary>
+        /// First-person player with its own camera, standing at <paramref name="position"/> and facing +Z.
+        /// Also used by other scene builders.
+        /// </summary>
+        public static Camera CreatePlayer(InputActionAsset inputActions, Vector3 position)
         {
             var player = new GameObject("Player");
-            player.transform.position = new Vector3(plotCenter.x, 0.1f, 5f);
+            player.transform.position = position;
 
             var controller = player.AddComponent<CharacterController>();
             controller.height = PlayerHeight;
@@ -173,9 +180,13 @@ namespace HouseBuilder.EditorTools
             var serialized = new SerializedObject(view);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_slabMaterial").objectReferenceValue =
-                GetOrCreateMaterial("Concrete", LitShader, new Color(0.62f, 0.62f, 0.6f));
-            serialized.FindProperty("_wallMaterial").objectReferenceValue =
-                GetOrCreateMaterial("Plaster", LitShader, new Color(0.93f, 0.9f, 0.84f));
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.Path));
+
+            Material[] wallMaterials = StylizedMaterialsCreator.LoadWallMaterials();
+            serialized.FindProperty("_wallMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WallSubmesh];
+            serialized.FindProperty("_frameMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.FrameSubmesh];
+            serialized.FindProperty("_glassMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.GlassSubmesh];
+            serialized.FindProperty("_woodMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WoodSubmesh];
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             return controller;

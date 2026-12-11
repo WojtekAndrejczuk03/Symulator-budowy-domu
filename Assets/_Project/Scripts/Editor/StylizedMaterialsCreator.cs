@@ -46,6 +46,34 @@ namespace HouseBuilder.EditorTools
             Debug.Log($"Materiały w {MaterialsFolder}: utworzono {created}, zaktualizowano {updated}.");
         }
 
+        /// <summary>
+        /// Loads the stylized material for a palette color (e.g. nameof(ArtPalette.WallCream)),
+        /// creating all of them first if it is missing.
+        /// </summary>
+        public static Material Load(string paletteColorName)
+        {
+            string path = $"{MaterialsFolder}/{paletteColorName}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                CreateOrUpdateAll();
+                material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
+
+            return material;
+        }
+
+        /// <summary>Wall materials in the submesh order of <see cref="WallMeshBuilder"/>.</summary>
+        public static Material[] LoadWallMaterials()
+        {
+            var materials = new Material[WallMeshBuilder.SubmeshCount];
+            materials[WallMeshBuilder.WallSubmesh] = Load(nameof(ArtPalette.WallCream));
+            materials[WallMeshBuilder.FrameSubmesh] = Load(nameof(ArtPalette.FrameWhite));
+            materials[WallMeshBuilder.GlassSubmesh] = Load(nameof(ArtPalette.Glass));
+            materials[WallMeshBuilder.WoodSubmesh] = Load(nameof(ArtPalette.WoodHoney));
+            return materials;
+        }
+
         /// <summary>Returns true when a new material was created.</summary>
         private static bool CreateOrUpdate(string name, Color color, Shader lit, bool isGlass)
         {
