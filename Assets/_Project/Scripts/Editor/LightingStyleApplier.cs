@@ -1,3 +1,4 @@
+using HouseBuilder.View;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,12 +14,6 @@ namespace HouseBuilder.EditorTools
     /// </summary>
     public static class LightingStyleApplier
     {
-        // Temporary: these move to ArtPalette once the palette asset exists.
-        private static readonly Color SkyTop = FromHex("#8CCBFF");
-        private static readonly Color SkyHorizon = FromHex("#FFD9B8");
-        private static readonly Color Ground = FromHex("#8FBF7A");
-        private static readonly Color SunColor = FromHex("#FFF1D6");
-
         private const string SettingsFolder = "Assets/_Project/Settings";
         private const string VolumeProfilePath = SettingsFolder + "/StylizedVolume.asset";
         public const string SkyboxMaterialPath = "Assets/_Project/Materials/Stylized/GradientSky.mat";
@@ -44,8 +39,9 @@ namespace HouseBuilder.EditorTools
         [MenuItem("HouseBuilder/Art/Apply Lighting Style")]
         public static void Apply()
         {
-            ApplyEnvironment();
-            ApplySun();
+            ArtPalette palette = ArtPaletteCreator.GetOrCreate();
+            ApplyEnvironment(palette);
+            ApplySun(palette);
             VolumeProfile profile = CreateOrUpdateVolumeProfile();
             EnsureGlobalVolume(profile);
             EnablePostProcessingOnCameras();
@@ -54,16 +50,16 @@ namespace HouseBuilder.EditorTools
             Debug.Log("Styl oświetlenia zastosowany. Zapisz scenę (Ctrl+S).");
         }
 
-        private static void ApplyEnvironment()
+        private static void ApplyEnvironment(ArtPalette palette)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = SkyTop;
-            RenderSettings.ambientEquatorColor = SkyHorizon;
-            RenderSettings.ambientGroundColor = Ground;
+            RenderSettings.ambientSkyColor = palette.SkyTop;
+            RenderSettings.ambientEquatorColor = palette.SkyHorizon;
+            RenderSettings.ambientGroundColor = palette.Ground;
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = SkyHorizon;
+            RenderSettings.fogColor = palette.SkyHorizon;
             RenderSettings.fogStartDistance = FogStart;
             RenderSettings.fogEndDistance = FogEnd;
 
@@ -81,7 +77,7 @@ namespace HouseBuilder.EditorTools
             DynamicGI.UpdateEnvironment();
         }
 
-        private static void ApplySun()
+        private static void ApplySun(ArtPalette palette)
         {
             Light sun = FindDirectionalLight();
             if (sun == null)
@@ -95,7 +91,7 @@ namespace HouseBuilder.EditorTools
                 Undo.RecordObjects(new Object[] { sun, sun.transform }, "Apply sun style");
             }
 
-            sun.color = SunColor;
+            sun.color = palette.Sun;
             sun.intensity = SunIntensity;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(SunRotation);
@@ -209,12 +205,6 @@ namespace HouseBuilder.EditorTools
                 data.renderPostProcessing = true;
                 EditorUtility.SetDirty(data);
             }
-        }
-
-        private static Color FromHex(string hex)
-        {
-            ColorUtility.TryParseHtmlString(hex, out Color color);
-            return color;
         }
     }
 }
