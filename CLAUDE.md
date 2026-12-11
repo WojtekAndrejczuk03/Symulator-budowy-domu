@@ -58,7 +58,12 @@ Assets/
 docs/
   GDD.md           opis gry
   AI_LOG.md        dziennik pracy z AI
+  ART.md           kierunek graficzny
 ```
+
+## Kierunek graficzny
+
+Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrąglonymi bryłami. Kolory biorą się wyłącznie z palety (`ArtPalette`), a światło i post-processing ustawia skrypt edytora, nie ręczne klikanie. Szczegóły: `docs/ART.md`.
 
 ## Konwencje kodu
 

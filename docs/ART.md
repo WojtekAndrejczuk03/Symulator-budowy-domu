@@ -1,0 +1,106 @@
+# Kierunek graficzny
+
+Bajkowy, kolorowy styl: pastelowe, ale nasycone kolory, miękkie ciepłe światło, matowe materiały jak z plasteliny, pulchne i zaokrąglone bryły z lekko przesadzonymi proporcjami. Dom ma wyglądać jak zabawka, którą chce się dotknąć.
+
+Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspiracja nastrojem: nie kopiujemy żadnych assetów, postaci, nazw, logo ani charakterystycznych elementów z tej gry.
+
+## Zasady w skrócie
+
+- Kształty proste i czytelne, bez drobnych detali. Detal zastępuje kolor i światło.
+- Krawędzie zaokrąglone, nic nie jest ostre jak brzytwa.
+- Materiały matowe, bez realistycznych tekstur. Kolor jednolity albo z bardzo delikatnym szumem.
+- Cienie miękkie i lekko fioletowe, nigdy czarne.
+- Ciepłe słońce, chłodne niebo, brzoskwiniowy horyzont.
+
+## Paleta
+
+Źródło prawdy w grze to asset `Assets/_Project/Art/ArtPalette.asset` (ScriptableObject `ArtPalette`). Ta tabela jest jego opisem.
+
+| Nazwa | Hex | Zastosowanie |
+|---|---|---|
+| WallCream | `#F4E9D8` | ściany (domyślnie) |
+| WallPeach | `#F7C9A9` | ściany (wariant) |
+| RoofTeal | `#4FB3BF` | dach |
+| RoofRaspberry | `#D96C75` | dach (wariant) |
+| WoodHoney | `#C98B4E` | drewno, drzwi |
+| FrameWhite | `#FFF8F0` | ramy okien, parapety |
+| Glass | `#A8DDF0` | szyby |
+| GrassLight | `#8CCB5E` | trawa (jasna) |
+| GrassDark | `#5FA84A` | trawa (ciemna) |
+| Path | `#D8CFC4` | kostka, chodnik, fundament |
+| Soil | `#B58A63` | ziemia |
+| AccentYellow | `#FFD166` | akcenty, podświetlenia, UI |
+| SkyTop | `#8CCBFF` | niebo (góra), ambient z góry |
+| SkyHorizon | `#FFD9B8` | horyzont, mgła, ambient z boku |
+| Ground | `#8FBF7A` | niebo (dół), ambient z dołu |
+| Sun | `#FFF1D6` | kolor słońca |
+
+## Geometria
+
+- Wszystko dalej na siatce 1 m × 1 m (zasady z `CLAUDE.md` się nie zmieniają).
+- Bryły generowane w kodzie jako prostopadłościany z zaokrąglonymi krawędziami (`RoundedBoxMesh`), nie jako zwykłe kostki.
+- Proporcje „pulchne”: grubsze ściany i ramy, wyraźnie wystające parapety.
+
+| Element | Wartość docelowa |
+|---|---|
+| Grubość ściany | 0.28 m |
+| Promień zaokrąglenia ściany | 0.04 m |
+| Grubość ramy okna | 0.12 m |
+| Wysunięcie parapetu | 0.08 m |
+
+Wartości trafiają do klasy stałych, żadnych magicznych liczb w kodzie widoku.
+
+## Materiały
+
+- Shader `Universal Render Pipeline/Lit`, materiały w `Assets/_Project/Materials/Stylized/`, generowane skryptem z menu `HouseBuilder/Art/Create Stylized Materials` na podstawie palety.
+- Matowe: Smoothness 0.15, Metallic 0.
+- Szkło: Surface Type Transparent, alfa ok. 0.6, Smoothness 0.6.
+- Tekstury tylko wtedy, gdy kolor nie wystarcza (np. delikatny wzór dachówki), zawsze miękkie i mało kontrastowe.
+
+## Światło, mgła, niebo
+
+Ustawiane skryptem z menu `HouseBuilder/Art/Apply Lighting Style` (`LightingStyleApplier`). Do oceny bez kolorów służy scena z szarych brył: `HouseBuilder/Art/Utwórz scenę testu światła`.
+
+- **Ambient:** Gradient (Trilight): góra SkyTop, środek SkyHorizon, dół Ground.
+- **Słońce:** kolor `#FFF1D6`, intensywność 1.2, rotacja (50, -30, 0), miękkie cienie.
+- **Mgła:** Linear, kolor SkyHorizon, od 30 do 120 m.
+- **Niebo:** własny skybox gradientowy (HLSL) z trzema kolorami: SkyTop, SkyHorizon, Ground i ostrością przejścia.
+
+## Post-processing
+
+Profil `Assets/_Project/Settings/StylizedVolume.asset` na globalnym Volume:
+
+| Efekt | Ustawienie |
+|---|---|
+| Tonemapping | Neutral |
+| Color Adjustments | saturation +20, post exposure +0.2 |
+| Bloom | intensity 0.4, threshold 1.0 |
+| Vignette | intensity 0.15 |
+| Lift Gamma Gain | cienie lekko fioletowe, światła lekko ciepłe |
+
+Na kamerze musi być włączone Post Processing, w URP Asset włączone Post-processing i Soft Shadows.
+
+## Prompty do generatorów grafik AI
+
+Wspólny dopisek stylu do każdego promptu:
+
+> stylized, cute, toy-like, soft pastel colors, saturated, clay-like matte material, rounded chunky shapes, soft warm lighting, no text, no logos
+
+Przykłady:
+
+- **Tekstura dachówki:** „seamless tileable texture of rounded clay roof tiles, top-down, flat lighting, pastel teal, soft shading, stylized, no text”
+- **Tekstura kostki brukowej:** „seamless tileable texture of rounded paving stones, top-down, flat lighting, warm light beige, stylized, soft edges”
+- **Ikony narzędzi:** „game UI icon of a [hammer / wall / window / door / eraser], chunky rounded shapes, pastel colors, soft shading, centered, plain background”
+- **Grafika tytułowa:** „cozy toy-like pastel house on a green hill, rounded chunky shapes, soft warm sunset light, peach horizon, stylized 3D render, wide shot, no text”
+
+Każdą grafikę zapisz w `Assets/_Project/Art/AI/` i dopisz w `docs/AI_LOG.md`, jakim generatorem i promptem powstała. Przed publikacją sprawdź regulamin generatora.
+
+## Źródła assetów
+
+Do repo trafiają tylko assety, które wolno publikować (szczegóły: `docs/GDD.md`, sekcja o licencjach).
+
+- **KayKit** (Kay Lousberg): paczki low-poly w podobnym, zaokrąglonym stylu, CC0.
+- **Quaternius**: modele low-poly (natura, budynki, rośliny), CC0.
+- **Kenney**: modele, tekstury i UI, CC0.
+
+Przed dodaniem zawsze sprawdź licencję konkretnej paczki na jej stronie. Paczki z Asset Store (także darmowe) importuj tylko do `Assets/ThirdParty/`, który jest w `.gitignore`, i wypisz je w README jako wymagane do otwarcia projektu.
