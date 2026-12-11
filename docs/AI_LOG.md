@@ -88,3 +88,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** w scenie testu światła nie dało się chodzić, bo była tam nieruchoma kamera; AI dodało gracza. Pozornie „przybliżona” kamera i „gruby fundament” okazały się suwakiem Scale 2.2x w oknie Game i ścianami wyższymi od oczu gracza, a nie błędem w kodzie.
 - **Czas:** około 2 h.
 - **Commity:** `feat: styl oświetlenia, mgła i post-processing`, `docs: kierunek graficzny w ART.md`, `feat: paleta kolorów ArtPalette`, `feat: stylizowane materiały z palety`, `feat: skybox gradientowy`, `feat: zaokrąglone ściany, okna i drzwi`, `docs: plan toon shadingu i trawy`.
+
+## 2026-12-11 — Ściany, gumka, pasek narzędzi, okna i drzwi
+
+- **Cel:** domknąć budowanie parteru: ściany stawiane ręcznie, gumka, pasek narzędzi na dole ekranu, okna i drzwi z wariantami oraz otwieranymi skrzydłami.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** „zróbmy ściany i okna z drzwiami, resztę dodaj do nowego pliku kroków”; „zrób otwieranie drzwi, to podstawa”; „gdy postawię ścianę, od razu mogę robić kolejną”; „dodaj na dole prosty wybór narzędzi, pasujący do naszej gry”.
+- **Co AI zrobiło dobrze:** logika linii ściany (`WallLine`), wariantów i ustawień drzwi w Model z testami (108 testów przechodzi poza Unity); całą linię ściany cofa jeden Ctrl+Z; wybór ściany promieniem w jej lico (`WallPicker`), wspólny dla gumki, okien i drzwi; podgląd drzwi pokazuje skrzydło otwarte, więc widać zawias i kierunek przed postawieniem; skrzydła drzwi jako osobne obiekty, które zachowują stan otwarcia przy przebudowie ściany; pasek narzędzi w kolorach palety, kółko myszy pomija puste sloty; resztę MVP rozpisało w `docs/kroki/kroki-2.txt`.
+- **Co trzeba było poprawić ręcznie:** zrezygnowałem z automatycznych ścian zewnętrznych z obrysu fundamentu, bo wolę stawiać wszystkie ściany sam; dopisałem rysowanie ścian łańcuchem i pasek narzędzi. AI samo dodało do palety ciemny kolor tekstu (UiText), bo żaden z istniejących nie był czytelny na jasnych slotach.
+- **Czas:** około 2 h.
+- **Commity:** `feat: ściany stawiane ręcznie`, `feat: gumka do ścian`, `feat: pasek narzędzi`, `feat: wstawianie okien i drzwi z otwieraniem`, `docs: postęp i dziennik AI`.

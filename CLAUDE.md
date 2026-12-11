@@ -98,7 +98,8 @@ Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrągl
 
 - [x] Kontroler FPP, siatka, GridCursor (scena testowa: menu `HouseBuilder → Utwórz scenę testową`)
 - [x] Fundament (dodaj/odejmij prostokąt, linie pomocnicze, wymiary)
-- [ ] Ściany stawiane ręcznie (narzędzie 2), gumka, undo/redo
-- [ ] Okna i drzwi, drugie piętro, schody
+- [x] Ściany stawiane ręcznie (narzędzie 2, łańcuchem), gumka, undo/redo, pasek narzędzi
+- [x] Okna i drzwi (warianty Q/E, drzwi otwierane klawiszem E)
+- [ ] Drugie piętro i schody (plan: `docs/kroki/kroki-2.txt`)
 - [ ] Dach płaski i dwuspadowy
 - [ ] Zapis/wczytanie JSON, menu główne i pauza
