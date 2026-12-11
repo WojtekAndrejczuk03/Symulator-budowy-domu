@@ -25,8 +25,8 @@ namespace HouseBuilder.EditorTools
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string TmpResourcesFolder = "Assets/TextMesh Pro";
 
-        private const string LitShader = "Universal Render Pipeline/Lit";
-        private const string UnlitShader = "Universal Render Pipeline/Unlit";
+        private const string LitShader = UrpMaterialUtility.LitShader;
+        private const string UnlitShader = UrpMaterialUtility.UnlitShader;
 
         // Ground extends beyond the plot so the player does not fall off the edge.
         private const float GroundMargin = 10f;
@@ -323,26 +323,11 @@ namespace HouseBuilder.EditorTools
             material.SetColor("_BaseColor", color);
             if (transparent)
             {
-                MakeTransparent(material);
+                UrpMaterialUtility.MakeTransparent(material);
             }
 
             AssetDatabase.CreateAsset(material, path);
             return material;
-        }
-
-        // Same properties the URP material inspector sets for Surface Type = Transparent.
-        private static void MakeTransparent(Material material)
-        {
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_ZWrite", 0f);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.renderQueue = (int)RenderQueue.Transparent;
         }
 
         private static void AddSceneToBuildSettings()

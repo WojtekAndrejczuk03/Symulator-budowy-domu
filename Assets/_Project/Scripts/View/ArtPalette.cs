@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HouseBuilder.View
@@ -50,5 +51,24 @@ namespace HouseBuilder.View
         public Color SkyHorizon => _skyHorizon;
         public Color Ground => _ground;
         public Color Sun => _sun;
+
+        /// <summary>
+        /// Colors used on surfaces, each of which gets its own material. Sky and light colors are left out.
+        /// </summary>
+        public IReadOnlyList<(string Name, Color Color)> SurfaceColors => new[]
+        {
+            (nameof(WallCream), _wallCream),
+            (nameof(WallPeach), _wallPeach),
+            (nameof(RoofTeal), _roofTeal),
+            (nameof(RoofRaspberry), _roofRaspberry),
+            (nameof(WoodHoney), _woodHoney),
+            (nameof(FrameWhite), _frameWhite),
+            (nameof(Glass), _glass),
+            (nameof(GrassLight), _grassLight),
+            (nameof(GrassDark), _grassDark),
+            (nameof(Path), _path),
+            (nameof(Soil), _soil),
+            (nameof(AccentYellow), _accentYellow),
+        };
     }
 }
