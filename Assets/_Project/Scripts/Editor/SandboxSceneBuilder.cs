@@ -83,8 +83,11 @@ namespace HouseBuilder.EditorTools
             BuildToolController controller = CreateBuilding();
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
             WallTool wallTool = CreateWallTool(controller, gridCursor, playerCamera);
-            // Element index + 1 = number key (see docs/GDD.md).
-            ConfigureController(controller, gridCursor, grid, foundationTool, wallTool);
+            EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
+            // Element index + 1 = number key (see docs/GDD.md): 3 window, 4 door, 5 stairs
+            // and 6 roof are not there yet.
+            ConfigureController(controller, gridCursor, grid,
+                foundationTool, wallTool, null, null, null, null, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             LightingStyleApplier.Apply();
@@ -262,6 +265,24 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_segmentTemplate").objectReferenceValue = segment.GetComponent<MeshRenderer>();
             serialized.FindProperty("_lengthLabel").objectReferenceValue = label;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        private static EraseTool CreateEraseTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("EraseTool");
+
+            GameObject highlight = CreateMarker(PrimitiveType.Cube, "EraseHighlight", toolObject.transform,
+                GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
+
+            var tool = toolObject.AddComponent<EraseTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_highlight").objectReferenceValue = highlight.GetComponent<MeshRenderer>();
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }
