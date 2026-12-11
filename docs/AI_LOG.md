@@ -78,3 +78,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** budowanie sceny z konsoli nie działało, bo okno „Zbudować od nowa?” w trybie wsadowym zwraca „Anuluj”; AI pominęło pytanie w trybie wsadowym. Na koniec zajęć nie było czasu sprawdzić ścian w trybie Play — do zrobienia na początku następnej sesji.
 - **Czas:** około 1 h.
 - **Commit:** `feat: ściany zewnętrzne z obrysu i tryb budowy`.
+
+## 2026-12-11 — Zmiana stylu graficznego (kroki 1–7 z docs/kroki/kroki.txt)
+
+- **Cel:** odejście od szarych kostek na rzecz bajkowego, pastelowego stylu: paleta kolorów, matowe materiały, gradientowe niebo, ciepłe światło z mgłą i post-processingiem, zaokrąglone ściany z oknami i drzwiami.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** lista kroków w `docs/kroki/kroki.txt`; „zróbmy najpierw krok 5 na szarych kostkach”, żeby zatwierdzić światło przed kolorami; akceptacja planu każdego kroku przed implementacją.
+- **Co AI zrobiło dobrze:** wszystkie ustawienia stylu tworzą skrypty edytora z menu `HouseBuilder/Art`, a nie ręczne klikanie, więc da się je odtworzyć; kolory w jednym miejscu (`ArtPalette`); scena testu światła z szarymi bryłami i domkiem ze wszystkimi modułami ścian; ściany na jednej linii łączone w odcinki (`WallRuns`), co usunęło rowki co metr i słupki w narożnikach; ramy okien na licu ściany, więc nie zwężają przejścia; przy otwartym edytorze sprawdziło kompilację i testy poza Unity (97/98, ostatni wymaga prawdziwego `Mesh`).
+- **Co trzeba było poprawić ręcznie:** w scenie testu światła nie dało się chodzić, bo była tam nieruchoma kamera; AI dodało gracza. Pozornie „przybliżona” kamera i „gruby fundament” okazały się suwakiem Scale 2.2x w oknie Game i ścianami wyższymi od oczu gracza, a nie błędem w kodzie.
+- **Czas:** około 2 h.
+- **Commity:** `feat: styl oświetlenia, mgła i post-processing`, `docs: kierunek graficzny w ART.md`, `feat: paleta kolorów ArtPalette`, `feat: stylizowane materiały z palety`, `feat: skybox gradientowy`, `feat: zaokrąglone ściany, okna i drzwi`, `docs: plan toon shadingu i trawy`.

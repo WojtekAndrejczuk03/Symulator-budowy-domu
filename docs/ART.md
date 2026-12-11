@@ -84,6 +84,29 @@ Profil `Assets/_Project/Settings/StylizedVolume.asset` na globalnym Volume:
 
 Na kamerze musi być włączone Post Processing, w URP Asset włączone Post-processing i Soft Shadows.
 
+## Plan na później
+
+Rzeczy, które dopełnią styl, ale nie są potrzebne do MVP. Nie implementujemy ich teraz.
+
+### Toon shading
+
+Własny shader HLSL dla URP (jak skybox, bez Shader Graph), który zastąpi `URP/Lit` w materiałach z palety.
+
+- **Stopnie światła:** 2–3 progi oświetlenia (światło, półcień, cień) zamiast płynnego przejścia. Granice progów lekko rozmyte (`smoothstep` o szerokości ok. 0.05), żeby nie było ostrych schodków.
+- **Kolor cienia:** nie przyciemnienie bazowego koloru, tylko przesunięcie w stronę chłodnego fioletu, zgodnie z zasadą „cienie nigdy czarne”.
+- **Rim light:** jasny obrys na krawędziach odwróconych od kamery (Fresnel), w kolorze SkyHorizon, słaby (ok. 0.2). Podkreśla zaokrąglone bryły.
+- **Zgodność:** shader musi odbierać cienie z głównego światła, ambient z gradientu i mgłę, a materiał szkła zostaje na `URP/Lit`.
+- **Wdrożenie:** `StylizedMaterialsCreator` dostaje przełącznik shadera, więc da się porównać oba style na scenie testu światła i wrócić do `URP/Lit` jednym kliknięciem.
+
+### Stylizowana trawa
+
+- **Forma:** kępki z kilku zaokrąglonych źdźbeł (mesh generowany w kodzie albo model CC0), rozsiane po działce poza fundamentem i ścieżkami.
+- **Rysowanie:** GPU instancing (`Graphics.RenderMeshInstanced`), bez osobnych GameObjectów na każdą kępkę.
+- **Kolor:** gradient od GrassDark u podstawy do GrassLight na czubku, z lekkim losowym odchyleniem na kępkę.
+- **Ruch:** delikatne kołysanie na wietrze w vertex shaderze (sinus od pozycji w świecie i czasu), czubek rusza się, podstawa stoi.
+- **Wydajność:** kępki znikają z odległością (ok. 40 m, zanim zacznie się mgła); trawa nie rzuca cieni.
+- **Budowanie:** pod nowym fundamentem trawa znika, po jego usunięciu wraca.
+
 ## Prompty do generatorów grafik AI
 
 Wspólny dopisek stylu do każdego promptu:
