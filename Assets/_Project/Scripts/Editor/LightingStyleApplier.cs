@@ -16,7 +16,6 @@ namespace HouseBuilder.EditorTools
     {
         private const string SettingsFolder = "Assets/_Project/Settings";
         private const string VolumeProfilePath = SettingsFolder + "/StylizedVolume.asset";
-        public const string SkyboxMaterialPath = "Assets/_Project/Materials/Stylized/GradientSky.mat";
         private const string GlobalVolumeName = "Global Volume";
         private const string SunName = "Directional Light";
 
@@ -63,15 +62,11 @@ namespace HouseBuilder.EditorTools
             RenderSettings.fogStartDistance = FogStart;
             RenderSettings.fogEndDistance = FogEnd;
 
-            var skybox = AssetDatabase.LoadAssetAtPath<Material>(SkyboxMaterialPath);
+            // Also refreshes the sky colors from the palette.
+            Material skybox = GradientSkyboxCreator.CreateOrUpdate();
             if (skybox != null)
             {
                 RenderSettings.skybox = skybox;
-            }
-            else
-            {
-                Debug.LogWarning($"Brak materiału skyboxa ({SkyboxMaterialPath}), zostaje obecne niebo. " +
-                                 "Powstanie w kroku ze skyboxem gradientowym.");
             }
 
             DynamicGI.UpdateEnvironment();
