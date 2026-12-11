@@ -63,6 +63,30 @@ namespace HouseBuilder.Model
             return new EdgeId(cell + Vector2Int.left, EdgeDir.East);
         }
 
+        /// <summary>
+        /// Grid vertex (cell corner) closest to the given world point. Vertex (x, y) is the
+        /// lower-left corner of cell (x, y).
+        /// </summary>
+        public static Vector2Int NearestVertex(Vector3 world)
+        {
+            return new Vector2Int(
+                Mathf.RoundToInt(world.x / GridSettings.CellSize),
+                Mathf.RoundToInt(world.z / GridSettings.CellSize));
+        }
+
+        /// <summary>World position of a grid vertex at the given height.</summary>
+        public static Vector3 VertexPosition(Vector2Int vertex, float height)
+        {
+            return new Vector3(vertex.x * GridSettings.CellSize, height, vertex.y * GridSettings.CellSize);
+        }
+
+        /// <summary>True if the vertex lies on the plot, its border included.</summary>
+        public static bool IsVertexInsidePlot(Vector2Int vertex)
+        {
+            return vertex.x >= 0 && vertex.y >= 0
+                && vertex.x <= GridSettings.PlotSize && vertex.y <= GridSettings.PlotSize;
+        }
+
         /// <summary>World position of the middle of an edge at the given height.</summary>
         public static Vector3 EdgeCenter(EdgeId edge, float height)
         {

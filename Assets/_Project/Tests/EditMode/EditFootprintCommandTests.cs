@@ -30,92 +30,57 @@ namespace HouseBuilder.Tests
         private bool Remove(int x1, int y1, int x2, int y2) =>
             _stack.Execute(EditFootprintCommand.Remove(0, Rect(x1, y1, x2, y2)));
 
-        private HashSet<EdgeId> WallEdges() => new HashSet<EdgeId>(Ground.Walls.Select(w => w.Edge));
-
-        private HashSet<EdgeId> OutlineEdges() =>
-            new HashSet<EdgeId>(OutlineService.GetOutlineEdges(Ground.Cells).Select(o => o.Edge));
+        private void PlaceWall(int x, int y, EdgeDir dir) =>
+            _stack.Execute(new PlaceWallCommand(0, new WallData(new EdgeId(new Vector2Int(x, y), dir), WallModule.Solid)));
 
         [Test]
-        public void Rectangle_GetsSolidExteriorWallsOnItsOutline()
+        public void Rectangle_GetsNoWalls()
         {
             Add(0, 0, 3, 2);
 
-            Assert.AreEqual(2 * (4 + 3), Ground.Walls.Count);
-            CollectionAssert.AreEquivalent(OutlineEdges(), WallEdges());
-            Assert.IsTrue(Ground.Walls.All(w => w.Exterior && w.Module == WallModule.Solid));
-        }
-
-        [Test]
-        public void JoiningRectangles_RemovesWallsBetweenThem()
-        {
-            Add(0, 0, 1, 1);
-            Add(2, 0, 3, 1);
-
-            CollectionAssert.AreEquivalent(OutlineEdges(), WallEdges());
-            Assert.IsFalse(Ground.TryGetWall(new EdgeId(new Vector2Int(1, 0), EdgeDir.East), out _));
-        }
-
-        [Test]
-        public void CuttingCorner_MovesWallsToTheNewOutline()
-        {
-            Add(0, 0, 3, 3);
-            Remove(2, 2, 3, 3);
-
-            CollectionAssert.AreEquivalent(OutlineEdges(), WallEdges());
-            Assert.IsTrue(Ground.TryGetWall(new EdgeId(new Vector2Int(2, 1), EdgeDir.North), out _));
-        }
-
-        [Test]
-        public void RemovingWholeFootprint_RemovesAllWalls()
-        {
-            Add(0, 0, 2, 2);
-            Remove(0, 0, 2, 2);
-
-            Assert.IsEmpty(Ground.Cells);
+            Assert.AreEqual(12, Ground.Cells.Count);
             Assert.IsEmpty(Ground.Walls);
         }
 
         [Test]
-        public void Undo_RestoresCellsAndWallsTogether()
+        public void WallOnOutline_StaysWhenFootprintGrowsPastIt()
         {
-            Add(0, 0, 3, 3);
-            var cellsBefore = new HashSet<Vector2Int>(Ground.Cells);
+            Add(0, 0, 1, 1);
+            PlaceWall(1, 0, EdgeDir.East); // right side of the rectangle
+
+            Add(2, 0, 3, 1);
+
+            Assert.IsTrue(Ground.TryGetWall(new EdgeId(new Vector2Int(1, 0), EdgeDir.East), out _));
+        }
+
+        [Test]
+        public void RemovingWholeFootprint_RemovesAllWalls_UndoBringsThemBack()
+        {
+            Add(0, 0, 2, 2);
+            PlaceWall(0, 2, EdgeDir.North);
+            PlaceWall(0, 0, EdgeDir.East);
             var wallsBefore = new HashSet<WallData>(Ground.Walls);
 
-            Remove(2, 2, 3, 3);
+            Remove(0, 0, 2, 2);
+
+            Assert.IsEmpty(Ground.Cells);
+            Assert.IsEmpty(Ground.Walls);
+
             _stack.Undo();
 
-            CollectionAssert.AreEquivalent(cellsBefore, Ground.Cells);
+            Assert.AreEqual(9, Ground.Cells.Count);
             CollectionAssert.AreEquivalent(wallsBefore, Ground.Walls);
-
-            _stack.Redo();
-            CollectionAssert.AreEquivalent(OutlineEdges(), WallEdges());
         }
 
         [Test]
-        public void ErasedWall_DoesNotComeBackWhenFootprintChangesElsewhere()
+        public void WallWithACellOnOneSide_IsKept()
         {
             Add(0, 0, 3, 3);
-            var erased = new EdgeId(new Vector2Int(0, 3), EdgeDir.North); // top side
-            _stack.Execute(new RemoveWallCommand(0, erased));
+            PlaceWall(1, 1, EdgeDir.East); // between cells (1, 1) and (2, 1)
 
-            Add(10, 10, 12, 12);
+            Remove(2, 0, 3, 3);
 
-            Assert.IsFalse(Ground.TryGetWall(erased, out _));
-        }
-
-        [Test]
-        public void WindowOnOutline_IsKeptWhenFootprintGrowsElsewhere()
-        {
-            Add(0, 0, 3, 3);
-            var edge = new EdgeId(new Vector2Int(1, 3), EdgeDir.North);
-            var window = new WallData(edge, WallModule.Window, exterior: true);
-            _stack.Execute(new PlaceWallCommand(0, window));
-
-            Add(4, 0, 5, 3);
-
-            Assert.IsTrue(Ground.TryGetWall(edge, out WallData kept));
-            Assert.AreEqual(window, kept);
+            Assert.IsTrue(Ground.TryGetWall(new EdgeId(new Vector2Int(1, 1), EdgeDir.East), out _));
         }
 
         [Test]

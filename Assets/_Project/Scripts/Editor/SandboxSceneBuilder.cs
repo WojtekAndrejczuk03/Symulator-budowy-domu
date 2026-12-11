@@ -82,7 +82,9 @@ namespace HouseBuilder.EditorTools
             GridCursor gridCursor = CreateGridCursor(playerCamera);
             BuildToolController controller = CreateBuilding();
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
-            ConfigureController(controller, gridCursor, grid, foundationTool);
+            WallTool wallTool = CreateWallTool(controller, gridCursor, playerCamera);
+            // Element index + 1 = number key (see docs/GDD.md).
+            ConfigureController(controller, gridCursor, grid, foundationTool, wallTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             LightingStyleApplier.Apply();
@@ -218,13 +220,7 @@ namespace HouseBuilder.EditorTools
                 GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
             preview.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
-            var labelObject = new GameObject("DimensionsLabel");
-            labelObject.transform.SetParent(toolObject.transform, false);
-            var label = labelObject.AddComponent<TextMeshPro>();
-            label.fontSize = DimensionsFontSize;
-            label.alignment = TextAlignmentOptions.Center;
-            label.color = Color.white;
-            label.rectTransform.sizeDelta = new Vector2(10f, 2f);
+            TextMeshPro label = CreateWorldLabel("DimensionsLabel", toolObject.transform);
 
             var guidesObject = new GameObject("GuideLines", typeof(MeshFilter), typeof(MeshRenderer));
             guidesObject.transform.SetParent(toolObject.transform, false);
@@ -247,6 +243,40 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_guides").objectReferenceValue = guides;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
+        }
+
+        private static WallTool CreateWallTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("WallTool");
+
+            GameObject segment = CreateMarker(PrimitiveType.Cube, "WallPreview", toolObject.transform,
+                GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
+
+            TextMeshPro label = CreateWorldLabel("LengthLabel", toolObject.transform);
+
+            var tool = toolObject.AddComponent<WallTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_segmentTemplate").objectReferenceValue = segment.GetComponent<MeshRenderer>();
+            serialized.FindProperty("_lengthLabel").objectReferenceValue = label;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        // Text floating in the world, e.g. dimensions while drawing.
+        private static TextMeshPro CreateWorldLabel(string name, Transform parent)
+        {
+            var labelObject = new GameObject(name);
+            labelObject.transform.SetParent(parent, false);
+            var label = labelObject.AddComponent<TextMeshPro>();
+            label.fontSize = DimensionsFontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.rectTransform.sizeDelta = new Vector2(10f, 2f);
+            return label;
         }
 
         private static GameObject CreateMarker(PrimitiveType type, string name, Transform parent, Material material)

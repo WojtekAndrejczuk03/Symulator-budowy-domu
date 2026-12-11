@@ -5,17 +5,13 @@ using UnityEngine;
 namespace HouseBuilder.Commands
 {
     /// <summary>
-    /// Adds or removes footprint cells and keeps the exterior walls in step, as one undo step.
-    /// Only edges touched by the change are updated:
-    /// an edge that became part of the outline gets a solid exterior wall (if it is empty),
-    /// an edge that stopped being outline loses its exterior wall, and any wall left with
-    /// no cell on either side is removed. Walls the player erased on unchanged outline
-    /// edges therefore stay erased.
+    /// Adds or removes footprint cells as one undo step. Walls are not generated: the player
+    /// builds every wall with the wall tool. Walls left with no footprint cell on either side
+    /// are removed together with the cells and come back on undo.
     /// </summary>
     public sealed class EditFootprintCommand : ICommand
     {
         private readonly ICommand _cellsCommand;
-        private readonly List<WallData> _addedWalls = new List<WallData>();
         private readonly List<WallData> _removedWalls = new List<WallData>();
 
         public int Floor { get; }
@@ -35,33 +31,11 @@ namespace HouseBuilder.Commands
         public bool Do(BuildingData building)
         {
             FloorData floor = building.GetFloor(Floor);
-            _addedWalls.Clear();
             _removedWalls.Clear();
 
-            HashSet<EdgeId> outlineBefore = OutlineOf(floor);
             if (!_cellsCommand.Do(building))
             {
                 return false;
-            }
-
-            HashSet<EdgeId> outlineAfter = OutlineOf(floor);
-
-            foreach (EdgeId edge in outlineAfter)
-            {
-                if (!outlineBefore.Contains(edge) && !floor.TryGetWall(edge, out _))
-                {
-                    var wall = new WallData(edge, WallModule.Solid, exterior: true);
-                    floor.SetWall(wall);
-                    _addedWalls.Add(wall);
-                }
-            }
-
-            foreach (EdgeId edge in outlineBefore)
-            {
-                if (!outlineAfter.Contains(edge) && floor.TryGetWall(edge, out WallData wall) && wall.Exterior)
-                {
-                    RemoveWall(floor, wall);
-                }
             }
 
             foreach (WallData wall in new List<WallData>(floor.Walls))
@@ -79,11 +53,6 @@ namespace HouseBuilder.Commands
         {
             FloorData floor = building.GetFloor(Floor);
 
-            foreach (WallData wall in _addedWalls)
-            {
-                floor.RemoveWall(wall.Edge, out _);
-            }
-
             foreach (WallData wall in _removedWalls)
             {
                 floor.SetWall(wall);
@@ -96,17 +65,6 @@ namespace HouseBuilder.Commands
         {
             floor.RemoveWall(wall.Edge, out _);
             _removedWalls.Add(wall);
-        }
-
-        private static HashSet<EdgeId> OutlineOf(FloorData floor)
-        {
-            var edges = new HashSet<EdgeId>();
-            foreach (OutlineEdge outline in OutlineService.GetOutlineEdges(floor.Cells))
-            {
-                edges.Add(outline.Edge);
-            }
-
-            return edges;
         }
     }
 }

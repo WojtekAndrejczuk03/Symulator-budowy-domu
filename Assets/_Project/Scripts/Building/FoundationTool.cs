@@ -11,8 +11,8 @@ namespace HouseBuilder.Building
     /// Draws the foundation with rectangles: the first left click picks one corner,
     /// the second click the opposite corner. Ctrl on the second click subtracts the
     /// rectangle instead of adding it. Right click or Esc cancels. While drawing, guide
-    /// lines extend the edges of the existing footprint. Exterior walls follow the
-    /// footprint automatically (see <see cref="EditFootprintCommand"/>).
+    /// lines extend the edges of the existing footprint. The tool builds only the slab;
+    /// walls come from the wall tool.
     /// </summary>
     public class FoundationTool : MonoBehaviour, IBuildTool
     {

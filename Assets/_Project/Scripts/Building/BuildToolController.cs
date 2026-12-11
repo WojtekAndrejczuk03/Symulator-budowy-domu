@@ -17,6 +17,7 @@ namespace HouseBuilder.Building
         [SerializeField] private GameObject _grid;
 
         // Order = number key: element 0 is selected with 1, element 1 with 2, ...
+        // An empty element leaves its key unused (a tool that does not exist yet).
         [SerializeField] private MonoBehaviour[] _tools;
 
         [SerializeField] private bool _startInBuildMode = true;
@@ -41,6 +42,11 @@ namespace HouseBuilder.Building
             _buildTools = new IBuildTool[_tools.Length];
             for (int i = 0; i < _tools.Length; i++)
             {
+                if (_tools[i] == null)
+                {
+                    continue;
+                }
+
                 _buildTools[i] = _tools[i] as IBuildTool;
                 if (_buildTools[i] == null)
                 {
@@ -119,7 +125,7 @@ namespace HouseBuilder.Building
 
         public void SelectTool(int index)
         {
-            if (index < 0 || index >= _tools.Length)
+            if (index < 0 || index >= _tools.Length || _buildTools[index] == null)
             {
                 return;
             }
@@ -132,7 +138,10 @@ namespace HouseBuilder.Building
         {
             for (int i = 0; i < _tools.Length; i++)
             {
-                _tools[i].enabled = IsBuildMode && i == _activeTool;
+                if (_tools[i] != null)
+                {
+                    _tools[i].enabled = IsBuildMode && i == _activeTool;
+                }
             }
 
             StateChanged?.Invoke();

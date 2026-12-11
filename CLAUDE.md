@@ -98,7 +98,7 @@ Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrągl
 
 - [x] Kontroler FPP, siatka, GridCursor (scena testowa: menu `HouseBuilder → Utwórz scenę testową`)
 - [x] Fundament (dodaj/odejmij prostokąt, linie pomocnicze, wymiary)
-- [ ] Ściany zewnętrzne z obrysu, ściany wewnętrzne, gumka, undo/redo
+- [ ] Ściany stawiane ręcznie (narzędzie 2), gumka, undo/redo
 - [ ] Okna i drzwi, drugie piętro, schody
 - [ ] Dach płaski i dwuspadowy
 - [ ] Zapis/wczytanie JSON, menu główne i pauza

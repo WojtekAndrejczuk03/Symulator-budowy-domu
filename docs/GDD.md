@@ -26,8 +26,7 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 - [ ] Kontroler FPP: chodzenie, skok, sprint, celownik na środku ekranu.
 - [ ] Siatka 1 m × 1 m na działce, podświetlenie kratki, na którą patrzy gracz.
 - [ ] Fundament: rysowanie prostokątów (dodaj i odejmij), linie pomocnicze i wymiary w metrach podczas rysowania.
-- [ ] Ściany zewnętrzne generowane automatycznie z obrysu fundamentu (z możliwością usunięcia).
-- [ ] Ściany wewnętrzne stawiane ręcznie po krawędziach kratek.
+- [ ] Ściany (zewnętrzne i wewnętrzne) stawiane ręcznie po krawędziach kratek przy fundamencie. Fundament nie stawia ścian sam.
 - [ ] Okna i drzwi wstawiane w moduł ściany (2–3 rodzaje każdego).
 - [ ] Drugie piętro: strop z obrysu, przełączanie aktywnej kondygnacji, schody jako gotowy element.
 - [ ] Dach: płaski dla dowolnego kształtu i dwuspadowy dla prostokąta.
@@ -98,7 +97,7 @@ struct EdgeId       { Vector2Int cell; EdgeDir dir; }   // dir: North lub East
 enum WallModule     { Solid, Window, Door }
 ```
 
-Fundament to zbiór zajętych kratek. Dodanie prostokąta dodaje kratki, odjęcie je usuwa, więc kształty L, T czy U wychodzą same. Obrys to krawędzie między kratką zajętą a pustą: z nich powstają ściany zewnętrzne. Każda krawędź siatki mieści najwyżej jeden moduł ściany.
+Fundament to zbiór zajętych kratek. Dodanie prostokąta dodaje kratki, odjęcie je usuwa, więc kształty L, T czy U wychodzą same. Obrys to krawędzie między kratką zajętą a pustą (z niego powstanie strop i dach). Ściany gracz stawia sam, na krawędziach przy fundamencie. Każda krawędź siatki mieści najwyżej jeden moduł ściany.
 
 **Systemy:**
 
