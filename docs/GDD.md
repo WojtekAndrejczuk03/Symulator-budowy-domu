@@ -57,8 +57,10 @@ Gracz ma dwa tryby: **spacer** (sam ruch, bez budowania) i **budowa** (pasek nar
 | 1–7 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, gumka |
 | LPM | klik = początek prostokąta lub ściany, drugi klik = koniec |
 | PPM / Esc | anuluj bieżącą operację |
-| R | obróć element (drzwi, schody, kierunek dachu) |
+| R | obróć element (drzwi: strona zawiasu i kierunek otwierania; schody, kierunek dachu) |
 | Q / E | wariant elementu (np. inny typ okna) |
+| E | otwórz / zamknij drzwi, na które patrzysz (gdy aktywne nie jest narzędzie okna ani drzwi) |
+| kółko myszy | poprzednie / następne narzędzie |
 | PgUp / PgDn | aktywna kondygnacja: parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | F5 / F9 | szybki zapis / wczytanie |

@@ -59,5 +59,23 @@ namespace HouseBuilder.View
 
         /// <summary>Depth of the bars dividing the window into four panes.</summary>
         public const float MuntinDepth = 0.06f;
+
+        /// <summary>Thickness of a door leaf.</summary>
+        public const float LeafThickness = 0.06f;
+
+        /// <summary>Gap between a closed door leaf and the opening's sides and top.</summary>
+        public const float LeafGap = 0.01f;
+
+        /// <summary>Rounding of a door leaf's edges.</summary>
+        public const float LeafRadius = 0.015f;
+
+        /// <summary>Width of the wooden border around the glass of a glazed door (variant 1).</summary>
+        public const float LeafGlassBorder = 0.12f;
+
+        /// <summary>Height above the floor where the glass of a glazed door starts.</summary>
+        public const float LeafGlassBottom = 1.0f;
+
+        /// <summary>Angle of a fully open door leaf, in degrees.</summary>
+        public const float DoorOpenAngle = 90f;
     }
 }

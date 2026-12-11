@@ -15,10 +15,10 @@ namespace HouseBuilder.Model
         /// </summary>
         public static List<WallRun> Build(IEnumerable<WallData> walls)
         {
-            var modules = new Dictionary<EdgeId, WallModule>();
+            var modules = new Dictionary<EdgeId, WallData>();
             foreach (WallData wall in walls)
             {
-                modules[wall.Edge] = wall.Module;
+                modules[wall.Edge] = wall;
             }
 
             var runs = new List<WallRun>();
@@ -30,11 +30,11 @@ namespace HouseBuilder.Model
                     continue; // not the first edge of its run
                 }
 
-                var runModules = new List<WallModule>();
-                for (var current = edge; modules.TryGetValue(current, out WallModule module);
+                var runModules = new List<WallData>();
+                for (var current = edge; modules.TryGetValue(current, out WallData wall);
                      current = new EdgeId(current.Cell + step, current.Dir))
                 {
-                    runModules.Add(module);
+                    runModules.Add(wall);
                 }
 
                 runs.Add(new WallRun(edge.StartVertex, edge.Dir, runModules));

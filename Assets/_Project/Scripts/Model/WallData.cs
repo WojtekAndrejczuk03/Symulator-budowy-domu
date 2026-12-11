@@ -17,27 +17,31 @@ namespace HouseBuilder.Model
         /// <summary>True for walls generated from the outline, false for interior walls.</summary>
         public bool Exterior { get; }
 
-        public WallData(EdgeId edge, WallModule module, int variant = 0, bool exterior = false)
+        /// <summary>How a door hangs, chosen with R; see <see cref="DoorOrientation"/>. 0 for other modules.</summary>
+        public int Orientation { get; }
+
+        public WallData(EdgeId edge, WallModule module, int variant = 0, bool exterior = false, int orientation = 0)
         {
             Edge = edge;
             Module = module;
             Variant = variant;
             Exterior = exterior;
+            Orientation = orientation;
         }
 
         public bool Equals(WallData other) =>
             Edge == other.Edge && Module == other.Module
-            && Variant == other.Variant && Exterior == other.Exterior;
+            && Variant == other.Variant && Exterior == other.Exterior && Orientation == other.Orientation;
 
         public override bool Equals(object obj) => obj is WallData other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Edge, (int)Module, Variant, Exterior);
+        public override int GetHashCode() => HashCode.Combine(Edge, (int)Module, Variant, Exterior, Orientation);
 
         public static bool operator ==(WallData a, WallData b) => a.Equals(b);
 
         public static bool operator !=(WallData a, WallData b) => !a.Equals(b);
 
         public override string ToString() =>
-            $"Wall({Edge}, {Module}, variant {Variant}{(Exterior ? ", exterior" : "")})";
+            $"Wall({Edge}, {Module}, variant {Variant}, orientation {Orientation}{(Exterior ? ", exterior" : "")})";
     }
 }

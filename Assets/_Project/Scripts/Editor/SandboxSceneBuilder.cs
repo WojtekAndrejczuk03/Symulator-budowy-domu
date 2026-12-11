@@ -85,14 +85,16 @@ namespace HouseBuilder.EditorTools
             BuildToolController controller = CreateBuilding();
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
             WallTool wallTool = CreateWallTool(controller, gridCursor, playerCamera);
+            OpeningTool windowTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Window);
+            OpeningTool doorTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Door);
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
-            // Element index + 1 = number key (see docs/GDD.md): 3 window, 4 door, 5 stairs
-            // and 6 roof are not there yet.
+            // Element index + 1 = number key (see docs/GDD.md): 5 stairs and 6 roof are not there yet.
             ConfigureController(controller, gridCursor, grid,
-                foundationTool, wallTool, null, null, null, null, eraseTool);
+                foundationTool, wallTool, windowTool, doorTool, null, null, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
+            CreateDoorInteractor(hud, controller, playerCamera);
             LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -270,6 +272,70 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_lengthLabel").objectReferenceValue = label;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
+        }
+
+        private static OpeningTool CreateOpeningTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera, WallModule module)
+        {
+            var toolObject = new GameObject($"{module}Tool");
+            Material previewMaterial = GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true);
+
+            GameObject highlight = CreateMarker(PrimitiveType.Cube, "WallHighlight", toolObject.transform,
+                previewMaterial);
+            TextMeshPro label = CreateWorldLabel("Label", toolObject.transform);
+
+            var tool = toolObject.AddComponent<OpeningTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_module").enumValueIndex = (int)module;
+            serialized.FindProperty("_highlight").objectReferenceValue = highlight.GetComponent<MeshRenderer>();
+            serialized.FindProperty("_label").objectReferenceValue = label;
+
+            if (module == WallModule.Door)
+            {
+                // The leaf mesh has one submesh per wall material; the preview draws them all in one color.
+                var leaf = new GameObject("LeafPreview", typeof(MeshFilter), typeof(MeshRenderer));
+                leaf.transform.SetParent(toolObject.transform, false);
+                var renderer = leaf.GetComponent<MeshRenderer>();
+                var materials = new Material[WallMeshBuilder.SubmeshCount];
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    materials[i] = previewMaterial;
+                }
+
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                serialized.FindProperty("_leafPreview").objectReferenceValue = leaf.GetComponent<MeshFilter>();
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        // "[E] open the door" under the crosshair, shown while looking at a door.
+        private static void CreateDoorInteractor(Transform hud, BuildToolController controller, Camera playerCamera)
+        {
+            var promptObject = new GameObject("DoorPrompt", typeof(RectTransform));
+            promptObject.transform.SetParent(hud, false);
+            var rect = promptObject.GetComponent<RectTransform>();
+            rect.anchoredPosition = new Vector2(0f, -60f);
+            rect.sizeDelta = new Vector2(500f, 40f);
+
+            var prompt = promptObject.AddComponent<TextMeshProUGUI>();
+            prompt.fontSize = HudFontSize;
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.color = Color.white;
+            prompt.raycastTarget = false;
+            promptObject.SetActive(false);
+
+            var interactor = playerCamera.transform.parent.gameObject.AddComponent<DoorInteractor>();
+            var serialized = new SerializedObject(interactor);
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_prompt").objectReferenceValue = prompt;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static EraseTool CreateEraseTool(BuildToolController controller, GridCursor gridCursor,

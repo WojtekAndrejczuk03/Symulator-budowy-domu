@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HouseBuilder.Building;
 using HouseBuilder.Model;
 using UnityEngine;
@@ -6,7 +7,7 @@ namespace HouseBuilder.View
 {
     /// <summary>
     /// Shows the building data in the scene. Listens to <see cref="BuildingData.BuildingChanged"/>
-    /// and rebuilds only the storey that changed: its slab and its walls.
+    /// and rebuilds only the storey that changed: its slab, its walls and its door leaves.
     /// </summary>
     public class BuildingView : MonoBehaviour
     {
@@ -20,6 +21,9 @@ namespace HouseBuilder.View
         private BuildingData _building;
         private FloorParts[] _floors;
 
+        // One leaf mesh per door variant, shared by all doors.
+        private readonly Dictionary<int, Mesh> _leafMeshes = new Dictionary<int, Mesh>();
+
         // One mesh object with a collider, shown only when it has geometry.
         private sealed class MeshPart
         {
@@ -32,6 +36,7 @@ namespace HouseBuilder.View
         {
             public MeshPart Slab;
             public MeshPart Walls;
+            public readonly Dictionary<EdgeId, DoorLeaf> Doors = new Dictionary<EdgeId, DoorLeaf>();
         }
 
         // Start, not Awake: the controller creates the building data in its Awake.
@@ -72,6 +77,11 @@ namespace HouseBuilder.View
             {
                 Destroy(floor.Slab.Mesh);
                 Destroy(floor.Walls.Mesh);
+            }
+
+            foreach (Mesh mesh in _leafMeshes.Values)
+            {
+                Destroy(mesh);
             }
         }
 
@@ -120,6 +130,65 @@ namespace HouseBuilder.View
                 WallMeshBuilder.Build(parts.Walls.Mesh, floor.Walls);
                 RefreshCollider(parts.Walls);
             }
+
+            SyncDoors(floor, parts);
+        }
+
+        // Keeps one leaf per door. A door that did not change keeps its leaf, and so stays open or closed.
+        private void SyncDoors(FloorData floor, FloorParts parts)
+        {
+            var stale = new List<EdgeId>();
+            foreach (KeyValuePair<EdgeId, DoorLeaf> pair in parts.Doors)
+            {
+                if (!floor.TryGetWall(pair.Key, out WallData wall) || wall != pair.Value.Wall)
+                {
+                    stale.Add(pair.Key);
+                }
+            }
+
+            foreach (EdgeId edge in stale)
+            {
+                Destroy(parts.Doors[edge].gameObject);
+                parts.Doors.Remove(edge);
+            }
+
+            foreach (WallData wall in floor.Walls)
+            {
+                if (wall.Module == WallModule.Door && !parts.Doors.ContainsKey(wall.Edge))
+                {
+                    parts.Doors.Add(wall.Edge, CreateDoor(wall, floor.Level));
+                }
+            }
+        }
+
+        private DoorLeaf CreateDoor(WallData wall, int level)
+        {
+            var doorObject = new GameObject($"Door {wall.Edge}");
+            doorObject.transform.SetParent(transform, false);
+
+            Mesh mesh = LeafMesh(wall.Variant);
+            doorObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            doorObject.AddComponent<MeshRenderer>().sharedMaterials = WallMaterials();
+
+            var collider = doorObject.AddComponent<BoxCollider>();
+            collider.center = new Vector3(DoorLeafMesh.Width / 2f, DoorLeafMesh.Height / 2f, 0f);
+            collider.size = new Vector3(DoorLeafMesh.Width, DoorLeafMesh.Height, WallStyle.LeafThickness);
+
+            var leaf = doorObject.AddComponent<DoorLeaf>();
+            leaf.Init(wall, level, DoorPlacement.For(wall, GridMath.FloorElevation(level)));
+            return leaf;
+        }
+
+        private Mesh LeafMesh(int variant)
+        {
+            if (!_leafMeshes.TryGetValue(variant, out Mesh mesh))
+            {
+                mesh = new Mesh { name = $"DoorLeaf{variant}" };
+                DoorLeafMesh.Build(mesh, variant);
+                _leafMeshes.Add(variant, mesh);
+            }
+
+            return mesh;
         }
 
         private static bool Show(MeshPart part, bool visible)

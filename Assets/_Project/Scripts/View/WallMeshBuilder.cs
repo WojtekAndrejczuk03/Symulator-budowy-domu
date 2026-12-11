@@ -9,7 +9,8 @@ namespace HouseBuilder.View
     /// runs (see <see cref="WallRuns"/>), so a straight wall is one piece instead of a block per meter.
     /// Each run reaches half a wall thickness past its ends, which fills corners, T-joints and free ends.
     /// Windows and doors are openings in the run with a frame around them; a window also gets a sill,
-    /// a glass pane and bars dividing it.
+    /// a glass pane and (variant 0) bars dividing it. Door leaves move, so they are separate objects
+    /// (see <see cref="DoorLeafMesh"/>).
     ///
     /// Local height 0 is the storey's floor surface. Walls start at the bottom of the slab:
     /// the outer half of an exterior wall overhangs the slab edge and must reach the ground.
@@ -65,7 +66,8 @@ namespace HouseBuilder.View
 
                 for (int i = 0; i < _run.Length; i++)
                 {
-                    WallModule module = _run.Modules[i];
+                    WallData wall = _run.Walls[i];
+                    WallModule module = wall.Module;
                     if (module == WallModule.Solid)
                     {
                         continue;
@@ -79,7 +81,7 @@ namespace HouseBuilder.View
                     WallPiece(cursor, from, Bottom, Top);
                     if (module == WallModule.Window)
                     {
-                        AddWindow(from, to);
+                        AddWindow(from, to, wall.Variant);
                     }
                     else
                     {
@@ -92,7 +94,7 @@ namespace HouseBuilder.View
                 WallPiece(cursor, runEnd + Thickness / 2f, Bottom, Top);
             }
 
-            private void AddWindow(float from, float to)
+            private void AddWindow(float from, float to, int variant)
             {
                 const float sillTop = WallStyle.WindowSillHeight;
                 const float sillBottom = sillTop - WallStyle.SillThickness;
@@ -109,6 +111,11 @@ namespace HouseBuilder.View
                     WallStyle.FrameRadius, FrameSubmesh);
 
                 Box(from, to, sillTop, WallStyle.OpeningTop, WallStyle.GlassThickness, 0f, GlassSubmesh);
+
+                if (variant != 0)
+                {
+                    return; // one large pane
+                }
 
                 // Bars dividing the window into four panes.
                 float middle = (from + to) / 2f;

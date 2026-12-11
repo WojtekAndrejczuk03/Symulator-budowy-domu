@@ -1,4 +1,5 @@
 using HouseBuilder.Model;
+using HouseBuilder.View;
 using UnityEngine;
 
 namespace HouseBuilder.Building
@@ -23,6 +24,13 @@ namespace HouseBuilder.Building
             if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, Physics.DefaultRaycastLayers,
                     QueryTriggerInteraction.Ignore))
             {
+                // A door leaf belongs to its wall, whichever way it is turned.
+                var leaf = hit.collider.GetComponent<DoorLeaf>();
+                if (leaf != null && leaf.Floor == floor.Level && floor.TryGetWall(leaf.Wall.Edge, out wall))
+                {
+                    return true;
+                }
+
                 Vector3 inside = hit.point - hit.normal * PushIntoWall;
                 if (floor.TryGetWall(GridMath.NearestEdge(inside), out wall))
                 {
