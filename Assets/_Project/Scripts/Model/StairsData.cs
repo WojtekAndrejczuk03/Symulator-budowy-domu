@@ -16,9 +16,6 @@ namespace HouseBuilder.Model
         /// <summary>Number of directions R cycles through.</summary>
         public const int DirectionCount = 4;
 
-        // There is enough headroom under the ceiling over the first cell; the rest needs an opening.
-        private const int CoveredCells = 1;
-
         private static readonly Vector2Int[] Directions =
         {
             Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left
@@ -44,11 +41,17 @@ namespace HouseBuilder.Model
         /// <summary>Unit grid direction of the climb.</summary>
         public Vector2Int Step => Directions[Direction];
 
-        /// <summary>All covered cells, from the lowest to the highest.</summary>
-        public IEnumerable<Vector2Int> Cells() => CellsFrom(0);
-
-        /// <summary>Cells of the storey above that must stay open, so the player fits under the ceiling.</summary>
-        public IEnumerable<Vector2Int> OpeningCells() => CellsFrom(CoveredCells);
+        /// <summary>
+        /// All covered cells, from the lowest to the highest. The slab above is open over all of them:
+        /// already at the end of the first cell the player would hit the ceiling.
+        /// </summary>
+        public IEnumerable<Vector2Int> Cells()
+        {
+            for (int i = 0; i < LengthInCells; i++)
+            {
+                yield return Start + Directions[Direction] * i;
+            }
+        }
 
         public bool Contains(Vector2Int cell)
         {
@@ -65,14 +68,6 @@ namespace HouseBuilder.Model
 
         /// <summary>True if the edge lies across the stairs, between two of their cells.</summary>
         public bool IsCrossedBy(EdgeId edge) => Contains(edge.Cell) && Contains(edge.OtherCell);
-
-        private IEnumerable<Vector2Int> CellsFrom(int first)
-        {
-            for (int i = first; i < LengthInCells; i++)
-            {
-                yield return Start + Directions[Direction] * i;
-            }
-        }
 
         public bool Equals(StairsData other) => Start == other.Start && Direction == other.Direction;
 

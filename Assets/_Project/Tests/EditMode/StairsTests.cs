@@ -43,8 +43,8 @@ namespace HouseBuilder.Tests
             Assert.IsTrue(_stack.Execute(new PlaceStairsCommand(0, Stairs)));
 
             var slab = StairsRules.SlabCells(_building, 1);
-            Assert.AreEqual(36 - 3, slab.Count);
-            Assert.IsTrue(slab.Contains(Stairs.Start));
+            Assert.AreEqual(36 - StairsData.LengthInCells, slab.Count);
+            Assert.IsFalse(slab.Contains(Stairs.Start));
             Assert.AreEqual(36, StairsRules.SlabCells(_building, 0).Count);
 
             _stack.Undo();

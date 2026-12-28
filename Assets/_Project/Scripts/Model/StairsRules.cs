@@ -48,7 +48,7 @@ namespace HouseBuilder.Model
             {
                 foreach (StairsData stairs in building.GetFloor(level - 1).Stairs)
                 {
-                    cells.ExceptWith(stairs.OpeningCells());
+                    cells.ExceptWith(stairs.Cells());
                 }
             }
 
