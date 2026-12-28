@@ -88,7 +88,8 @@ namespace HouseBuilder.EditorTools
             BuildToolController controller = CreateBuilding();
             SurroundingsBuilder.CreateGrass(controller, playerCamera);
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
-            WallTool wallTool = CreateWallTool(controller, gridCursor, playerCamera);
+            WallTool wallTool = CreateLineTool<WallTool>(controller, gridCursor, playerCamera);
+            FenceTool fenceTool = CreateLineTool<FenceTool>(controller, gridCursor, playerCamera);
             OpeningTool windowTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Window);
             OpeningTool doorTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Door);
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
@@ -96,7 +97,7 @@ namespace HouseBuilder.EditorTools
             RoofTool roofTool = CreateRoofTool(controller, gridCursor, playerCamera);
             // Element index + 1 = number key (see docs/GDD.md).
             ConfigureController(controller, gridCursor, grid,
-                foundationTool, wallTool, windowTool, doorTool, stairsTool, roofTool, eraseTool);
+                foundationTool, wallTool, windowTool, doorTool, stairsTool, roofTool, fenceTool, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
@@ -203,6 +204,15 @@ namespace HouseBuilder.EditorTools
                 StylizedMaterialsCreator.Load(nameof(ArtPalette.RoofRaspberry));
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
+            var fences = buildingObject.AddComponent<FenceView>();
+            serialized = new SerializedObject(fences);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_fenceMaterial").objectReferenceValue =
+                wallMaterials[WallMeshBuilder.FrameSubmesh];
+            serialized.FindProperty("_gateMaterial").objectReferenceValue =
+                wallMaterials[WallMeshBuilder.WoodSubmesh];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
             return controller;
         }
 
@@ -257,17 +267,18 @@ namespace HouseBuilder.EditorTools
             return tool;
         }
 
-        private static WallTool CreateWallTool(BuildToolController controller, GridCursor gridCursor,
-            Camera playerCamera)
+        // Tools drawing along grid edges: walls and fences.
+        private static T CreateLineTool<T>(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera) where T : LineTool
         {
-            var toolObject = new GameObject("WallTool");
+            var toolObject = new GameObject(typeof(T).Name);
 
-            GameObject segment = CreateMarker(PrimitiveType.Cube, "WallPreview", toolObject.transform,
+            GameObject segment = CreateMarker(PrimitiveType.Cube, "SegmentPreview", toolObject.transform,
                 GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
 
             TextMeshPro label = CreateWorldLabel("LengthLabel", toolObject.transform);
 
-            var tool = toolObject.AddComponent<WallTool>();
+            var tool = toolObject.AddComponent<T>();
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;

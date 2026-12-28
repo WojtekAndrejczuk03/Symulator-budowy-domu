@@ -12,9 +12,12 @@ namespace HouseBuilder.Model
         /// <summary>One entry per storey, starting from the ground floor.</summary>
         public IReadOnlyList<FloorSnapshot> Floors { get; }
 
-        public BuildingSnapshot(IReadOnlyList<FloorSnapshot> floors)
+        public IReadOnlyList<FenceData> Fences { get; }
+
+        public BuildingSnapshot(IReadOnlyList<FloorSnapshot> floors, IEnumerable<FenceData> fences)
         {
             Floors = floors ?? throw new ArgumentNullException(nameof(floors));
+            Fences = new List<FenceData>(fences ?? throw new ArgumentNullException(nameof(fences)));
         }
 
         public static BuildingSnapshot Capture(BuildingData building)
@@ -25,7 +28,7 @@ namespace HouseBuilder.Model
                 floors.Add(new FloorSnapshot(floor.Cells, floor.Walls, floor.Stairs, floor.Roofs));
             }
 
-            return new BuildingSnapshot(floors);
+            return new BuildingSnapshot(floors, building.Fences);
         }
     }
 }

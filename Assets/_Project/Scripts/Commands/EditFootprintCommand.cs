@@ -10,13 +10,15 @@ namespace HouseBuilder.Commands
     /// builds every wall with the wall tool. Walls left with no footprint cell on either side
     /// and stairs that lost any of their cells are removed together with the cells and come back on undo.
     /// A roof stays as long as any cell of the part it covered is left.
-    /// Cells of the storey above that lost their support are removed in the same way.
+    /// Cells of the storey above that lost their support are removed in the same way,
+    /// and so is the fence standing where the foundation was laid.
     /// </summary>
     public sealed class EditFootprintCommand : ICommand
     {
         private readonly ICommand _cellsCommand;
         private readonly List<WallData> _removedWalls = new List<WallData>();
         private readonly List<StairsData> _removedStairs = new List<StairsData>();
+        private readonly List<FenceData> _removedFences = new List<FenceData>();
         private List<RoofData> _roofsBefore;
 
         private readonly int _level;
@@ -44,6 +46,7 @@ namespace HouseBuilder.Commands
             _above = null;
             _removedWalls.Clear();
             _removedStairs.Clear();
+            _removedFences.Clear();
 
             _roofsBefore = new List<RoofData>(floor.Roofs);
             List<ResolvedRoof> visibleRoofs = ResolvedRoof.ForStorey(building, _level);
@@ -69,6 +72,15 @@ namespace HouseBuilder.Commands
                 {
                     floor.RemoveStairs(stairs);
                     _removedStairs.Add(stairs);
+                }
+            }
+
+            foreach (FenceData fence in new List<FenceData>(building.Fences))
+            {
+                if (!FenceRules.CanStand(building, fence.Edge))
+                {
+                    building.RemoveFence(fence.Edge);
+                    _removedFences.Add(fence);
                 }
             }
 
@@ -106,6 +118,11 @@ namespace HouseBuilder.Commands
             foreach (StairsData stairs in _removedStairs)
             {
                 floor.AddStairs(stairs);
+            }
+
+            foreach (FenceData fence in _removedFences)
+            {
+                building.SetFence(fence);
             }
 
             floor.SetRoofs(_roofsBefore);

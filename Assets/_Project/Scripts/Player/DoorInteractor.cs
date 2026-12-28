@@ -9,8 +9,8 @@ using UnityEngine.InputSystem;
 namespace HouseBuilder.Player
 {
     /// <summary>
-    /// Opens and closes the door the player looks at with E, in walk and build mode alike.
-    /// While the window, door or roof tool is active, E switches its variant instead.
+    /// Opens and closes the door or gate the player looks at with E, in walk and build mode alike.
+    /// While the window, door, roof or fence tool is active, E switches its variant instead.
     /// </summary>
     public class DoorInteractor : MonoBehaviour
     {
@@ -28,14 +28,14 @@ namespace HouseBuilder.Player
 
         private void Update()
         {
-            DoorLeaf door = KeyIsFree() ? DoorInSight() : null;
+            SwingingLeaf door = KeyIsFree() ? DoorInSight() : null;
 
             if (_prompt != null)
             {
                 _prompt.gameObject.SetActive(door != null);
                 if (door != null)
                 {
-                    _prompt.text = door.IsOpen ? "[E] zamknij drzwi" : "[E] otwórz drzwi";
+                    _prompt.text = (door.IsOpen ? "[E] zamknij " : "[E] otwórz ") + door.PromptName;
                 }
             }
 
@@ -48,10 +48,10 @@ namespace HouseBuilder.Player
 
         private bool KeyIsFree()
         {
-            return !(_controller.IsBuildMode && _controller.ActiveTool is OpeningTool or RoofTool);
+            return !(_controller.IsBuildMode && _controller.ActiveTool is OpeningTool or RoofTool or FenceTool);
         }
 
-        private DoorLeaf DoorInSight()
+        private SwingingLeaf DoorInSight()
         {
             Ray ray = _camera.ViewportPointToRay(ScreenCenter);
             if (!Physics.Raycast(ray, out RaycastHit hit, _reach, Physics.DefaultRaycastLayers,
@@ -60,7 +60,7 @@ namespace HouseBuilder.Player
                 return null;
             }
 
-            var door = hit.collider.GetComponent<DoorLeaf>();
+            var door = hit.collider.GetComponent<SwingingLeaf>();
             if (door != null)
             {
                 return door;

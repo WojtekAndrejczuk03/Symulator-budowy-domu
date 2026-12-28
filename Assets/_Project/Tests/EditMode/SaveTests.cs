@@ -39,6 +39,10 @@ namespace HouseBuilder.Tests
             _stack.Execute(new PlaceStairsCommand(0, new StairsData(new Vector2Int(0, 1), 1)));
             _stack.Execute(new PlaceRoofCommand(0, new RoofData(new Vector2Int(2, 4), RoofKind.Gable, true, 1)));
             _stack.Execute(new PlaceRoofCommand(1, new RoofData(new Vector2Int(2, 1), RoofKind.Flat)));
+            _stack.Execute(new PlaceFencesCommand(
+                WallLine.Between(new Vector2Int(0, 8), new Vector2Int(5, 8)).Edges(), FenceKind.Panel));
+            _stack.Execute(new PlaceFencesCommand(
+                new[] { new EdgeId(new Vector2Int(2, 7), EdgeDir.North) }, FenceKind.Gate));
         }
 
         private static void AssertSame(BuildingSnapshot expected, BuildingSnapshot actual)
@@ -51,6 +55,8 @@ namespace HouseBuilder.Tests
                 CollectionAssert.AreEqual(expected.Floors[i].Stairs, actual.Floors[i].Stairs);
                 CollectionAssert.AreEqual(expected.Floors[i].Roofs, actual.Floors[i].Roofs);
             }
+
+            CollectionAssert.AreEquivalent(expected.Fences, actual.Fences);
         }
 
         [Test]
@@ -61,6 +67,7 @@ namespace HouseBuilder.Tests
             Assert.AreEqual(1, house.Floors[0].Stairs.Count);
             Assert.AreEqual(1, house.Floors[0].Roofs.Count);
             Assert.AreEqual(1, house.Floors[1].Roofs.Count);
+            Assert.AreEqual(5, house.Fences.Count);
 
             var service = new SaveService(Path.Combine(_folder, "dom.json"));
             Assert.IsFalse(service.Exists);
@@ -91,7 +98,20 @@ namespace HouseBuilder.Tests
             AssertSame(before, BuildingSnapshot.Capture(other));
         }
 
+        [Test]
+        public void SaveFromBeforeFences_StillLoads()
+        {
+            BuildingSnapshot house = BuildingJson.Deserialize(
+                "{\"version\": 1, \"floors\": [{\"cells\": [[1, 2]], \"walls\": [], \"stairs\": [], \"roofs\": []}]}");
+
+            Assert.AreEqual(1, house.Floors[0].Cells.Count);
+            Assert.IsEmpty(house.Fences);
+        }
+
         [TestCase("")]
+        [TestCase("{\"version\": 1, \"floors\": [], \"fences\": [{\"x\": 70, \"y\": 0, \"dir\": \"North\", \"kind\": \"Panel\"}]}")]
+        [TestCase("{\"version\": 1, \"floors\": [], \"fences\": [{\"x\": 0, \"y\": 0, \"dir\": \"North\", \"kind\": \"Hedge\"}]}")]
+        [TestCase("{\"version\": 1, \"floors\": [{\"cells\": [[1, 2]], \"walls\": [], \"stairs\": [], \"roofs\": []}], \"fences\": [{\"x\": 1, \"y\": 2, \"dir\": \"East\", \"kind\": \"Panel\"}]}")]
         [TestCase("not json")]
         [TestCase("{}")]
         [TestCase("{\"version\": 99, \"floors\": []}")]

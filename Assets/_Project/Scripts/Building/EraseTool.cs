@@ -8,7 +8,7 @@ namespace HouseBuilder.Building
 {
     /// <summary>
     /// Removes one element per left click. The wall under the crosshair is highlighted red.
-    /// A window or a door turns back into a solid wall; a solid wall, stairs or a roof are removed.
+    /// A window or a door turns back into a solid wall; a solid wall, stairs, a roof or a fence module are removed.
     /// </summary>
     public class EraseTool : MonoBehaviour, IBuildTool
     {
@@ -74,11 +74,11 @@ namespace HouseBuilder.Building
             }
 
             int floorIndex = _cursor.ActiveFloor;
-            if (TryPickPart(floorIndex, out Collider part, out ICommand erasePart))
+            if (TryPickPart(floorIndex, out Bounds part, out ICommand erasePart))
             {
                 bool erased = _cursorWasLocked && mouse.leftButton.wasPressedThisFrame
                               && _controller.Commands.Execute(erasePart);
-                HighlightPart(part.bounds, !erased);
+                HighlightPart(part, !erased);
                 return;
             }
 
@@ -100,9 +100,9 @@ namespace HouseBuilder.Building
         }
 
         // Elements with their own scene object, unlike walls, which share one mesh per storey.
-        private bool TryPickPart(int floor, out Collider part, out ICommand erase)
+        private bool TryPickPart(int floor, out Bounds part, out ICommand erase)
         {
-            part = null;
+            part = default;
             erase = null;
             if (!Physics.Raycast(_camera.ViewportPointToRay(ScreenCenter), out RaycastHit hit, _maxDistance,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -110,14 +110,21 @@ namespace HouseBuilder.Building
                 return false;
             }
 
-            part = hit.collider;
-            if (part.TryGetComponent(out StairsPart stairs) && stairs.Floor == floor)
+            Collider hitPart = hit.collider;
+            part = hitPart.bounds;
+            if (hitPart.TryGetComponent(out StairsPart stairs) && stairs.Floor == floor)
             {
                 erase = new RemoveStairsCommand(floor, stairs.Stairs);
             }
-            else if (part.TryGetComponent(out RoofPart roof) && roof.Floor == floor)
+            else if (hitPart.TryGetComponent(out RoofPart roof) && roof.Floor == floor)
             {
                 erase = new RemoveRoofCommand(floor, roof.Roof.Anchor);
+            }
+            else if (floor == 0 && hitPart.GetComponentInParent<FencePart>() is FencePart fence && fence != null)
+            {
+                // The gate has a collider per post and one on the leaf; the whole module is highlighted.
+                part = fence.Bounds;
+                erase = new RemoveFenceCommand(fence.Fence.Edge);
             }
 
             return erase != null;

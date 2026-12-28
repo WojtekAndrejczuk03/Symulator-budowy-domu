@@ -26,7 +26,14 @@ namespace HouseBuilder.Save
             var file = new BuildingFile
             {
                 Version = BuildingData.CurrentVersion,
-                Floors = building.Floors.Select(ToFile).ToList()
+                Floors = building.Floors.Select(ToFile).ToList(),
+                Fences = building.Fences.Select(fence => new FenceFile
+                {
+                    X = fence.Edge.Cell.x,
+                    Y = fence.Edge.Cell.y,
+                    Dir = fence.Edge.Dir,
+                    Kind = fence.Kind
+                }).ToList()
             };
             return JsonConvert.SerializeObject(file, Settings);
         }
@@ -48,7 +55,21 @@ namespace HouseBuilder.Save
             Require(file.Version >= 1 && file.Version <= BuildingData.CurrentVersion,
                 $"unsupported version {file.Version}");
             Require(file.Floors.Count <= GridSettings.MaxFloors, "too many storeys");
-            return new BuildingSnapshot(file.Floors.Select(FromFile).ToList());
+
+            // Saves made before fences were added have no such list.
+            List<FloorSnapshot> floors = file.Floors.Select(FromFile).ToList();
+            var fences = new List<FenceData>();
+            var foundation = new HashSet<Vector2Int>(floors.Take(1).SelectMany(floor => floor.Cells));
+            foreach (FenceFile fence in file.Fences ?? new List<FenceFile>())
+            {
+                Require(fence != null, "empty fence");
+                EdgeId edge = ReadEdge(fence.X, fence.Y, fence.Dir);
+                Require(!foundation.Contains(edge.Cell) && !foundation.Contains(edge.OtherCell),
+                    $"the fence on {edge} touches the foundation");
+                fences.Add(new FenceData(edge, fence.Kind));
+            }
+
+            return new BuildingSnapshot(floors, fences);
         }
 
         private static FloorFile ToFile(FloorSnapshot floor)
@@ -104,14 +125,20 @@ namespace HouseBuilder.Save
             return cell;
         }
 
+        // The cell of an edge on the plot's lower border lies just outside the plot.
+        private static EdgeId ReadEdge(int x, int y, EdgeDir dir)
+        {
+            var edge = new EdgeId(new Vector2Int(x, y), dir);
+            Require(GridMath.IsInsidePlot(edge.Cell) || GridMath.IsInsidePlot(edge.OtherCell),
+                $"{edge} lies outside the plot");
+            return edge;
+        }
+
         private static WallData ReadWall(WallFile wall)
         {
             Require(wall != null, "empty wall");
 
-            // The cell of an edge on the plot's lower border lies just outside the plot.
-            var edge = new EdgeId(new Vector2Int(wall.X, wall.Y), wall.Dir);
-            Require(GridMath.IsInsidePlot(edge.Cell) || GridMath.IsInsidePlot(edge.OtherCell),
-                $"{edge} lies outside the plot");
+            EdgeId edge = ReadEdge(wall.X, wall.Y, wall.Dir);
             RequireInRange(wall.Variant, WallModuleVariants.Count(wall.Module), "wall variant");
             RequireInRange(wall.Orientation, DoorOrientation.Count, "door orientation");
             return new WallData(edge, wall.Module, wall.Variant, wall.Exterior, wall.Orientation);
@@ -148,6 +175,15 @@ namespace HouseBuilder.Save
         {
             [JsonProperty("version")] public int Version;
             [JsonProperty("floors")] public List<FloorFile> Floors;
+            [JsonProperty("fences")] public List<FenceFile> Fences;
+        }
+
+        private sealed class FenceFile
+        {
+            [JsonProperty("x")] public int X;
+            [JsonProperty("y")] public int Y;
+            [JsonProperty("dir")] public EdgeDir Dir;
+            [JsonProperty("kind")] public FenceKind Kind;
         }
 
         private sealed class FloorFile

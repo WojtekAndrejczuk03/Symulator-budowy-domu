@@ -17,8 +17,14 @@ namespace HouseBuilder.Model
 
         private readonly List<FloorData> _floors = new List<FloorData>();
 
+        // Keyed by edge, so one edge can never hold more than one module.
+        private readonly Dictionary<EdgeId, FenceData> _fences = new Dictionary<EdgeId, FenceData>();
+
         public int Version { get; }
         public IReadOnlyList<FloorData> Floors => _floors;
+
+        /// <summary>The fence on the plot. Its changes are reported as changes of the ground floor.</summary>
+        public IReadOnlyCollection<FenceData> Fences => _fences.Values;
 
         /// <summary>Raised after the data of a storey changed. The argument is the storey index.</summary>
         public event Action<int> BuildingChanged;
@@ -43,12 +49,28 @@ namespace HouseBuilder.Model
             return _floors[level];
         }
 
-        /// <summary>Replaces the contents of all storeys. Storeys missing in the snapshot become empty.</summary>
+        public bool TryGetFence(EdgeId edge, out FenceData fence) => _fences.TryGetValue(edge, out fence);
+
+        /// <summary>Puts a fence module on its edge, replacing whatever stood there.</summary>
+        internal void SetFence(FenceData fence) => _fences[fence.Edge] = fence;
+
+        /// <summary>Removes the fence module from an edge. Returns false if the edge was empty.</summary>
+        internal bool RemoveFence(EdgeId edge) => _fences.Remove(edge);
+
+        /// <summary>
+        /// Replaces the fence and the contents of all storeys. Storeys missing in the snapshot become empty.
+        /// </summary>
         internal void Restore(BuildingSnapshot snapshot)
         {
             foreach (FloorData floor in _floors)
             {
                 floor.Restore(floor.Level < snapshot.Floors.Count ? snapshot.Floors[floor.Level] : null);
+            }
+
+            _fences.Clear();
+            foreach (FenceData fence in snapshot.Fences)
+            {
+                SetFence(fence);
             }
         }
 
