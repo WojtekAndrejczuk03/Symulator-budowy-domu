@@ -1,7 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
 using HouseBuilder.View;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,15 +18,12 @@ namespace HouseBuilder.Building
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private GridCursor _cursor;
-        [SerializeField] private Camera _camera;
 
         [Header("Preview")]
         [SerializeField] private Renderer _preview;
-        [SerializeField] private TMP_Text _dimensionsLabel;
         [SerializeField] private GuideLinesView _guides;
         [SerializeField] private Color _addColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private Color _removeColor = new Color(0.95f, 0.25f, 0.2f, 0.45f);
-        [SerializeField] private float _labelHeight = 0.5f;
 
         // Above the cursor's cell highlight, below its edge highlight.
         private const float PreviewOffset = 0.03f;
@@ -55,6 +51,20 @@ namespace HouseBuilder.Building
         public string DisplayName => "Fundament";
         public bool IsDrawing => _isDrawing;
 
+        public string Hint
+        {
+            get
+            {
+                if (!_isDrawing)
+                {
+                    return "Kliknij pierwszy róg fundamentu";
+                }
+
+                CellRect rect = CellRect.FromCorners(_start, _end);
+                return $"{rect.WidthMeters:0.##} × {rect.DepthMeters:0.##} m   ·   odejmowanie [Ctrl]   ·   anuluj [PPM]";
+            }
+        }
+
         private void Awake()
         {
             _isValid = HasAllReferences();
@@ -71,8 +81,7 @@ namespace HouseBuilder.Building
         // A scene built by an older version of the scene builder may miss newer references.
         private bool HasAllReferences()
         {
-            bool ok = _controller != null && _cursor != null && _camera != null
-                      && _preview != null && _dimensionsLabel != null && _guides != null;
+            bool ok = _controller != null && _cursor != null && _preview != null && _guides != null;
             if (!ok)
             {
                 Debug.LogError("FoundationTool: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -211,11 +220,6 @@ namespace HouseBuilder.Building
             _propertyBlock.SetColor(BaseColorId, subtract ? _removeColor : _addColor);
             _preview.SetPropertyBlock(_propertyBlock);
 
-            Transform label = _dimensionsLabel.transform;
-            label.position = rect.WorldCenter(height + _labelHeight);
-            label.rotation = Quaternion.LookRotation(label.position - _camera.transform.position);
-            _dimensionsLabel.text = $"{rect.WidthMeters:0.##} × {rect.DepthMeters:0.##} m";
-
             if (_hasFootprint)
             {
                 _guides.Show(_guideLines, _footprintBounds, rect, _floor);
@@ -229,13 +233,12 @@ namespace HouseBuilder.Building
         private void SetPreviewVisible(bool visible)
         {
             // When the scene unloads, the preview objects may already be destroyed.
-            if (_preview == null || _dimensionsLabel == null || _guides == null)
+            if (_preview == null || _guides == null)
             {
                 return;
             }
 
             _preview.gameObject.SetActive(visible);
-            _dimensionsLabel.gameObject.SetActive(visible);
             if (!visible)
             {
                 _guides.Hide();

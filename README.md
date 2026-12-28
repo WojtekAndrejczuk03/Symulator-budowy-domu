@@ -18,7 +18,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 - [x] Dach płaski (dowolny kształt) i dwuspadowy (prostokąt)
 - [x] Płot z otwieraną furtką
 - [x] Malowanie ścian: tynk kremowy, tynk brzoskwiniowy, cegła
-- [x] Otoczenie: trawa na wietrze, drzewa, wzgórza i chmury
+- [x] Otoczenie o zachodzie słońca: trawa na wietrze, kwiaty, drzewa, wzgórza i chmury
 - [x] Sześć zleceń z wymaganiami i oceną w gwiazdkach
 - [x] Cofnij / ponów
 - [x] Zapis i wczytanie budowy

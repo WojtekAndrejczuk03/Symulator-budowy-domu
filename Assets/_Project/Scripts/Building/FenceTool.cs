@@ -20,16 +20,16 @@ namespace HouseBuilder.Building
         protected override float ElementThickness => FenceMesh.PostWidth;
         protected override bool PlacesSingleEdge => _kind == FenceKind.Gate;
 
-        protected override string Hint
+        protected override string IdleHint
         {
             get
             {
                 if (!WorksOnFloor(ActiveFloor))
                 {
-                    return "Płot stawia się na parterze   [PgDn]";
+                    return "Płot stawia się na parterze [PgDn]";
                 }
 
-                return _kind == FenceKind.Gate ? "Furtka   [Q/E] płot" : "Płot   [Q/E] furtka";
+                return _kind == FenceKind.Gate ? "Furtka   ·   zmień na płot [Q/E]" : "Płot   ·   zmień na furtkę [Q/E]";
             }
         }
 

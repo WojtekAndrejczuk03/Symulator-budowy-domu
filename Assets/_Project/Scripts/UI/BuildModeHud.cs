@@ -30,8 +30,8 @@ namespace HouseBuilder.UI
             IBuildTool tool = _controller.ActiveTool;
             string floor = _controller.ActiveFloor == 0 ? "parter" : "piętro";
             _label.text = _controller.IsBuildMode
-                ? $"Budowa · {tool?.DisplayName ?? "brak narzędzia"} · {floor}   <alpha=#88>[B] spacer   [PgUp/PgDn] kondygnacja"
-                : "Spacer   <alpha=#88>[B] budowa";
+                ? $"Budowa · {tool?.DisplayName ?? "brak narzędzia"} · {floor}   <alpha=#CC>[B] spacer   [PgUp/PgDn] kondygnacja"
+                : "Spacer   <alpha=#CC>[B] budowa";
         }
     }
 }

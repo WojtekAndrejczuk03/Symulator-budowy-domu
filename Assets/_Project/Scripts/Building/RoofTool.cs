@@ -1,7 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
 using HouseBuilder.View;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,14 +15,11 @@ namespace HouseBuilder.Building
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private GridCursor _cursor;
-        [SerializeField] private Camera _camera;
 
         [Header("Preview")]
         [SerializeField] private MeshFilter _preview;
-        [SerializeField] private TMP_Text _label;
         [SerializeField] private Color _validColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private Color _invalidColor = new Color(0.95f, 0.25f, 0.2f, 0.45f);
-        [SerializeField] private float _labelHeight = 1.2f;
 
         // Lifts the preview over a roof that is already there.
         private const float PreviewOffset = 0.03f;
@@ -45,19 +41,32 @@ namespace HouseBuilder.Building
         private bool _isStale = true;
         private RoofRegion _region;
 
+        // Why the roof cannot be built here; null if it can or if there is nothing under the crosshair.
+        private string _problem;
+
         // The click that captures the mouse must not place anything (see FoundationTool).
         private bool _cursorWasLocked;
         private bool _isValid;
 
         public string DisplayName => "Dach";
 
+        public string Hint
+        {
+            get
+            {
+                string choice = Kind == RoofKind.Flat
+                    ? $"Dach płaski, {ColorNames[ColorIndex]} [Q/E]"
+                    : $"Dach dwuspadowy, {ColorNames[ColorIndex]} [Q/E]   ·   obrót [R]";
+                return _problem == null ? choice : $"{_problem}   ·   {choice}";
+            }
+        }
+
         private RoofKind Kind => (RoofKind)(_type / RoofData.ColorCount);
         private int ColorIndex => _type % RoofData.ColorCount;
 
         private void Awake()
         {
-            _isValid = _controller != null && _cursor != null && _camera != null && _preview != null
-                       && _label != null;
+            _isValid = _controller != null && _cursor != null && _preview != null;
             if (!_isValid)
             {
                 Debug.LogError("RoofTool: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -70,7 +79,7 @@ namespace HouseBuilder.Building
             _preview.sharedMesh = _mesh;
             _previewRenderer = _preview.GetComponent<Renderer>();
             _block = new MaterialPropertyBlock();
-            SetPreviewVisible(false, false);
+            SetPreviewVisible(false);
         }
 
         // Start, not Awake: the controller creates the building data in its Awake.
@@ -95,7 +104,7 @@ namespace HouseBuilder.Building
         {
             if (_isValid)
             {
-                SetPreviewVisible(false, false);
+                SetPreviewVisible(false);
             }
         }
 
@@ -127,7 +136,8 @@ namespace HouseBuilder.Building
             int floor = _cursor.ActiveFloor;
             if (!_cursor.HasTarget || !_controller.Building.GetFloor(floor).HasCell(_cursor.Cell))
             {
-                SetPreviewVisible(false, false);
+                _problem = null;
+                SetPreviewVisible(false);
                 return;
             }
 
@@ -153,47 +163,27 @@ namespace HouseBuilder.Building
                 _isStale = false;
                 if (RoofRegion.TryFind(_controller.Building, floor, roof.Anchor, out _region))
                 {
-                    RoofMeshBuilder.Build(_mesh, _controller.Building, floor, new ResolvedRoof(roof, _region));
+                    RoofMeshBuilder.Build(_mesh, _controller.Building, floor, new ResolvedRoof(roof, _region),
+                        detailed: false);
                 }
             }
 
             bool hasRegion = _region != null;
             bool fits = hasRegion && (roof.Kind == RoofKind.Flat || _region.IsRectangle);
-            SetPreviewVisible(hasRegion, true);
+            SetPreviewVisible(hasRegion);
+            _problem = !hasRegion ? "Nad tą częścią jest piętro [PgUp]"
+                : !fits ? "Ten dach wymaga prostokąta"
+                : null;
 
             _preview.transform.position = Vector3.up * (RoofMeshBuilder.BaseElevation(floor) + PreviewOffset);
             _block.SetColor(BaseColorId, fits ? _validColor : _invalidColor);
             _previewRenderer.SetPropertyBlock(_block);
-
-            Transform label = _label.transform;
-            label.position = GridMath.CellCenter(roof.Anchor, GridMath.FloorElevation(floor) + _labelHeight);
-            label.rotation = Quaternion.LookRotation(label.position - _camera.transform.position);
-            _label.text = Describe(roof, hasRegion, fits);
         }
 
-        private static string Describe(RoofData roof, bool hasRegion, bool fits)
+        private void SetPreviewVisible(bool visible)
         {
-            if (!hasRegion)
-            {
-                return "Nad tą częścią jest piętro   [PgUp]";
-            }
-
-            if (!fits)
-            {
-                return "Dach dwuspadowy wymaga prostokąta   [Q/E] typ";
-            }
-
-            string color = ColorNames[roof.Color];
-            return roof.Kind == RoofKind.Flat
-                ? $"Dach płaski, {color}   [Q/E]"
-                : $"Dach dwuspadowy, {color}   [Q/E]\nkierunek kalenicy   [R]";
-        }
-
-        private void SetPreviewVisible(bool roof, bool label)
-        {
-            // When the scene unloads, the preview objects may already be destroyed.
-            if (_preview != null) _preview.gameObject.SetActive(roof);
-            if (_label != null) _label.gameObject.SetActive(label);
+            // When the scene unloads, the preview object may already be destroyed.
+            if (_preview != null) _preview.gameObject.SetActive(visible);
         }
     }
 }

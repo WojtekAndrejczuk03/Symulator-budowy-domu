@@ -167,3 +167,12 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło dobrze:** porównało cztery darmowe kroje na polskich znakach przed wyborem; dwa odpadły, bo nie miały „ą, ę, ń”.
 - **Decyzja autora:** bardziej szczegółowe, bajkowe tło z Codexa odrzucone; zostaje pierwsza grafika tytułowa.
 - **Commity:** `feat: czcionka Mali i pierwsze tło menu`.
+
+## 2026-12-29 — Zachód słońca, prawdziwe dachówki i wybór nad paskiem
+
+- **Cel:** uwagi autora po graniu: wielkie „T” przy stawianiu dachu, wybór rodzaju ma być nad paskiem narzędzi, świat ma być tak bajkowy jak obrazek w menu, dachówki o ładnych kształtach, mniej jednolicie, światło jak przy zachodzie słońca.
+- **Narzędzie:** Claude Code (bez nowych grafik z Codexa, wszystkie kształty powstają w kodzie).
+- **Co AI zrobiło dobrze:** usunęło napisy wiszące w świecie gry i zastąpiło je jedną drewnianą tabliczką wspólną dla wszystkich narzędzi; dachówki to osobne bryły w trzech odcieniach, a kolizje i podgląd zostały przy prostej bryle dachu.
+- **Co AI zrobiło źle i samo poprawiło:** pierwsza wersja zachodu zrobiła z trawy musztardę; tabliczka była węższa niż tekst; po zmianie palety materiały zostały przy starych kolorach; sufit piętra był oliwkowy od światła odbitego od trawy. Wszystko wyszło dopiero na zrzutach ekranu.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** `feat: zachód słońca, bryłowe dachówki i wybór nad paskiem`.

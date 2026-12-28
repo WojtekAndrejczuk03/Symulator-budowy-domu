@@ -25,7 +25,9 @@ namespace HouseBuilder.View
         public const int WoodSubmesh = 3;
         public const int PeachSubmesh = 4;
         public const int BrickSubmesh = 5;
-        public const int SubmeshCount = 6;
+        public const int LeavesSubmesh = 6;
+        public const int FlowerSubmesh = 7;
+        public const int SubmeshCount = 8;
 
         /// <summary>Submesh of walls with the given finish.</summary>
         public static int FinishSubmesh(WallFinish finish) => finish switch
@@ -36,12 +38,16 @@ namespace HouseBuilder.View
             _ => throw new ArgumentOutOfRangeException(nameof(finish), finish, null)
         };
 
-        public static void Build(Mesh mesh, IReadOnlyCollection<WallData> walls)
+        /// <param name="mesh">Receives the geometry.</param>
+        /// <param name="walls">Walls to build.</param>
+        /// <param name="floor">Storey of the walls, which tells the outside from the inside; without it there
+        /// are no flower boxes.</param>
+        public static void Build(Mesh mesh, IReadOnlyCollection<WallData> walls, FloorData floor = null)
         {
             var data = new MeshData(SubmeshCount);
             foreach (WallRun run in WallRuns.Build(walls))
             {
-                new RunBuilder(data, run).Build();
+                new RunBuilder(data, run, floor).Build();
             }
 
             data.ApplyTo(mesh);
@@ -65,13 +71,15 @@ namespace HouseBuilder.View
 
             private readonly MeshData _data;
             private readonly WallRun _run;
+            private readonly FloorData _floor;
             private readonly Vector3 _origin;
             private readonly bool _alongX;
 
-            public RunBuilder(MeshData data, WallRun run)
+            public RunBuilder(MeshData data, WallRun run, FloorData floor)
             {
                 _data = data;
                 _run = run;
+                _floor = floor;
                 _origin = new Vector3(run.Start.x, 0f, run.Start.y) * GridSettings.CellSize;
                 _alongX = run.Dir == EdgeDir.North;
             }
@@ -106,6 +114,10 @@ namespace HouseBuilder.View
                     if (module == WallModule.Window)
                     {
                         AddWindow(from, to, wall.Variant, wall.Finish);
+                        if (wall.Variant == 0)
+                        {
+                            AddFlowerBox(center, OutwardSide(wall.Edge), i);
+                        }
                     }
                     else
                     {
@@ -154,6 +166,67 @@ namespace HouseBuilder.View
                     Box(from, to, height - halfBar, height + halfBar, WallStyle.MuntinDepth,
                         WallStyle.FrameRadius / 2f, FrameSubmesh);
                 }
+            }
+
+            // 1 if the outside is towards growing X / Z, -1 if the other way, 0 for a wall inside the house.
+            private int OutwardSide(EdgeId edge)
+            {
+                if (_floor == null || _floor.HasCell(edge.Cell) == _floor.HasCell(edge.OtherCell))
+                {
+                    return 0;
+                }
+
+                return _floor.HasCell(edge.Cell) ? 1 : -1;
+            }
+
+            private void AddFlowerBox(float middle, int side, int index)
+            {
+                if (side == 0)
+                {
+                    return;
+                }
+
+                const float top = WallStyle.WindowSillHeight - 0.01f;
+                const float across = Thickness / 2f + WallStyle.FlowerBoxDepth / 2f;
+                Vector3 along = _alongX ? Vector3.right : Vector3.forward;
+                Vector3 outward = (_alongX ? Vector3.forward : Vector3.right) * side;
+                Vector3 origin = _origin; // a local function of a struct cannot read its fields
+                Vector3 Place(float a, float height, float o) =>
+                    origin + along * (middle + a) + Vector3.up * height + outward * o;
+
+                RoundedBoxMesh.Append(_data, Place(0f, top - WallStyle.FlowerBoxHeight / 2f, across),
+                    Size(WallStyle.FlowerBoxLength, WallStyle.FlowerBoxHeight, WallStyle.FlowerBoxDepth),
+                    WallStyle.FlowerBoxRadius, WallStyle.RoundingSegments, FrameSubmesh);
+
+                // Leaves in a few uneven bunches, with flowers on them. Boxes next to each other differ.
+                const int bunches = 5;
+                for (int i = 0; i < bunches; i++)
+                {
+                    float a = Mathf.Lerp(-0.33f, 0.33f, i / (bunches - 1f));
+                    float radius = (i + index) % 2 == 0 ? 0.11f : 0.09f;
+                    BlobMesh.Append(_data, Place(a, top + 0.02f, across + 0.01f), Vector3.one * radius, 7, 10,
+                        LeavesSubmesh);
+                    if ((i + index) % 2 == 0)
+                    {
+                        AddFlower(Place(a + 0.02f, top + 0.075f, across + 0.08f), along, outward);
+                    }
+                }
+            }
+
+            // Five round petals around a white middle, facing outward and slightly up.
+            private void AddFlower(Vector3 center, Vector3 along, Vector3 outward)
+            {
+                const int petals = 5;
+                Vector3 up = (Vector3.up * 2f - outward).normalized;
+                for (int i = 0; i < petals; i++)
+                {
+                    float angle = 2f * Mathf.PI * i / petals;
+                    BlobMesh.Append(_data, center + (along * Mathf.Sin(angle) + up * Mathf.Cos(angle)) * 0.036f,
+                        Vector3.one * 0.026f, 4, 6, FlowerSubmesh);
+                }
+
+                BlobMesh.Append(_data, center + (outward * 2f + Vector3.up).normalized * 0.018f,
+                    Vector3.one * 0.02f, 4, 6, FrameSubmesh);
             }
 
             private static float SillHeight(int variant) => variant switch
@@ -209,12 +282,12 @@ namespace HouseBuilder.View
 
                 Vector3 along = _alongX ? Vector3.right : Vector3.forward;
                 Vector3 center = _origin + along * ((from + to) / 2f) + Vector3.up * ((bottom + top) / 2f);
-                Vector3 size = _alongX
-                    ? new Vector3(length, top - bottom, depth)
-                    : new Vector3(depth, top - bottom, length);
-
-                RoundedBoxMesh.Append(_data, center, size, radius, WallStyle.RoundingSegments, submesh);
+                RoundedBoxMesh.Append(_data, center, Size(length, top - bottom, depth), radius,
+                    WallStyle.RoundingSegments, submesh);
             }
+
+            private Vector3 Size(float length, float height, float depth) =>
+                _alongX ? new Vector3(length, height, depth) : new Vector3(depth, height, length);
         }
     }
 }

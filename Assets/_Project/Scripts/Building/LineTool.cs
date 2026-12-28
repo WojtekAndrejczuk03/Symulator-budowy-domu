@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,14 +17,11 @@ namespace HouseBuilder.Building
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private GridCursor _cursor;
-        [SerializeField] private Camera _camera;
 
         [Header("Preview")]
         [SerializeField] private Renderer _segmentTemplate;
-        [SerializeField] private TMP_Text _lengthLabel;
         [SerializeField] private Color _validColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private Color _invalidColor = new Color(0.95f, 0.25f, 0.2f, 0.45f);
-        [SerializeField] private float _labelHeight = 0.4f;
 
         // The preview is slightly bigger than the element, so it shows over an existing one.
         private const float PreviewGrow = 0.04f;
@@ -69,8 +65,12 @@ namespace HouseBuilder.Building
 
         protected virtual bool WorksOnFloor(int floor) => true;
 
-        /// <summary>Text shown at the cursor before a line is started; null for none.</summary>
-        protected virtual string Hint => null;
+        public string Hint => _isDrawing
+            ? $"{DisplayName}: {_line.LengthMeters:0.##} m   ·   zakończ [PPM]"
+            : IdleHint;
+
+        /// <summary>Hint shown before a line is started.</summary>
+        protected virtual string IdleHint => $"{DisplayName}: kliknij początek, potem koniec";
 
         /// <summary>Called every frame, before the mouse is handled.</summary>
         protected virtual void HandleKeys(Keyboard keyboard)
@@ -79,8 +79,7 @@ namespace HouseBuilder.Building
 
         private void Awake()
         {
-            _isValid = _controller != null && _cursor != null && _camera != null
-                       && _segmentTemplate != null && _lengthLabel != null;
+            _isValid = _controller != null && _cursor != null && _segmentTemplate != null;
             if (!_isValid)
             {
                 Debug.LogError($"{GetType().Name}: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -129,11 +128,6 @@ namespace HouseBuilder.Building
             if (!WorksOnFloor(_cursor.ActiveFloor))
             {
                 HidePreview();
-                if (_cursor.HasTarget)
-                {
-                    ShowHint(_cursor.HitPoint);
-                }
-
                 return;
             }
 
@@ -186,7 +180,6 @@ namespace HouseBuilder.Building
             }
 
             ShowSegment(0, floor, edge);
-            ShowHint(GridMath.EdgeCenter(edge, BaseHeight(floor) + ElementHeight));
         }
 
         private void Begin(Vector2Int vertex)
@@ -215,7 +208,6 @@ namespace HouseBuilder.Building
                 if (hasTarget)
                 {
                     ShowVertexMarker(vertex);
-                    ShowHint(GridMath.VertexPosition(vertex, BaseHeight(_cursor.ActiveFloor) + ElementHeight));
                 }
 
                 return;
@@ -239,10 +231,6 @@ namespace HouseBuilder.Building
             {
                 _segments[i].gameObject.SetActive(false);
             }
-
-            Vector3 middle = (GridMath.VertexPosition(_line.Start, 0f) + GridMath.VertexPosition(_line.End, 0f)) / 2f;
-            ShowLabel(middle + Vector3.up * (BaseHeight(_floor) + ElementHeight + _labelHeight),
-                $"{_line.LengthMeters:0.##} m");
         }
 
         private void ShowSegment(int index, int floor, EdgeId edge)
@@ -255,14 +243,6 @@ namespace HouseBuilder.Building
             segment.SetPropertyBlock(CanPlace(floor, edge) ? _validBlock : _invalidBlock);
         }
 
-        private void ShowHint(Vector3 position)
-        {
-            if (Hint != null)
-            {
-                ShowLabel(position + Vector3.up * _labelHeight, Hint);
-            }
-        }
-
         // A thin post at a vertex: where the next click will start or end the line.
         private void ShowVertexMarker(Vector2Int vertex)
         {
@@ -273,15 +253,6 @@ namespace HouseBuilder.Building
             float side = ElementThickness + PreviewGrow;
             marker.transform.localScale = new Vector3(side, ElementHeight + PreviewGrow, side);
             marker.SetPropertyBlock(_validBlock);
-        }
-
-        private void ShowLabel(Vector3 position, string text)
-        {
-            Transform label = _lengthLabel.transform;
-            label.position = position;
-            label.rotation = Quaternion.LookRotation(position - _camera.transform.position);
-            _lengthLabel.text = text;
-            _lengthLabel.gameObject.SetActive(true);
         }
 
         private Renderer GetSegment(int index)
@@ -307,11 +278,6 @@ namespace HouseBuilder.Building
                 {
                     segment.gameObject.SetActive(false);
                 }
-            }
-
-            if (_lengthLabel != null)
-            {
-                _lengthLabel.gameObject.SetActive(false);
             }
         }
     }

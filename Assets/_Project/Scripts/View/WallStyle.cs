@@ -43,13 +43,13 @@ namespace HouseBuilder.View
         public const float FrameWidth = 0.12f;
 
         /// <summary>How far the frame stands out from each face of the wall.</summary>
-        public const float FrameProtrusion = 0.03f;
+        public const float FrameProtrusion = 0.05f;
 
         /// <summary>Radius of the rounded frame and sill edges.</summary>
-        public const float FrameRadius = 0.025f;
+        public const float FrameRadius = 0.05f;
 
         /// <summary>How far the sill sticks out from each face of the wall.</summary>
-        public const float SillOverhang = 0.08f;
+        public const float SillOverhang = 0.1f;
 
         /// <summary>How far the sill reaches past the frame at its sides.</summary>
         public const float SillSideOverhang = 0.02f;
@@ -57,11 +57,17 @@ namespace HouseBuilder.View
         /// <summary>Vertical thickness of the sill.</summary>
         public const float SillThickness = 0.07f;
 
+        /// <summary>Flower box under a window (variant 0): depth from the wall, height and length.</summary>
+        public const float FlowerBoxDepth = 0.24f;
+        public const float FlowerBoxHeight = 0.18f;
+        public const float FlowerBoxLength = 0.86f;
+        public const float FlowerBoxRadius = 0.04f;
+
         /// <summary>Thickness of the window glass pane.</summary>
         public const float GlassThickness = 0.02f;
 
         /// <summary>Width of the bars dividing the window into four panes.</summary>
-        public const float MuntinWidth = 0.05f;
+        public const float MuntinWidth = 0.06f;
 
         /// <summary>Depth of the bars dividing the window into four panes.</summary>
         public const float MuntinDepth = 0.06f;

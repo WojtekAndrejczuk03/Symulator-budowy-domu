@@ -10,6 +10,7 @@ namespace HouseBuilder.EditorTools
     public static class SurroundingsBuilder
     {
         private const string GrassShader = "HouseBuilder/Stylized Grass";
+        private const string GroundMaterialPath = StylizedMaterialsCreator.MaterialsFolder + "/Ground.mat";
         private const string GrassMaterialPath = StylizedMaterialsCreator.MaterialsFolder + "/Grass.mat";
 
         // Built-in layer skipped by Physics.DefaultRaycastLayers, so building tools ignore the scenery.
@@ -34,8 +35,7 @@ namespace HouseBuilder.EditorTools
             float scale = (PlotLength + GroundMargin * 2f) / 10f; // Unity's plane primitive is 10 × 10 m
             ground.transform.position = PlotCenter;
             ground.transform.localScale = new Vector3(scale, 1f, scale);
-            ground.GetComponent<MeshRenderer>().sharedMaterial =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
+            ground.GetComponent<MeshRenderer>().sharedMaterial = CreateOrUpdateGroundMaterial(scale * 10f);
 
             int layer = LayerMask.NameToLayer(SceneryLayer);
             var scenery = new GameObject("Scenery") { layer = layer }.AddComponent<Scenery>();
@@ -46,6 +46,8 @@ namespace HouseBuilder.EditorTools
                 StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassDark));
             serialized.FindProperty("_leavesLight").objectReferenceValue =
                 StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
+            serialized.FindProperty("_flowers").objectReferenceValue =
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.FlowerPink));
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var clouds = new GameObject("Clouds") { layer = layer }.AddComponent<CloudField>();
@@ -67,6 +69,26 @@ namespace HouseBuilder.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Flowers in the grass; like the grass, they need the controller of the sandbox scene.</summary>
+        public static void CreateFlowers(BuildToolController controller)
+        {
+            var flowers = new GameObject("Flowers").AddComponent<FlowerField>();
+            var serialized = new SerializedObject(flowers);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_middle").objectReferenceValue =
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.AccentYellow));
+
+            string[] colors = { nameof(ArtPalette.FrameWhite), nameof(ArtPalette.FlowerPink) };
+            SerializedProperty petals = serialized.FindProperty("_petals");
+            petals.arraySize = colors.Length;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                petals.GetArrayElementAtIndex(i).objectReferenceValue = StylizedMaterialsCreator.Load(colors[i]);
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>Invisible walls that keep the player near the plot.</summary>
         public static void CreateBoundary()
         {
@@ -81,6 +103,29 @@ namespace HouseBuilder.EditorTools
                     ? new Vector3(distance * 2f, BoundaryHeight, BoundaryThickness)
                     : new Vector3(BoundaryThickness, BoundaryHeight, distance * 2f);
             }
+        }
+
+        // Patches lie on the ground exactly where the grass shader puts them on the blades.
+        private static Material CreateOrUpdateGroundMaterial(float groundLength)
+        {
+            Material plain = StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
+            var material = AssetDatabase.LoadAssetAtPath<Material>(GroundMaterialPath);
+            if (material == null)
+            {
+                material = new Material(plain);
+                AssetDatabase.CreateAsset(material, GroundMaterialPath);
+            }
+
+            material.CopyPropertiesFromMaterial(plain);
+            material.SetTexture("_BaseMap", GroundPatchesTexture.GetOrCreate());
+
+            // The UV of Unity's plane goes from 1 to 0 as X and Z grow.
+            float repeats = groundLength / GroundPatchesTexture.Size;
+            float end = (PlotCenter.x + groundLength / 2f) / GroundPatchesTexture.Size;
+            material.SetTextureScale("_BaseMap", Vector2.one * -repeats);
+            material.SetTextureOffset("_BaseMap", Vector2.one * end);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         private static Material CreateOrUpdateGrassMaterial()
@@ -103,6 +148,8 @@ namespace HouseBuilder.EditorTools
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
             material.SetColor("_RootColor", palette.GrassDark);
             material.SetColor("_TipColor", palette.GrassLight);
+            material.SetTexture("_PatchMap", GroundPatchesTexture.GetOrCreate());
+            material.SetFloat("_PatchSize", GroundPatchesTexture.Size);
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();

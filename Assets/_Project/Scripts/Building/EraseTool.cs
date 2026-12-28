@@ -30,6 +30,7 @@ namespace HouseBuilder.Building
         private bool _isValid;
 
         public string DisplayName => "Gumka";
+        public string Hint => "Kliknij element, żeby go usunąć   ·   cofnij [Ctrl+Z]";
 
         private void Awake()
         {

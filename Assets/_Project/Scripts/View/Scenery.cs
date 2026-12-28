@@ -15,6 +15,7 @@ namespace HouseBuilder.View
         [SerializeField] private Material _wood;
         [SerializeField] private Material _leavesDark;
         [SerializeField] private Material _leavesLight;
+        [SerializeField] private Material _flowers;
         [SerializeField] private int _seed = 7;
         [SerializeField] private int _treeCount = 120;
         [SerializeField] private int _bushCount = 70;
@@ -33,7 +34,11 @@ namespace HouseBuilder.View
         private const int WoodSubmesh = 0;
         private const int DarkSubmesh = 1;
         private const int LightSubmesh = 2;
-        private const int SubmeshCount = 3;
+        private const int FlowerSubmesh = 3;
+        private const int SubmeshCount = 4;
+
+        private const int FlowersPerBlob = 5;
+        private const float FlowerRadius = 0.07f;
 
         private const int Rings = 10;
         private const int Segments = 16;
@@ -50,7 +55,7 @@ namespace HouseBuilder.View
         {
             _random = new System.Random(_seed);
             Mesh[] trees = { RoundTree(3), RoundTree(4), Conifer(3), Conifer(4) };
-            Mesh[] bushes = { Bush(3), Bush(4) };
+            Mesh[] bushes = { Bush(3, false), Bush(4, false), Bush(3, true), Bush(4, true) };
 
             for (int i = 0; i < _treeCount; i++)
             {
@@ -113,7 +118,7 @@ namespace HouseBuilder.View
 
         private GameObject Plant(string plantName, Mesh mesh, Vector3 position, float scale)
         {
-            GameObject plant = CreateObject(plantName, mesh, _wood, _leavesDark, _leavesLight);
+            GameObject plant = CreateObject(plantName, mesh, _wood, _leavesDark, _leavesLight, _flowers);
             plant.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, Next(0f, 360f), 0f));
             plant.transform.localScale = Vector3.one * scale;
             return plant;
@@ -160,15 +165,23 @@ namespace HouseBuilder.View
             return Finish(data, "Conifer");
         }
 
-        private Mesh Bush(int blobs)
+        private Mesh Bush(int blobs, bool flowering)
         {
             var data = new MeshData(SubmeshCount);
             for (int i = 0; i < blobs; i++)
             {
                 Vector3 outward = Quaternion.Euler(0f, 360f * i / blobs, 0f) * Vector3.forward;
                 float radius = Next(0.4f, 0.65f);
-                AddBlob(data, outward * 0.4f + Vector3.up * (radius * 0.6f), Vector3.one * radius,
-                    i % 2 == 0 ? DarkSubmesh : LightSubmesh);
+                Vector3 center = outward * 0.4f + Vector3.up * (radius * 0.6f);
+                AddBlob(data, center, Vector3.one * radius, i % 2 == 0 ? DarkSubmesh : LightSubmesh);
+
+                for (int flower = 0; flowering && flower < FlowersPerBlob; flower++)
+                {
+                    // On the upper, outer part of the blob, half sunk in the leaves.
+                    Vector3 direction = Quaternion.Euler(Next(-65f, 5f), Next(-65f, 65f), 0f) * Vector3.forward;
+                    direction = Quaternion.LookRotation(outward) * direction;
+                    BlobMesh.Append(data, center + direction * radius, Vector3.one * FlowerRadius, 5, 8, FlowerSubmesh);
+                }
             }
 
             return Finish(data, "Bush");

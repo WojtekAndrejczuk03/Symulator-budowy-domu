@@ -46,11 +46,13 @@ namespace HouseBuilder.EditorTools
                 AssetDatabase.CreateAsset(material, MaterialPath);
             }
 
-            // Sharpness is left alone so a value tuned in the inspector survives re-runs.
+            // Only colors; heights and the size of the sun tuned in the inspector survive re-runs.
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
             material.SetColor("_TopColor", palette.SkyTop);
+            material.SetColor("_MiddleColor", palette.SkyMiddle);
             material.SetColor("_HorizonColor", palette.SkyHorizon);
             material.SetColor("_BottomColor", palette.Ground);
+            material.SetColor("_SunColor", palette.SunDisc);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;

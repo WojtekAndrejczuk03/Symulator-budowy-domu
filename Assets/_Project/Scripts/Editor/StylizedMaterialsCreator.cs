@@ -14,7 +14,14 @@ namespace HouseBuilder.EditorTools
 
         private const float MatteSmoothness = 0.15f;
         private const float GlassSmoothness = 0.6f;
-        private const float GlassAlpha = 0.6f;
+        private const float GlassAlpha = 0.72f;
+
+        // Windows look lit from inside.
+        private const float GlassGlow = 0.35f;
+
+        // How much lighter and darker the shades of roof tiles are.
+        private const float LighterStep = 0.08f;
+        private const float DarkerStep = 0.12f;
 
         [MenuItem("HouseBuilder/Art/Create Stylized Materials")]
         public static void CreateOrUpdateAll()
@@ -63,6 +70,37 @@ namespace HouseBuilder.EditorTools
             return material;
         }
 
+        /// <summary>
+        /// Shades of a roof color for <see cref="RoofTilesMesh"/>: the color itself, a lighter and a darker one.
+        /// </summary>
+        public static Material[] LoadRoofShades(string paletteColorName)
+        {
+            Material plain = Load(paletteColorName);
+            Color color = plain.GetColor("_BaseColor");
+            return new[]
+            {
+                plain,
+                LoadShade(plain, paletteColorName + "Light", Color.Lerp(color, Color.white, LighterStep)),
+                LoadShade(plain, paletteColorName + "Dark", Color.Lerp(color, Color.black, DarkerStep))
+            };
+        }
+
+        private static Material LoadShade(Material plain, string name, Color color)
+        {
+            string path = MaterialsFolder + "/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(plain);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.CopyPropertiesFromMaterial(plain);
+            material.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Wall materials in the submesh order of <see cref="WallMeshBuilder"/>.</summary>
         public static Material[] LoadWallMaterials()
         {
@@ -73,6 +111,8 @@ namespace HouseBuilder.EditorTools
             materials[WallMeshBuilder.FrameSubmesh] = Load(nameof(ArtPalette.FrameWhite));
             materials[WallMeshBuilder.GlassSubmesh] = Load(nameof(ArtPalette.Glass));
             materials[WallMeshBuilder.WoodSubmesh] = TexturedMaterialsCreator.WoodPlanks();
+            materials[WallMeshBuilder.LeavesSubmesh] = Load(nameof(ArtPalette.GrassDark));
+            materials[WallMeshBuilder.FlowerSubmesh] = Load(nameof(ArtPalette.FlowerPink));
             return materials;
         }
 
@@ -98,6 +138,14 @@ namespace HouseBuilder.EditorTools
                 UrpMaterialUtility.MakeTransparent(material);
             }
 
+            if (isGlass)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                material.SetColor("_EmissionColor", color * GlassGlow);
+            }
+
+            material.enableInstancing = true; // flowers are drawn as instances
             material.SetColor("_BaseColor", color);
             material.SetFloat("_Smoothness", isGlass ? GlassSmoothness : MatteSmoothness);
             material.SetFloat("_Metallic", 0f);

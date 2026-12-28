@@ -22,7 +22,7 @@ namespace HouseBuilder.View
 
         private const int ChunkSize = 10;
         private const int BladesPerTuft = 6;
-        private const float BladeWidth = 0.055f;
+        private const float BladeWidth = 0.075f;
         private const float TuftRadius = 0.13f;
         private const int Seed = 1234;
 
@@ -97,7 +97,8 @@ namespace HouseBuilder.View
             }
         }
 
-        private static bool IsUnderHouse(FloorData ground, Vector3 position)
+        /// <summary>True if a plant at the position would grow into the foundation or its walls.</summary>
+        public static bool IsUnderHouse(FloorData ground, Vector3 position)
         {
             for (int x = -1; x <= 1; x += 2)
             {

@@ -22,10 +22,15 @@ namespace HouseBuilder.View
         [SerializeField] private Material _frameMaterial;
         [SerializeField] private Material _glassMaterial;
         [SerializeField] private Material _woodMaterial;
+        [SerializeField] private Material _leavesMaterial;
+        [SerializeField] private Material _flowerMaterial;
 
         // Order = RoofData.Color.
         [SerializeField] private Material[] _roofMaterials;
         [SerializeField] private Material[] _roofTileMaterials;
+
+        // For every color its RoofTilesMesh.ShadeCount shades, in the order of the submeshes.
+        [SerializeField] private Material[] _roofShadeMaterials;
 
         private BuildingData _building;
         private FloorParts[] _floors;
@@ -124,6 +129,8 @@ namespace HouseBuilder.View
             materials[WallMeshBuilder.FrameSubmesh] = _frameMaterial;
             materials[WallMeshBuilder.GlassSubmesh] = _glassMaterial;
             materials[WallMeshBuilder.WoodSubmesh] = _woodMaterial;
+            materials[WallMeshBuilder.LeavesSubmesh] = _leavesMaterial;
+            materials[WallMeshBuilder.FlowerSubmesh] = _flowerMaterial;
             return materials;
         }
 
@@ -158,7 +165,7 @@ namespace HouseBuilder.View
 
             if (Show(parts.Walls, floor.Walls.Count > 0))
             {
-                WallMeshBuilder.Build(parts.Walls.Mesh, floor.Walls);
+                WallMeshBuilder.Build(parts.Walls.Mesh, floor.Walls, floor);
                 RefreshCollider(parts.Walls);
             }
 
@@ -194,7 +201,9 @@ namespace HouseBuilder.View
             roofObject.transform.localPosition = Vector3.up * RoofMeshBuilder.BaseElevation(level);
 
             var mesh = new Mesh { name = "Roof" };
-            RoofMeshBuilder.Build(mesh, _building, level, roof);
+            RoofMeshBuilder.Build(mesh, _building, level, roof, detailed: true);
+            var colliderMesh = new Mesh { name = "RoofCollider" };
+            RoofMeshBuilder.Build(colliderMesh, _building, level, roof, detailed: false);
 
             var materials = new Material[RoofMeshBuilder.SubmeshCount];
             materials[RoofMeshBuilder.TileSubmesh] = _roofTileMaterials[roof.Data.Color % _roofTileMaterials.Length];
@@ -203,13 +212,19 @@ namespace HouseBuilder.View
                 _wallMaterials[(int)WallFinishes.Dominant(_building.GetFloor(level))];
 
             materials[RoofMeshBuilder.CeilingSubmesh] = _wallMaterials[(int)WallFinish.Cream];
+            materials[RoofMeshBuilder.ChimneySubmesh] = _wallMaterials[(int)WallFinish.Brick];
+            for (int i = 0; i < RoofTilesMesh.ShadeCount; i++)
+            {
+                materials[RoofMeshBuilder.FirstShadeSubmesh + i] =
+                    _roofShadeMaterials[(roof.Data.Color * RoofTilesMesh.ShadeCount + i) % _roofShadeMaterials.Length];
+            }
 
             roofObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             roofObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
-            roofObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+            roofObject.AddComponent<MeshCollider>().sharedMesh = colliderMesh;
 
             var part = roofObject.AddComponent<RoofPart>();
-            part.Init(roof.Data, level, mesh);
+            part.Init(roof.Data, level, mesh, colliderMesh);
             return part;
         }
 

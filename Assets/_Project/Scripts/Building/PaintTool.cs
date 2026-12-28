@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,7 +20,6 @@ namespace HouseBuilder.Building
 
         [Header("Preview")]
         [SerializeField] private Renderer _highlight;
-        [SerializeField] private TMP_Text _label;
         [SerializeField] private float _maxDistance = 20f;
 
         // Order = WallFinish.
@@ -32,7 +30,7 @@ namespace HouseBuilder.Building
         private const float HighlightAlpha = 0.6f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly string[] FinishNames = { "tynk kremowy", "tynk brzoskwiniowy", "cegła" };
+        private static readonly string[] FinishNames = { "Tynk kremowy", "Tynk brzoskwiniowy", "Cegła" };
         private static readonly string[] ScopeNames = { "jeden moduł", "cała ściana", "cała kondygnacja" };
 
         private MaterialPropertyBlock _block;
@@ -44,11 +42,12 @@ namespace HouseBuilder.Building
         private bool _isValid;
 
         public string DisplayName => "Malowanie";
+        public string Hint => $"{FinishNames[(int)_finish]} [Q/E]   ·   {ScopeNames[(int)_scope]} [R]";
 
         private void Awake()
         {
             _isValid = _controller != null && _cursor != null && _camera != null && _highlight != null
-                       && _label != null && _finishColors != null && _finishColors.Length == WallFinishes.Count;
+                       && _finishColors != null && _finishColors.Length == WallFinishes.Count;
             if (!_isValid)
             {
                 Debug.LogError("PaintTool: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -140,16 +139,12 @@ namespace HouseBuilder.Building
                 GridMath.EdgeRotation(target.Edge));
             highlight.localScale = new Vector3(GridSettings.CellSize + HighlightGrow,
                 GridSettings.WallHeight + HighlightGrow, GridSettings.WallThickness + HighlightGrow);
-
-            WallLabel.Place(_label.transform, target.Edge, baseHeight, _camera.transform.position);
-            _label.text = $"{FinishNames[(int)_finish]}   [Q/E]\n{ScopeNames[(int)_scope]}   [R]";
         }
 
         private void SetPreviewVisible(bool visible)
         {
             // When the scene unloads, the preview objects may already be destroyed.
             if (_highlight != null) _highlight.gameObject.SetActive(visible);
-            if (_label != null) _label.gameObject.SetActive(visible);
         }
     }
 }

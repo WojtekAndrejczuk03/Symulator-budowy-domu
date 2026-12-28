@@ -39,8 +39,6 @@ namespace HouseBuilder.EditorTools
         /// <summary>Spawn slightly above the ground so the character controller does not start inside it.</summary>
         public const float PlayerSpawnHeight = 0.1f;
         private const float EdgeMarkerThickness = 0.08f;
-        private const float DimensionsFontSize = 4f;
-        private const float WallLabelScale = 0.55f;
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
         private const float ToolbarSlotBrightness = 0.85f;
@@ -49,6 +47,12 @@ namespace HouseBuilder.EditorTools
         private static readonly Vector2 PausePanelSize = new Vector2(780f, 820f);
         private const float ToolbarIconSize = 72f;
         private const float ToolbarIconTopMargin = 16f;
+
+        // The sign stands above the active slot, which is bigger than the others.
+        private const float HintBottom = 188f;
+        private const float HintHeight = 68f;
+        private const float HintFontSize = 27f;
+        private const int HintSidePadding = 64;
 
         // Order = tools given to the BuildToolController.
         private static readonly string[] ToolIcons =
@@ -100,14 +104,15 @@ namespace HouseBuilder.EditorTools
             GridCursor gridCursor = CreateGridCursor(playerCamera);
             BuildToolController controller = CreateBuilding();
             SurroundingsBuilder.CreateGrass(controller, playerCamera);
-            FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
-            WallTool wallTool = CreateLineTool<WallTool>(controller, gridCursor, playerCamera);
-            FenceTool fenceTool = CreateLineTool<FenceTool>(controller, gridCursor, playerCamera);
+            SurroundingsBuilder.CreateFlowers(controller);
+            FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor);
+            WallTool wallTool = CreateLineTool<WallTool>(controller, gridCursor);
+            FenceTool fenceTool = CreateLineTool<FenceTool>(controller, gridCursor);
             OpeningTool windowTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Window);
             OpeningTool doorTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Door);
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
-            StairsTool stairsTool = CreateStairsTool(controller, gridCursor, playerCamera);
-            RoofTool roofTool = CreateRoofTool(controller, gridCursor, playerCamera);
+            StairsTool stairsTool = CreateStairsTool(controller, gridCursor);
+            RoofTool roofTool = CreateRoofTool(controller, gridCursor);
             PaintTool paintTool = CreatePaintTool(controller, gridCursor, playerCamera);
             // Element index + 1 = number key (see docs/GDD.md).
             ConfigureController(controller, gridCursor, grid,
@@ -115,6 +120,7 @@ namespace HouseBuilder.EditorTools
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
+            CreateToolHint(hud, controller);
             DoorInteractor doors = CreateDoorInteractor(hud, controller, playerCamera);
             SaveController save = CreateSaveController(hud, controller);
             GamePause pause = CreatePauseMenu(hud, controller, save, doors);
@@ -220,18 +226,31 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_frameMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.FrameSubmesh];
             serialized.FindProperty("_glassMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.GlassSubmesh];
             serialized.FindProperty("_woodMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WoodSubmesh];
+            serialized.FindProperty("_leavesMaterial").objectReferenceValue =
+                wallMaterials[WallMeshBuilder.LeavesSubmesh];
+            serialized.FindProperty("_flowerMaterial").objectReferenceValue =
+                wallMaterials[WallMeshBuilder.FlowerSubmesh];
 
             // Order = RoofData.Color.
             string[] roofColors = { nameof(ArtPalette.RoofTeal), nameof(ArtPalette.RoofRaspberry) };
             SerializedProperty roofMaterials = serialized.FindProperty("_roofMaterials");
             SerializedProperty tileMaterials = serialized.FindProperty("_roofTileMaterials");
+            SerializedProperty shadeMaterials = serialized.FindProperty("_roofShadeMaterials");
             roofMaterials.arraySize = tileMaterials.arraySize = roofColors.Length;
+            shadeMaterials.arraySize = roofColors.Length * RoofTilesMesh.ShadeCount;
             for (int i = 0; i < roofColors.Length; i++)
             {
                 roofMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
                     StylizedMaterialsCreator.Load(roofColors[i]);
                 tileMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
                     TexturedMaterialsCreator.RoofTiles(roofColors[i]);
+
+                Material[] shades = StylizedMaterialsCreator.LoadRoofShades(roofColors[i]);
+                for (int shade = 0; shade < shades.Length; shade++)
+                {
+                    shadeMaterials.GetArrayElementAtIndex(i * shades.Length + shade).objectReferenceValue =
+                        shades[shade];
+                }
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -265,16 +284,13 @@ namespace HouseBuilder.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static FoundationTool CreateFoundationTool(BuildToolController controller, GridCursor gridCursor,
-            Camera playerCamera)
+        private static FoundationTool CreateFoundationTool(BuildToolController controller, GridCursor gridCursor)
         {
             var toolObject = new GameObject("FoundationTool");
 
             GameObject preview = CreateMarker(PrimitiveType.Quad, "RectPreview", toolObject.transform,
                 GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
             preview.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-
-            TextMeshPro label = CreateWorldLabel("DimensionsLabel", toolObject.transform);
 
             var guidesObject = new GameObject("GuideLines", typeof(MeshFilter), typeof(MeshRenderer));
             guidesObject.transform.SetParent(toolObject.transform, false);
@@ -291,32 +307,25 @@ namespace HouseBuilder.EditorTools
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
-            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshRenderer>();
-            serialized.FindProperty("_dimensionsLabel").objectReferenceValue = label;
             serialized.FindProperty("_guides").objectReferenceValue = guides;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }
 
         // Tools drawing along grid edges: walls and fences.
-        private static T CreateLineTool<T>(BuildToolController controller, GridCursor gridCursor,
-            Camera playerCamera) where T : LineTool
+        private static T CreateLineTool<T>(BuildToolController controller, GridCursor gridCursor) where T : LineTool
         {
             var toolObject = new GameObject(typeof(T).Name);
 
             GameObject segment = CreateMarker(PrimitiveType.Cube, "SegmentPreview", toolObject.transform,
                 GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
 
-            TextMeshPro label = CreateWorldLabel("LengthLabel", toolObject.transform);
-
             var tool = toolObject.AddComponent<T>();
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
-            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_segmentTemplate").objectReferenceValue = segment.GetComponent<MeshRenderer>();
-            serialized.FindProperty("_lengthLabel").objectReferenceValue = label;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }
@@ -329,7 +338,6 @@ namespace HouseBuilder.EditorTools
 
             GameObject highlight = CreateMarker(PrimitiveType.Cube, "WallHighlight", toolObject.transform,
                 previewMaterial);
-            TextMeshPro label = CreateWallLabel("Label", toolObject.transform);
 
             var tool = toolObject.AddComponent<OpeningTool>();
             var serialized = new SerializedObject(tool);
@@ -338,7 +346,6 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_module").enumValueIndex = (int)module;
             serialized.FindProperty("_highlight").objectReferenceValue = highlight.GetComponent<MeshRenderer>();
-            serialized.FindProperty("_label").objectReferenceValue = label;
 
             if (module == WallModule.Door)
             {
@@ -374,7 +381,6 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
             serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_highlight").objectReferenceValue = highlight.GetComponent<MeshRenderer>();
-            serialized.FindProperty("_label").objectReferenceValue = CreateWallLabel("Label", toolObject.transform);
 
             // Order = WallFinish.
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
@@ -390,8 +396,7 @@ namespace HouseBuilder.EditorTools
             return tool;
         }
 
-        private static StairsTool CreateStairsTool(BuildToolController controller, GridCursor gridCursor,
-            Camera playerCamera)
+        private static StairsTool CreateStairsTool(BuildToolController controller, GridCursor gridCursor)
         {
             var toolObject = new GameObject("StairsTool");
 
@@ -405,15 +410,12 @@ namespace HouseBuilder.EditorTools
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
-            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshFilter>();
-            serialized.FindProperty("_label").objectReferenceValue = CreateWorldLabel("Label", toolObject.transform);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }
 
-        private static RoofTool CreateRoofTool(BuildToolController controller, GridCursor gridCursor,
-            Camera playerCamera)
+        private static RoofTool CreateRoofTool(BuildToolController controller, GridCursor gridCursor)
         {
             var toolObject = new GameObject("RoofTool");
 
@@ -430,9 +432,7 @@ namespace HouseBuilder.EditorTools
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
-            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
             serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshFilter>();
-            serialized.FindProperty("_label").objectReferenceValue = CreateWorldLabel("Label", toolObject.transform);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }
@@ -542,28 +542,6 @@ namespace HouseBuilder.EditorTools
             return tool;
         }
 
-        // Text floating in the world, e.g. dimensions while drawing.
-        private static TextMeshPro CreateWorldLabel(string name, Transform parent)
-        {
-            var labelObject = new GameObject(name);
-            labelObject.transform.SetParent(parent, false);
-            var label = labelObject.AddComponent<TextMeshPro>();
-            label.fontSize = DimensionsFontSize;
-            label.alignment = TextAlignmentOptions.Center;
-            label.color = Color.white;
-            label.rectTransform.sizeDelta = new Vector2(10f, 2f);
-            return label;
-        }
-
-        // Smaller dark text shown right in front of a light wall.
-        private static TextMeshPro CreateWallLabel(string name, Transform parent)
-        {
-            TextMeshPro label = CreateWorldLabel(name, parent);
-            label.fontSize = DimensionsFontSize * WallLabelScale;
-            label.color = ArtPaletteCreator.GetOrCreate().UiText;
-            return label;
-        }
-
         private static GameObject CreateMarker(PrimitiveType type, string name, Transform parent, Material material)
         {
             GameObject marker = GameObject.CreatePrimitive(type);
@@ -603,13 +581,55 @@ namespace HouseBuilder.EditorTools
             var label = labelObject.AddComponent<TextMeshProUGUI>();
             label.fontSize = HudFontSize;
             label.alignment = TextAlignmentOptions.TopLeft;
-            label.color = Color.white;
+            label.color = ArtPaletteCreator.GetOrCreate().WoodText;
             label.raycastTarget = false;
 
             var modeHud = labelObject.AddComponent<BuildModeHud>();
             var serialized = new SerializedObject(modeHud);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_label").objectReferenceValue = label;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Sign above the tool bar, as wide as its text.
+        private static void CreateToolHint(Transform hud, BuildToolController controller)
+        {
+            var holder = new GameObject("ToolHint", typeof(RectTransform));
+            holder.transform.SetParent(hud, false);
+            var holderRect = holder.GetComponent<RectTransform>();
+            holderRect.anchorMin = holderRect.anchorMax = holderRect.pivot = new Vector2(0.5f, 0f);
+            holderRect.anchoredPosition = new Vector2(0f, HintBottom);
+            holderRect.sizeDelta = new Vector2(0f, HintHeight);
+
+            var sign = new GameObject("Sign", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup),
+                typeof(ContentSizeFitter));
+            sign.transform.SetParent(holder.transform, false);
+            sign.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, HintHeight);
+            var image = sign.GetComponent<Image>();
+            WoodUi.MakeButton(image, HintHeight);
+            image.raycastTarget = false;
+
+            var layout = sign.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(HintSidePadding, HintSidePadding, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            sign.GetComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var text = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            text.transform.SetParent(sign.transform, false);
+            text.fontSize = HintFontSize;
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.color = ArtPaletteCreator.GetOrCreate().WoodText;
+            text.raycastTarget = false;
+
+            var hint = holder.AddComponent<ToolHintHud>();
+            var serialized = new SerializedObject(hint);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_sign").objectReferenceValue = sign;
+            serialized.FindProperty("_label").objectReferenceValue = text;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

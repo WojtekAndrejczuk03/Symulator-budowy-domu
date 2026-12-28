@@ -1,7 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
 using HouseBuilder.View;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,7 +21,6 @@ namespace HouseBuilder.Building
         [Header("Preview")]
         [SerializeField] private Renderer _highlight;
         [SerializeField] private MeshFilter _leafPreview;
-        [SerializeField] private TMP_Text _label;
         [SerializeField] private Color _validColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private float _maxDistance = 20f;
 
@@ -30,6 +28,17 @@ namespace HouseBuilder.Building
         private const float HighlightGrow = 0.04f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        // Order = variants, see WallMeshBuilder and DoorLeafMesh.
+        private static readonly string[] WindowNames =
+        {
+            "Okno z kwiatami", "Okno z jedną szybą", "Okno wysokie", "Okno małe"
+        };
+
+        private static readonly string[] DoorNames =
+        {
+            "Drzwi pełne", "Drzwi z szybą", "Drzwi przeszklone", "Drzwi z okienkiem"
+        };
 
         private int _variant;
         private int _orientation;
@@ -41,13 +50,17 @@ namespace HouseBuilder.Building
 
         public string DisplayName => _module == WallModule.Door ? "Drzwi" : "Okno";
 
+        public string Hint => _module == WallModule.Door
+            ? $"{DoorNames[_variant]} [Q/E]   ·   ustawienie {_orientation + 1}/{DoorOrientation.Count} [R]"
+            : $"{WindowNames[_variant]} [Q/E]";
+
         /// <summary>The module this tool places.</summary>
         public WallModule Module => _module;
 
         private void Awake()
         {
             _isValid = _controller != null && _cursor != null && _camera != null && _highlight != null
-                       && _label != null && (_module != WallModule.Door || _leafPreview != null);
+                       && (_module != WallModule.Door || _leafPreview != null);
             if (!_isValid)
             {
                 Debug.LogError("OpeningTool: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -165,22 +178,12 @@ namespace HouseBuilder.Building
                 _leafPreview.sharedMesh = _leafMeshes[_variant];
                 _leafPreview.transform.SetPositionAndRotation(placement.Hinge, placement.Open);
             }
-
-            string text = $"{DisplayName} · typ {_variant + 1}/{WallModuleVariants.Count(_module)}   [Q/E]";
-            if (_module == WallModule.Door)
-            {
-                text += $"\nustawienie {_orientation + 1}/{DoorOrientation.Count}   [R]";
-            }
-
-            WallLabel.Place(_label.transform, target.Edge, baseHeight, _camera.transform.position);
-            _label.text = text;
         }
 
         private void SetPreviewVisible(bool visible)
         {
             // When the scene unloads, the preview objects may already be destroyed.
             if (_highlight != null) _highlight.gameObject.SetActive(visible);
-            if (_label != null) _label.gameObject.SetActive(visible);
             if (_leafPreview != null) _leafPreview.gameObject.SetActive(visible);
         }
     }

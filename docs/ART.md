@@ -10,11 +10,13 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 - Krawędzie zaokrąglone, nic nie jest ostre jak brzytwa.
 - Materiały matowe, bez realistycznych tekstur. Kolor jednolity albo z bardzo delikatnym szumem.
 - Cienie miękkie i lekko fioletowe, nigdy czarne.
-- Ciepłe słońce, chłodne niebo, brzoskwiniowy horyzont.
+- Pora dnia to zachód słońca: niskie ciepłe słońce, brzoskwiniowy horyzont, różowo-fioletowe niebo, okna świecące ciepłym światłem. Gracz ma się czuć przytulnie.
+- Nic nie jest „z pieczątki”: dachówki, trawa i krzewy różnią się między sobą odcieniem, rozmiarem i kątem.
+- Wzorem jest obrazek z menu głównego (`Art/AI/title.png`).
 
 ## Paleta
 
-Źródło prawdy w grze to asset `Assets/_Project/Art/ArtPalette.asset` (ScriptableObject `ArtPalette`). Ta tabela jest jego opisem.
+Źródło prawdy w grze to asset `Assets/_Project/Art/ArtPalette.asset` (ScriptableObject `ArtPalette`). Ta tabela jest jego opisem. Zmiana wartości domyślnych w kodzie nie zmienia assetu; robi to dopiero menu `HouseBuilder/Art/Reset Palette to Defaults`.
 
 | Nazwa | Hex | Zastosowanie |
 |---|---|---|
@@ -25,16 +27,19 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 | RoofRaspberry | `#D96C75` | dach (wariant) |
 | WoodHoney | `#C98B4E` | drewno, drzwi |
 | FrameWhite | `#FFF8F0` | ramy okien, parapety |
-| Glass | `#A8DDF0` | szyby |
-| GrassLight | `#8CCB5E` | trawa (jasna) |
-| GrassDark | `#5FA84A` | trawa (ciemna) |
+| Glass | `#FFA845` | szyby (świecą od środka) |
+| FlowerPink | `#F58FA0` | kwiaty |
+| GrassLight | `#84C862` | trawa (jasna) |
+| GrassDark | `#4C9A4C` | trawa (ciemna) |
 | Path | `#D8CFC4` | kostka, chodnik, fundament |
 | Soil | `#B58A63` | ziemia |
 | AccentYellow | `#FFD166` | akcenty, podświetlenia, UI |
-| SkyTop | `#8CCBFF` | niebo (góra), ambient z góry |
-| SkyHorizon | `#FFD9B8` | horyzont, mgła, ambient z boku |
-| Ground | `#8FBF7A` | niebo (dół), ambient z dołu |
-| Sun | `#FFF1D6` | kolor słońca |
+| SkyTop | `#B9A9DC` | niebo (góra) |
+| SkyMiddle | `#FFC0B4` | niebo (środek), ambient |
+| SkyHorizon | `#FFBE92` | horyzont, mgła |
+| Ground | `#8FBF7A` | niebo (dół), domieszka ambientu z dołu |
+| Sun | `#FFD8B0` | światło słońca |
+| SunDisc | `#FFC850` | tarcza słońca i poświata na niebie |
 | UiText | `#5B4636` | tekst interfejsu (ciemny brąz zamiast czerni) |
 | WoodText | `#3A2212` | napisy na drewnianych przyciskach i ramkach |
 
@@ -49,7 +54,7 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 | Grubość ściany | 0.28 m |
 | Promień zaokrąglenia ściany | 0.04 m |
 | Grubość ramy okna | 0.12 m |
-| Wysunięcie parapetu | 0.08 m |
+| Wysunięcie parapetu | 0.1 m |
 | Szerokość otworu okna i drzwi | 0.72 m (1 m minus grubość ściany) |
 | Wysokość parapetu okna / góra otworów | 0.9 m / 2.1 m |
 
@@ -57,11 +62,22 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 
 Grubość ściany jest w `GridSettings`, reszta w `WallStyle`. Żadnych magicznych liczb w kodzie widoku.
 
+### Dach
+
+- Dach dwuspadowy kryją osobne, pulchne dachówki (`RoofTilesMesh`): zaokrąglone u dołu, ułożone na zakładkę, co drugi rząd przesunięty o pół dachówki. Każda ma trochę inny rozmiar i kąt oraz jeden z trzech odcieni koloru dachu.
+- Krawędzie szczytów i kalenica to obłe wałki (`TubeMesh`), a na dachu od 4 × 4 m stoi ceglany komin (`GableRoofDetails`).
+- Podgląd przy stawianiu i kolizje używają prostej bryły dachu. Połać większa niż 2500 dachówek zostaje gładka, z teksturą.
+- Dach płaski ma obły brzeg i teksturę dachówki na wierzchu.
+
+### Okna
+
+Podstawowe okno (typ 1) ma od zewnątrz skrzynkę z kwiatami. Skrzynka jest tylko ozdobą i nie wpływa na zasady budowania.
+
 ## Materiały
 
 - Shader `Universal Render Pipeline/Lit`, materiały w `Assets/_Project/Materials/Stylized/`, generowane skryptem z menu `HouseBuilder/Art/Create Stylized Materials` na podstawie palety.
 - Matowe: Smoothness 0.15, Metallic 0.
-- Szkło: Surface Type Transparent, alfa ok. 0.6, Smoothness 0.6.
+- Szkło: Surface Type Transparent, alfa 0.72, Smoothness 0.6, emisja 0.35 koloru (okna wyglądają na oświetlone).
 - Tekstury tylko wtedy, gdy kolor nie wystarcza (np. delikatny wzór dachówki), zawsze miękkie i mało kontrastowe. Są prawie białe i mnożą się przez kolor z palety (`TexturedMaterialsCreator`):
 
 | Tekstura | Gdzie | Rozmiar w grze |
@@ -76,10 +92,10 @@ Grubość ściany jest w `GridSettings`, reszta w `WallStyle`. Żadnych magiczny
 
 Ustawiane skryptem z menu `HouseBuilder/Art/Apply Lighting Style` (`LightingStyleApplier`). Do oceny bez kolorów służy scena z szarych brył: `HouseBuilder/Art/Utwórz scenę testu światła`.
 
-- **Ambient:** Gradient (Trilight): góra SkyTop, środek SkyHorizon, dół Ground.
-- **Słońce:** kolor `#FFF1D6`, intensywność 1.2, rotacja (50, -30, 0), miękkie cienie.
+- **Ambient:** Gradient (Trilight): góra SkyMiddle rozjaśniony bielą, środek SkyMiddle, dół Ground zmieszany z SkyMiddle.
+- **Słońce:** kolor Sun, intensywność 1.9, rotacja (24, 62, 0), miękkie, długie cienie o sile 0.8.
 - **Mgła:** Linear, kolor SkyHorizon, od 30 do 120 m.
-- **Niebo:** własny skybox gradientowy (HLSL) z trzema kolorami: SkyTop, SkyHorizon, Ground i ostrością przejścia.
+- **Niebo:** własny skybox (HLSL): gradient SkyHorizon, SkyMiddle, SkyTop oraz tarcza słońca z poświatą. Tarcza jest narysowana niżej (11°), niż świeci światło (24°): ma wisieć nad wzgórzami, a światło musi dosięgnąć ziemi.
 
 ## Post-processing
 
@@ -88,9 +104,9 @@ Profil `Assets/_Project/Settings/StylizedVolume.asset` na globalnym Volume:
 | Efekt | Ustawienie |
 |---|---|
 | Tonemapping | Neutral |
-| Color Adjustments | saturation +20, post exposure +0.2 |
-| Bloom | intensity 0.4, threshold 1.0 |
-| Vignette | intensity 0.15 |
+| Color Adjustments | saturation +18, post exposure +0.35 |
+| Bloom | intensity 0.7, threshold 0.95 |
+| Vignette | intensity 0.22 |
 | Lift Gamma Gain | cienie lekko fioletowe, światła lekko ciepłe |
 
 Na kamerze musi być włączone Post Processing, w URP Asset włączone Post-processing i Soft Shadows.
@@ -113,10 +129,14 @@ Własny shader HLSL dla URP (jak skybox, bez Shader Graph), który zastąpi `URP
 
 - **Forma:** kępki z kilku zaokrąglonych źdźbeł (mesh generowany w kodzie albo model CC0), rozsiane po działce poza fundamentem i ścieżkami.
 - **Rysowanie:** GPU instancing (`Graphics.RenderMeshInstanced`), bez osobnych GameObjectów na każdą kępkę.
-- **Kolor:** gradient od GrassDark u podstawy do GrassLight na czubku, z lekkim losowym odchyleniem na kępkę.
+- **Kolor:** gradient od GrassDark u podstawy do GrassLight na czubku, pomnożony przez łaty jaśniejszej i ciemniejszej zieleni (`GroundPatchesTexture`), wspólne z podłożem.
 - **Ruch:** delikatne kołysanie na wietrze w vertex shaderze (sinus od pozycji w świecie i czasu), czubek rusza się, podstawa stoi.
 - **Wydajność:** kępki znikają z odległością (ok. 40 m, zanim zacznie się mgła); trawa nie rzuca cieni.
 - **Budowanie:** pod nowym fundamentem trawa znika, po jego usunięciu wraca. W trybie budowy jest niższa, żeby nie zasłaniała siatki.
+
+### Kwiaty
+
+Grupki białych i różowych kwiatów (`FlowerField`) rysowane instancjami; znikają pod fundamentem jak trawa. Część krzewów też kwitnie.
 
 ### Otoczenie
 

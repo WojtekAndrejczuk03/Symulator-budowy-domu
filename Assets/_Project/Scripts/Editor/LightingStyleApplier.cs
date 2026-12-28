@@ -21,14 +21,23 @@ namespace HouseBuilder.EditorTools
 
         private const float FogStart = 30f;
         private const float FogEnd = 120f;
-        private const float SunIntensity = 1.2f;
-        private static readonly Vector3 SunRotation = new Vector3(50f, -30f, 0f);
+        private const float SunIntensity = 1.9f;
 
-        private const float Saturation = 20f;
-        private const float PostExposure = 0.2f;
-        private const float BloomIntensity = 0.4f;
-        private const float BloomThreshold = 1f;
-        private const float VignetteIntensity = 0.15f;
+        // Low evening sun from the left of the player's starting view: long shadows, lit front and side.
+        private static readonly Vector3 SunRotation = new Vector3(24f, 62f, 0f);
+        private const float ShadowStrength = 0.8f;
+
+        // Light from above is between the pink of the sky and white, so greens stay green.
+        private const float AmbientWhiteness = 0.35f;
+
+        // Light from below is mostly warm; pure green of the grass made ceilings look olive.
+        private const float GroundWarmth = 0.7f;
+
+        private const float Saturation = 18f;
+        private const float PostExposure = 0.35f;
+        private const float BloomIntensity = 0.7f;
+        private const float BloomThreshold = 0.95f;
+        private const float VignetteIntensity = 0.22f;
 
         // Lift/Gamma/Gain trackball values: xyz = color, w = offset. URP keeps only the hue shift of xyz,
         // so small deviations from 1 give a subtle tint.
@@ -52,9 +61,9 @@ namespace HouseBuilder.EditorTools
         private static void ApplyEnvironment(ArtPalette palette)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = palette.SkyTop;
-            RenderSettings.ambientEquatorColor = palette.SkyHorizon;
-            RenderSettings.ambientGroundColor = palette.Ground;
+            RenderSettings.ambientSkyColor = Color.Lerp(palette.SkyMiddle, Color.white, AmbientWhiteness);
+            RenderSettings.ambientEquatorColor = palette.SkyMiddle;
+            RenderSettings.ambientGroundColor = Color.Lerp(palette.Ground, palette.SkyMiddle, GroundWarmth);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
@@ -89,6 +98,7 @@ namespace HouseBuilder.EditorTools
             sun.color = palette.Sun;
             sun.intensity = SunIntensity;
             sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = ShadowStrength;
             sun.transform.rotation = Quaternion.Euler(SunRotation);
             RenderSettings.sun = sun;
         }

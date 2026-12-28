@@ -7,6 +7,8 @@ Shader "HouseBuilder/Stylized Grass"
     {
         _RootColor ("Root", Color) = (0.37, 0.66, 0.29, 1)
         _TipColor ("Tip", Color) = (0.55, 0.8, 0.37, 1)
+        [NoScaleOffset] _PatchMap ("Patches", 2D) = "white" {}
+        _PatchSize ("Patches Size (m)", Float) = 26
         _BladeHeight ("Blade Height", Float) = 0.3
         _HeightScale ("Height Scale", Range(0, 1)) = 1
         _WindStrength ("Wind Strength (m)", Float) = 0.06
@@ -43,6 +45,7 @@ Shader "HouseBuilder/Stylized Grass"
             CBUFFER_START(UnityPerMaterial)
                 half4 _RootColor;
                 half4 _TipColor;
+                float _PatchSize;
                 float _BladeHeight;
                 float _HeightScale;
                 float _WindStrength;
@@ -50,6 +53,9 @@ Shader "HouseBuilder/Stylized Grass"
                 float _FadeStart;
                 float _FadeEnd;
             CBUFFER_END
+
+            TEXTURE2D(_PatchMap);
+            SAMPLER(sampler_PatchMap);
 
             struct Attributes
             {
@@ -62,6 +68,7 @@ Shader "HouseBuilder/Stylized Grass"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half2 heightAndFog : TEXCOORD1;
+                half3 tint : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -82,6 +89,7 @@ Shader "HouseBuilder/Stylized Grass"
                            + 0.5 * sin(_Time.y * _WindSpeed * 2.3 + root.x * 1.7);
                 positionWS.xz += float2(1.0, 0.5) * wave * _WindStrength * height * height * fade * _HeightScale;
 
+                output.tint = SAMPLE_TEXTURE2D_LOD(_PatchMap, sampler_PatchMap, root.xz / _PatchSize, 0).rgb;
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.heightAndFog = half2(height, ComputeFogFactor(output.positionCS.z));
@@ -91,7 +99,7 @@ Shader "HouseBuilder/Stylized Grass"
             half4 Frag(Varyings input) : SV_Target
             {
                 const half3 up = half3(0, 1, 0);
-                half3 albedo = lerp(_RootColor.rgb, _TipColor.rgb, input.heightAndFog.x);
+                half3 albedo = lerp(_RootColor.rgb, _TipColor.rgb, input.heightAndFog.x) * input.tint;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 light = SampleSH(up) + sun.color * saturate(dot(up, sun.direction)) * sun.shadowAttenuation;
                 return half4(MixFog(albedo * light, input.heightAndFog.y), 1.0);

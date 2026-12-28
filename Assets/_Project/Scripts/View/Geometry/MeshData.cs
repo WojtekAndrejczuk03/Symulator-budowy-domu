@@ -96,6 +96,24 @@ namespace HouseBuilder.View
             }
         }
 
+        /// <summary>Adds a copy of other geometry, turned and then moved, as part of one submesh.</summary>
+        public void AddRotated(MeshData other, Quaternion rotation, Vector3 offset, int submesh = 0)
+        {
+            int first = _vertices.Count;
+            for (int i = 0; i < other._vertices.Count; i++)
+            {
+                AddVertex(offset + rotation * other._vertices[i], rotation * other._normals[i], other._uvs[i]);
+            }
+
+            foreach (List<int> triangles in other._triangles)
+            {
+                foreach (int index in triangles)
+                {
+                    _triangles[submesh].Add(first + index);
+                }
+            }
+        }
+
         public void ApplyTo(Mesh mesh)
         {
             mesh.Clear();

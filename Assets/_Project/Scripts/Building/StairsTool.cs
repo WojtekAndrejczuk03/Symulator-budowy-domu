@@ -1,7 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
 using HouseBuilder.View;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,14 +14,11 @@ namespace HouseBuilder.Building
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private GridCursor _cursor;
-        [SerializeField] private Camera _camera;
 
         [Header("Preview")]
         [SerializeField] private MeshFilter _preview;
-        [SerializeField] private TMP_Text _label;
         [SerializeField] private Color _validColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private Color _invalidColor = new Color(0.95f, 0.25f, 0.2f, 0.45f);
-        [SerializeField] private float _labelHeight = 1.2f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -37,10 +33,13 @@ namespace HouseBuilder.Building
 
         public string DisplayName => "Schody";
 
+        public string Hint => _cursor.ActiveFloor + 1 < _controller.Building.Floors.Count
+            ? "Schody   ·   obrót [R]"
+            : "Schody stawia się na parterze [PgDn]";
+
         private void Awake()
         {
-            _isValid = _controller != null && _cursor != null && _camera != null && _preview != null
-                       && _label != null;
+            _isValid = _controller != null && _cursor != null && _preview != null;
             if (!_isValid)
             {
                 Debug.LogError("StairsTool: brakuje referencji w scenie. Przebuduj scenę: " +
@@ -119,20 +118,12 @@ namespace HouseBuilder.Building
             _block.SetColor(BaseColorId, fits ? _validColor : _invalidColor);
             _previewRenderer.SetPropertyBlock(_block);
             _preview.transform.SetPositionAndRotation(StairsMesh.Position(stairs, floor), StairsMesh.Rotation(stairs));
-
-            Transform label = _label.transform;
-            label.position = GridMath.CellCenter(stairs.Start, GridMath.FloorElevation(floor) + _labelHeight);
-            label.rotation = Quaternion.LookRotation(label.position - _camera.transform.position);
-            _label.text = floor + 1 < _controller.Building.Floors.Count
-                ? "Schody   [R] obrót"
-                : "Schody stawia się na parterze   [PgDn]";
         }
 
         private void SetPreviewVisible(bool visible)
         {
             // When the scene unloads, the preview objects may already be destroyed.
             if (_preview != null) _preview.gameObject.SetActive(visible);
-            if (_label != null) _label.gameObject.SetActive(visible);
         }
     }
 }

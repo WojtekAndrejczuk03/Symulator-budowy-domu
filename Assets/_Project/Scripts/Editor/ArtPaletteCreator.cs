@@ -23,6 +23,22 @@ namespace HouseBuilder.EditorTools
             EditorGUIUtility.PingObject(palette);
         }
 
+        /// <summary>
+        /// Overwrites the palette asset with the default colors from <see cref="ArtPalette"/> and updates the
+        /// materials that use them. Sky, light and textured materials follow when the scenes are built.
+        /// </summary>
+        [MenuItem("HouseBuilder/Art/Reset Palette to Defaults")]
+        public static void ResetToDefaults()
+        {
+            ArtPalette palette = GetOrCreate();
+            var defaults = ScriptableObject.CreateInstance<ArtPalette>();
+            defaults.name = palette.name; // the name of an asset must match its file
+            EditorUtility.CopySerialized(defaults, palette);
+            Object.DestroyImmediate(defaults);
+            EditorUtility.SetDirty(palette);
+            StylizedMaterialsCreator.CreateOrUpdateAll();
+        }
+
         /// <summary>Loads the palette, creating it with default colors if it does not exist yet.</summary>
         public static ArtPalette GetOrCreate()
         {

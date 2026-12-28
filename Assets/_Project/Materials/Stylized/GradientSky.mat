@@ -25,10 +25,19 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _BottomSharpness: 1.5
+    - _GlowRadius: 38
+    - _GlowStrength: 0.55
+    - _MiddleHeight: 0.3
     - _Sharpness: 8.18
+    - _SunAltitude: 11
+    - _SunBrightness: 1.7
+    - _SunRadius: 3.6
     m_Colors:
     - _BottomColor: {r: 0.56078434, g: 0.7490196, b: 0.47843137, a: 1}
-    - _HorizonColor: {r: 1, g: 0.8509804, b: 0.72156864, a: 1}
-    - _TopColor: {r: 0.54901963, g: 0.79607844, b: 1, a: 1}
+    - _HorizonColor: {r: 1, g: 0.74509805, b: 0.57254905, a: 1}
+    - _MiddleColor: {r: 1, g: 0.7529412, b: 0.7058824, a: 1}
+    - _SunColor: {r: 1, g: 0.78431374, b: 0.3137255, a: 1}
+    - _TopColor: {r: 0.7254902, g: 0.6627451, b: 0.8627451, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

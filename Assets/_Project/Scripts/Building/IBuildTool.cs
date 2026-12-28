@@ -10,6 +10,12 @@ namespace HouseBuilder.Building
         /// <summary>Name shown in the HUD.</summary>
         string DisplayName { get; }
 
+        /// <summary>
+        /// Current choice of the tool with the keys that change it, e.g. the type of a roof, or what to do
+        /// next. Shown above the tool bar.
+        /// </summary>
+        string Hint { get; }
+
         /// <summary>True while an operation is started but not finished; Esc then cancels it.</summary>
         bool IsDrawing => false;
     }

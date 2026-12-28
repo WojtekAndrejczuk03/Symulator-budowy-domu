@@ -5,6 +5,7 @@ namespace HouseBuilder.View
     /// <summary>
     /// Geometry of a gable roof over a rectangle: two sloped slabs meeting at the ridge, triangular walls
     /// closing both ends and a flat ceiling. Height 0 is the top of the walls the roof rests on.
+    /// The tiles and the rounded edges on top of it come from <see cref="GableRoofDetails"/>.
     /// </summary>
     public static class GableRoofMesh
     {
@@ -36,39 +37,25 @@ namespace HouseBuilder.View
         public static void Append(MeshData data, Vector2 min, Vector2 max, bool ridgeAlongX, float halfWall,
             RoofOverhang overhang, int tileSubmesh, int trimSubmesh, int wallSubmesh, int ceilingSubmesh)
         {
-            // "Across" runs from eave to eave, "along" follows the ridge.
-            float acrossMin = ridgeAlongX ? min.y : min.x;
-            float acrossMax = ridgeAlongX ? max.y : max.x;
-            float alongMin = ridgeAlongX ? min.x : min.y;
-            float alongMax = ridgeAlongX ? max.x : max.y;
+            var shape = new GableRoofShape(min, max, ridgeAlongX, halfWall, overhang);
+            float start = shape.Start;
+            float end = shape.End;
+            float middle = shape.Middle;
 
-            float eaveMin = acrossMin - (ridgeAlongX ? overhang.MinZ : overhang.MinX);
-            float eaveMax = acrossMax + (ridgeAlongX ? overhang.MaxZ : overhang.MaxX);
-            float overhangStart = ridgeAlongX ? overhang.MinX : overhang.MinZ;
-            float overhangEnd = ridgeAlongX ? overhang.MaxX : overhang.MaxZ;
-            float start = alongMin - overhangStart;
-            float end = alongMax + overhangEnd;
+            Vector3 Point(float across, float height, float along) => shape.Point(across, height, along);
+            float Under(float across) => shape.Under(across);
+            float Over(float across) => shape.Over(across);
 
-            float middle = (acrossMin + acrossMax) / 2f;
-            float halfSpan = (acrossMax - acrossMin) / 2f + halfWall;
-
-            Vector3 Point(float across, float height, float along) =>
-                ridgeAlongX ? new Vector3(along, height, across) : new Vector3(across, height, along);
-
-            // The underside touches the top outer edge of the walls and climbs towards the middle.
-            float Under(float across) => (halfSpan - Mathf.Abs(across - middle)) * Pitch;
-            float Over(float across) => Under(across) + Thickness;
-
-            AddSlope(eaveMin);
-            AddSlope(eaveMax);
+            AddSlope(shape.EaveMin);
+            AddSlope(shape.EaveMax);
 
             // The end walls continue the walls below, unless a taller storey stands there.
-            AddEndWall(alongMin - (overhangStart > 0f ? halfWall : 0f), -1f);
-            AddEndWall(alongMax + (overhangEnd > 0f ? halfWall : 0f), 1f);
+            AddEndWall(shape.AlongMin - (start < shape.AlongMin ? halfWall : 0f), -1f);
+            AddEndWall(shape.AlongMax + (end > shape.AlongMax ? halfWall : 0f), 1f);
 
             AddFace(data, ceilingSubmesh, Vector3.down,
-                Point(acrossMin, 0f, alongMin), Point(acrossMax, 0f, alongMin),
-                Point(acrossMax, 0f, alongMax), Point(acrossMin, 0f, alongMax));
+                Point(shape.AcrossMin, 0f, shape.AlongMin), Point(shape.AcrossMax, 0f, shape.AlongMin),
+                Point(shape.AcrossMax, 0f, shape.AlongMax), Point(shape.AcrossMin, 0f, shape.AlongMax));
 
             void AddSlope(float eave)
             {
@@ -113,9 +100,9 @@ namespace HouseBuilder.View
 
             void AddEndWall(float along, float side)
             {
-                Vector3 left = Point(middle - halfSpan, 0f, along);
+                Vector3 left = Point(middle - shape.HalfSpan, 0f, along);
                 Vector3 top = Point(middle, Under(middle), along);
-                Vector3 right = Point(middle + halfSpan, 0f, along);
+                Vector3 right = Point(middle + shape.HalfSpan, 0f, along);
                 Vector3 normal = Point(0f, 0f, side);
                 Vector3 drop = Vector3.down * EndWallDrop;
                 AddFace(data, wallSubmesh, normal, left, right, right + drop, left + drop);
