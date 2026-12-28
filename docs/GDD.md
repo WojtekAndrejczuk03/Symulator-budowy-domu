@@ -50,11 +50,13 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 - [ ] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`.
 - [ ] **Etap 3: personalizacja.** Malowanie ścian i dachów, więcej okien i drzwi, balkon z poręczą.
 - [ ] **Etap 4: klimat.** Dźwięki, pora dnia, lampy, tryb zdjęć.
-- [ ] **Etap 5: zlecenia.** Cel gry obok trybu swobodnego:
+- [x] **Etap 5: zlecenia** (zrobione przed etapami 2–4). Cel gry obok trybu swobodnego:
   - Zlecenie to lista wymagań, np. „dom z 2 oknami i dachem dwuspadowym”, „piętro ze schodami”, „płot z furtką wokół domu”.
   - Wymagania sprawdza czysty kod na `BuildingData` (testy EditMode), a lista na ekranie odhacza je na bieżąco.
   - Ocena w gwiazdkach: 1 za spełnienie wymagań, kolejne za cele dodatkowe (np. zmieszczenie się w podanej liczbie kratek). Bez pieniędzy i bez NPC.
   - Ukończone zlecenia odblokowują następne; postęp zapisuje się w osobnym pliku.
+  - Sześć zleceń: Domek na start, Dom z ogródkiem, Dom z załamaniem, Pokój z widokiem, Mała działka, Rezydencja. Lista jest w `CommissionCatalog`, a test sprawdza, że w każdym da się zdobyć 3 gwiazdki.
+  - Każde zlecenie ma własny zapis (`zlecenie-<id>.json`), więc nie nadpisuje domu z trybu swobodnego.
 
 **Poza zakresem:** ściany pod kątem, więcej niż 2 piętra, nierówny teren, meble i wnętrza, fizyka konstrukcji, ekonomia, NPC.
 
@@ -76,6 +78,7 @@ Gracz ma dwa tryby: **spacer** (sam ruch, bez budowania) i **budowa** (pasek nar
 | PgUp / PgDn | aktywna kondygnacja: parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | F5 / F9 | szybki zapis / wczytanie |
+| Enter | oddaj dom (w zleceniu, gdy spełnione są wymagania) |
 | Tab | widok planu z góry (rozszerzenie) |
 
 Fundament rysuje się dwoma kliknięciami (dwa przeciwległe narożniki). Między kliknięciami widać prostokąt, linie pomocnicze przedłużające istniejące krawędzie i wymiary w metrach. Ctrl+LPM odejmuje prostokąt, np. żeby wyciąć wnękę albo oddzielić taras.

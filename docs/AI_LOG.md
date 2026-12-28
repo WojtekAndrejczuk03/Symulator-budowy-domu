@@ -119,3 +119,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło źle i samo poprawiło:** w menu głównym drzewa zasłaniały podpowiedzi klawiszy, widać to było dopiero na zrzucie ekranu.
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Commity:** od `docs: zadania graficzne dla Codexa` do `docs: etap 1 i plan rozbudowy`.
+
+## 2026-12-28 — Zlecenia i pierwsza tekstura z Codexa (etap 5, początek etapu 2)
+
+- **Cel:** dać grze cel (zlecenia oceniane w gwiazdkach) i sprawdzić na jednym obrazku, czy Codex nadaje się do tekstur.
+- **Narzędzie:** Claude Code; tekstura dachówki: Codex (wbudowane generowanie obrazów), uruchamiany przez Claude Code z konsoli.
+- **Kluczowe prompty:** „tak, uruchom codexa i zrób dachówkę”; „możesz też zacząć robić kolejne rzeczy”. Prompt tekstury jest w `docs/CODEX_GRAFIKI.md`, a przebieg w `Assets/_Project/Art/AI/PROMPTY.md`.
+- **Co AI zrobiło dobrze:** cele zleceń to czysty kod na `BuildingData`, więc testy budują wzorcowy dom i sprawdzają, że każde zlecenie da się zrobić na 3 gwiazdki; zlecenia mają osobne zapisy; tekstura jest prawie biała i mnoży się przez kolor z palety, więc jedna wystarcza na wszystkie kolory dachu.
+- **Co AI zrobiło źle i samo poprawiło:** pierwsza wersja dachówki z Codexa była brzoskwiniowa i zbyt mocno cieniowana, mimo że prompt prosił o jasną szarość.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** `feat: zlecenia oceniane w gwiazdkach`, `feat: dachówka na dachu dwuspadowym`.

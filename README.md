@@ -18,6 +18,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 - [x] Dach płaski (dowolny kształt) i dwuspadowy (prostokąt)
 - [x] Płot z otwieraną furtką
 - [x] Otoczenie: trawa na wietrze, drzewa, wzgórza i chmury
+- [x] Sześć zleceń z wymaganiami i oceną w gwiazdkach
 - [x] Cofnij / ponów
 - [x] Zapis i wczytanie budowy
 - [x] Menu główne i pauza
@@ -35,6 +36,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 | PgUp / PgDn | parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | F5 / F9 | zapis / wczytanie |
+| Enter | oddaj dom w zleceniu |
 | Esc | anuluj rysowanie / pauza |
 
 ## Pobierz i zagraj

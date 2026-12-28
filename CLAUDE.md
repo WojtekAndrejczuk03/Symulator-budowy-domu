@@ -115,4 +115,4 @@ Po MVP (etapy w `docs/GDD.md`):
 - [ ] Etap 2: grafiki z Codexa (`docs/CODEX_GRAFIKI.md`)
 - [ ] Etap 3: personalizacja
 - [ ] Etap 4: klimat
-- [ ] Etap 5: zlecenia
+- [x] Etap 5: zlecenia (`Model/Commissions`, `GameSession`, `CommissionHud`)
