@@ -1,0 +1,16 @@
+{
+    "name": "HouseBuilder.Save",
+    "rootNamespace": "HouseBuilder.Save",
+    "references": [
+        "HouseBuilder.Model"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

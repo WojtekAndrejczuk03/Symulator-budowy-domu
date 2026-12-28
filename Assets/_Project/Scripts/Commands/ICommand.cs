@@ -7,7 +7,10 @@ namespace HouseBuilder.Commands
     /// </summary>
     public interface ICommand
     {
-        /// <summary>Storey changed by the command, so the view rebuilds only that storey.</summary>
+        /// <summary>
+        /// Storey changed by the command, so the view rebuilds only that storey.
+        /// <see cref="BuildingData.AllFloors"/> if the command changes the whole building.
+        /// </summary>
         int Floor { get; }
 
         /// <summary>

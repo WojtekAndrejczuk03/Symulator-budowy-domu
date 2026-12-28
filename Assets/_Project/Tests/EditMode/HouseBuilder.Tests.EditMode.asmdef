@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "HouseBuilder.Model",
         "HouseBuilder.Commands",
-        "HouseBuilder.Geometry"
+        "HouseBuilder.Geometry",
+        "HouseBuilder.Save"
     ],
     "includePlatforms": [
         "Editor"

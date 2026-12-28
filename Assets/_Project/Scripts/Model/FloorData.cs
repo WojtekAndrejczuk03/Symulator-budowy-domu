@@ -93,5 +93,26 @@ namespace HouseBuilder.Model
             _roofs.Clear();
             _roofs.AddRange(roofs);
         }
+
+        /// <summary>Replaces the whole contents of the storey; null leaves it empty.</summary>
+        internal void Restore(FloorSnapshot snapshot)
+        {
+            _cells.Clear();
+            _walls.Clear();
+            _stairs.Clear();
+            _roofs.Clear();
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            _cells.UnionWith(snapshot.Cells);
+            _stairs.AddRange(snapshot.Stairs);
+            _roofs.AddRange(snapshot.Roofs);
+            foreach (WallData wall in snapshot.Walls)
+            {
+                SetWall(wall);
+            }
+        }
     }
 }

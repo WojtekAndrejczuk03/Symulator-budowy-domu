@@ -1,6 +1,7 @@
 using HouseBuilder.Building;
 using HouseBuilder.Model;
 using HouseBuilder.Player;
+using HouseBuilder.Save;
 using HouseBuilder.UI;
 using HouseBuilder.View;
 using TMPro;
@@ -100,6 +101,7 @@ namespace HouseBuilder.EditorTools
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
             CreateDoorInteractor(hud, controller, playerCamera);
+            CreateSaveController(hud, controller);
             LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -378,18 +380,8 @@ namespace HouseBuilder.EditorTools
         // "[E] open the door" under the crosshair, shown while looking at a door.
         private static void CreateDoorInteractor(Transform hud, BuildToolController controller, Camera playerCamera)
         {
-            var promptObject = new GameObject("DoorPrompt", typeof(RectTransform));
-            promptObject.transform.SetParent(hud, false);
-            var rect = promptObject.GetComponent<RectTransform>();
-            rect.anchoredPosition = new Vector2(0f, -60f);
-            rect.sizeDelta = new Vector2(500f, 40f);
-
-            var prompt = promptObject.AddComponent<TextMeshProUGUI>();
-            prompt.fontSize = HudFontSize;
-            prompt.alignment = TextAlignmentOptions.Center;
-            prompt.color = Color.white;
-            prompt.raycastTarget = false;
-            promptObject.SetActive(false);
+            TextMeshProUGUI prompt = CreateCenteredLabel(hud, "DoorPrompt", -60f);
+            prompt.gameObject.SetActive(false);
 
             var interactor = playerCamera.transform.parent.gameObject.AddComponent<DoorInteractor>();
             var serialized = new SerializedObject(interactor);
@@ -397,6 +389,32 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_prompt").objectReferenceValue = prompt;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // F5 / F9 with a message above the crosshair.
+        private static void CreateSaveController(Transform hud, BuildToolController controller)
+        {
+            var save = controller.gameObject.AddComponent<SaveController>();
+            var serialized = new SerializedObject(save);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_message").objectReferenceValue = CreateCenteredLabel(hud, "SaveMessage", 120f);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static TextMeshProUGUI CreateCenteredLabel(Transform hud, string name, float offset)
+        {
+            var labelObject = new GameObject(name, typeof(RectTransform));
+            labelObject.transform.SetParent(hud, false);
+            var rect = labelObject.GetComponent<RectTransform>();
+            rect.anchoredPosition = new Vector2(0f, offset);
+            rect.sizeDelta = new Vector2(700f, 40f);
+
+            var label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.fontSize = HudFontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            return label;
         }
 
         private static EraseTool CreateEraseTool(BuildToolController controller, GridCursor gridCursor,

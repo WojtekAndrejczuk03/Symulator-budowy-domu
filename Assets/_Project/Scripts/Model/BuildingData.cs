@@ -12,6 +12,9 @@ namespace HouseBuilder.Model
         /// <summary>Version of the data format, stored in save files.</summary>
         public const int CurrentVersion = 1;
 
+        /// <summary>Storey index meaning a change of the whole building.</summary>
+        public const int AllFloors = -1;
+
         private readonly List<FloorData> _floors = new List<FloorData>();
 
         public int Version { get; }
@@ -40,6 +43,28 @@ namespace HouseBuilder.Model
             return _floors[level];
         }
 
-        internal void NotifyChanged(int level) => BuildingChanged?.Invoke(level);
+        /// <summary>Replaces the contents of all storeys. Storeys missing in the snapshot become empty.</summary>
+        internal void Restore(BuildingSnapshot snapshot)
+        {
+            foreach (FloorData floor in _floors)
+            {
+                floor.Restore(floor.Level < snapshot.Floors.Count ? snapshot.Floors[floor.Level] : null);
+            }
+        }
+
+        /// <summary>Reports a change of one storey, or of every storey for <see cref="AllFloors"/>.</summary>
+        internal void NotifyChanged(int level)
+        {
+            if (level != AllFloors)
+            {
+                BuildingChanged?.Invoke(level);
+                return;
+            }
+
+            foreach (FloorData floor in _floors)
+            {
+                BuildingChanged?.Invoke(floor.Level);
+            }
+        }
     }
 }
