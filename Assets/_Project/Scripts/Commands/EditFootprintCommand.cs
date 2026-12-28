@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HouseBuilder.Model;
 using UnityEngine;
 
@@ -7,12 +8,13 @@ namespace HouseBuilder.Commands
     /// <summary>
     /// Adds or removes footprint cells as one undo step. Walls are not generated: the player
     /// builds every wall with the wall tool. Walls left with no footprint cell on either side
-    /// are removed together with the cells and come back on undo.
+    /// and stairs that lost any of their cells are removed together with the cells and come back on undo.
     /// </summary>
     public sealed class EditFootprintCommand : ICommand
     {
         private readonly ICommand _cellsCommand;
         private readonly List<WallData> _removedWalls = new List<WallData>();
+        private readonly List<StairsData> _removedStairs = new List<StairsData>();
 
         public int Floor { get; }
 
@@ -32,6 +34,7 @@ namespace HouseBuilder.Commands
         {
             FloorData floor = building.GetFloor(Floor);
             _removedWalls.Clear();
+            _removedStairs.Clear();
 
             if (!_cellsCommand.Do(building))
             {
@@ -46,6 +49,15 @@ namespace HouseBuilder.Commands
                 }
             }
 
+            foreach (StairsData stairs in new List<StairsData>(floor.Stairs))
+            {
+                if (!stairs.Cells().All(floor.HasCell))
+                {
+                    floor.RemoveStairs(stairs);
+                    _removedStairs.Add(stairs);
+                }
+            }
+
             return true;
         }
 
@@ -56,6 +68,11 @@ namespace HouseBuilder.Commands
             foreach (WallData wall in _removedWalls)
             {
                 floor.SetWall(wall);
+            }
+
+            foreach (StairsData stairs in _removedStairs)
+            {
+                floor.AddStairs(stairs);
             }
 
             _cellsCommand.Undo(building);

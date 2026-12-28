@@ -1,5 +1,6 @@
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
+using HouseBuilder.View;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +8,7 @@ namespace HouseBuilder.Building
 {
     /// <summary>
     /// Removes one element per left click. The wall under the crosshair is highlighted red.
-    /// A window or a door turns back into a solid wall; a solid wall is removed.
+    /// A window or a door turns back into a solid wall; a solid wall or stairs are removed.
     /// </summary>
     public class EraseTool : MonoBehaviour, IBuildTool
     {
@@ -22,6 +23,7 @@ namespace HouseBuilder.Building
         private const float HighlightGrow = 0.04f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Vector3 ScreenCenter = new Vector3(0.5f, 0.5f, 0f);
 
         // The click that captures the mouse must not erase anything (see FoundationTool).
         private bool _cursorWasLocked;
@@ -72,6 +74,14 @@ namespace HouseBuilder.Building
             }
 
             int floorIndex = _cursor.ActiveFloor;
+            if (TryPickPart(floorIndex, out Collider part, out ICommand erasePart))
+            {
+                bool erased = _cursorWasLocked && mouse.leftButton.wasPressedThisFrame
+                              && _controller.Commands.Execute(erasePart);
+                HighlightPart(part.bounds, !erased);
+                return;
+            }
+
             FloorData floor = _controller.Building.GetFloor(floorIndex);
             bool hasWall = WallPicker.TryPick(_camera, _cursor, floor, _maxDistance, out WallData wall);
 
@@ -87,6 +97,34 @@ namespace HouseBuilder.Building
         private void LateUpdate()
         {
             _cursorWasLocked = Cursor.lockState == CursorLockMode.Locked;
+        }
+
+        // Elements with their own scene object, unlike walls, which share one mesh per storey.
+        private bool TryPickPart(int floor, out Collider part, out ICommand erase)
+        {
+            part = null;
+            erase = null;
+            if (!Physics.Raycast(_camera.ViewportPointToRay(ScreenCenter), out RaycastHit hit, _maxDistance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
+
+            part = hit.collider;
+            if (part.TryGetComponent(out StairsPart stairs) && stairs.Floor == floor)
+            {
+                erase = new RemoveStairsCommand(floor, stairs.Stairs);
+            }
+
+            return erase != null;
+        }
+
+        // Elements are turned by multiples of 90 degrees, so the axis-aligned bounds fit them exactly.
+        private void HighlightPart(Bounds bounds, bool visible)
+        {
+            _highlight.gameObject.SetActive(visible);
+            _highlight.transform.SetPositionAndRotation(bounds.center, Quaternion.identity);
+            _highlight.transform.localScale = bounds.size + Vector3.one * HighlightGrow;
         }
 
         private static ICommand EraseCommand(int floor, WallData wall)

@@ -70,11 +70,16 @@ namespace HouseBuilder.Model
 
         /// <summary>
         /// True if an interior wall can stand on the edge: the edge is empty and touches
-        /// at least one cell of the storey's footprint.
+        /// at least one cell of the storey's footprint, and no stairs run through it.
         /// </summary>
         public static bool CanPlaceWall(FloorData floor, EdgeId edge)
         {
-            return !floor.TryGetWall(edge, out _) && (floor.HasCell(edge.Cell) || floor.HasCell(edge.OtherCell));
+            if (floor.TryGetWall(edge, out _) || (!floor.HasCell(edge.Cell) && !floor.HasCell(edge.OtherCell)))
+            {
+                return false;
+            }
+
+            return !(floor.TryGetStairs(edge.Cell, out StairsData stairs) && stairs.IsCrossedBy(edge));
         }
     }
 }

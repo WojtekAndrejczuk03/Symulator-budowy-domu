@@ -31,6 +31,9 @@ namespace HouseBuilder.EditorTools
         private const float GroundMargin = 10f;
         private const float PlayerHeight = 1.8f;
         private const float PlayerRadius = 0.3f;
+
+        // Narrower than the default 0.08, so the player fits into 0.72 m doors and stairs between walls.
+        private const float PlayerSkinWidth = 0.03f;
         private const float EyeHeight = 1.65f;
 
         /// <summary>Spawn slightly above the ground so the character controller does not start inside it.</summary>
@@ -88,9 +91,10 @@ namespace HouseBuilder.EditorTools
             OpeningTool windowTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Window);
             OpeningTool doorTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Door);
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
-            // Element index + 1 = number key (see docs/GDD.md): 5 stairs and 6 roof are not there yet.
+            StairsTool stairsTool = CreateStairsTool(controller, gridCursor, playerCamera);
+            // Element index + 1 = number key (see docs/GDD.md): 6 roof is not there yet.
             ConfigureController(controller, gridCursor, grid,
-                foundationTool, wallTool, windowTool, doorTool, null, null, eraseTool);
+                foundationTool, wallTool, windowTool, doorTool, stairsTool, null, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
@@ -137,6 +141,7 @@ namespace HouseBuilder.EditorTools
             var controller = player.AddComponent<CharacterController>();
             controller.height = PlayerHeight;
             controller.radius = PlayerRadius;
+            controller.skinWidth = PlayerSkinWidth;
             controller.center = new Vector3(0f, PlayerHeight / 2f, 0f);
 
             var cameraObject = new GameObject("PlayerCamera");
@@ -310,6 +315,28 @@ namespace HouseBuilder.EditorTools
                 serialized.FindProperty("_leafPreview").objectReferenceValue = leaf.GetComponent<MeshFilter>();
             }
 
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        private static StairsTool CreateStairsTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("StairsTool");
+
+            var preview = new GameObject("StairsPreview", typeof(MeshFilter), typeof(MeshRenderer));
+            preview.transform.SetParent(toolObject.transform, false);
+            var renderer = preview.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var tool = toolObject.AddComponent<StairsTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshFilter>();
+            serialized.FindProperty("_label").objectReferenceValue = CreateWorldLabel("Label", toolObject.transform);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return tool;
         }

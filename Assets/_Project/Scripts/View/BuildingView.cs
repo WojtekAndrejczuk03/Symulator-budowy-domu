@@ -7,7 +7,8 @@ namespace HouseBuilder.View
 {
     /// <summary>
     /// Shows the building data in the scene. Listens to <see cref="BuildingData.BuildingChanged"/>
-    /// and rebuilds only the storey that changed: its slab, its walls and its door leaves.
+    /// and rebuilds only the storey that changed: its slab, walls, door leaves and stairs,
+    /// plus the slab above, which has an opening over the stairs.
     /// </summary>
     public class BuildingView : MonoBehaviour
     {
@@ -24,6 +25,10 @@ namespace HouseBuilder.View
         // One leaf mesh per door variant, shared by all doors.
         private readonly Dictionary<int, Mesh> _leafMeshes = new Dictionary<int, Mesh>();
 
+        // Shared by all stairs.
+        private Mesh _stairsMesh;
+        private Mesh _stairsColliderMesh;
+
         // One mesh object with a collider, shown only when it has geometry.
         private sealed class MeshPart
         {
@@ -37,6 +42,7 @@ namespace HouseBuilder.View
             public MeshPart Slab;
             public MeshPart Walls;
             public readonly Dictionary<EdgeId, DoorLeaf> Doors = new Dictionary<EdgeId, DoorLeaf>();
+            public readonly Dictionary<StairsData, StairsPart> Stairs = new Dictionary<StairsData, StairsPart>();
         }
 
         // Start, not Awake: the controller creates the building data in its Awake.
@@ -44,6 +50,11 @@ namespace HouseBuilder.View
         {
             _building = _controller.Building;
             _floors = new FloorParts[_building.Floors.Count];
+
+            _stairsMesh = new Mesh { name = "Stairs" };
+            StairsMesh.Build(_stairsMesh);
+            _stairsColliderMesh = new Mesh { name = "StairsCollider" };
+            StairsMesh.BuildCollider(_stairsColliderMesh);
 
             for (int level = 0; level < _floors.Length; level++)
             {
@@ -55,6 +66,10 @@ namespace HouseBuilder.View
                         new[] { _slabMaterial }),
                     Walls = CreatePart($"Floor{level}_Walls", floorSurface, WallMaterials())
                 };
+            }
+
+            for (int level = 0; level < _floors.Length; level++)
+            {
                 Rebuild(level);
             }
 
@@ -78,6 +93,9 @@ namespace HouseBuilder.View
                 Destroy(floor.Slab.Mesh);
                 Destroy(floor.Walls.Mesh);
             }
+
+            Destroy(_stairsMesh);
+            Destroy(_stairsColliderMesh);
 
             foreach (Mesh mesh in _leafMeshes.Values)
             {
@@ -119,10 +137,10 @@ namespace HouseBuilder.View
             FloorData floor = _building.GetFloor(level);
             FloorParts parts = _floors[level];
 
-            if (Show(parts.Slab, floor.Cells.Count > 0))
+            RebuildSlab(level);
+            if (level + 1 < _floors.Length)
             {
-                SlabMeshBuilder.Build(parts.Slab.Mesh, floor.Cells, withBottom: level > 0);
-                RefreshCollider(parts.Slab);
+                RebuildSlab(level + 1);
             }
 
             if (Show(parts.Walls, floor.Walls.Count > 0))
@@ -132,6 +150,65 @@ namespace HouseBuilder.View
             }
 
             SyncDoors(floor, parts);
+            SyncStairs(floor, parts);
+        }
+
+        private void RebuildSlab(int level)
+        {
+            MeshPart slab = _floors[level].Slab;
+            HashSet<Vector2Int> cells = StairsRules.SlabCells(_building, level);
+            if (Show(slab, cells.Count > 0))
+            {
+                SlabMeshBuilder.Build(slab.Mesh, cells, withBottom: level > 0);
+                RefreshCollider(slab);
+            }
+        }
+
+        private void SyncStairs(FloorData floor, FloorParts parts)
+        {
+            var current = new HashSet<StairsData>(floor.Stairs);
+            foreach (StairsData stairs in new List<StairsData>(parts.Stairs.Keys))
+            {
+                if (!current.Contains(stairs))
+                {
+                    Remove(parts.Stairs[stairs].gameObject);
+                    parts.Stairs.Remove(stairs);
+                }
+            }
+
+            foreach (StairsData stairs in floor.Stairs)
+            {
+                if (!parts.Stairs.ContainsKey(stairs))
+                {
+                    parts.Stairs.Add(stairs, CreateStairs(stairs, floor.Level));
+                }
+            }
+        }
+
+        private StairsPart CreateStairs(StairsData stairs, int level)
+        {
+            var stairsObject = new GameObject(stairs.ToString());
+            stairsObject.transform.SetParent(transform, false);
+            stairsObject.transform.SetPositionAndRotation(StairsMesh.Position(stairs, level),
+                StairsMesh.Rotation(stairs));
+
+            stairsObject.AddComponent<MeshFilter>().sharedMesh = _stairsMesh;
+            stairsObject.AddComponent<MeshRenderer>().sharedMaterial = _woodMaterial;
+
+            var collider = stairsObject.AddComponent<MeshCollider>();
+            collider.convex = true;
+            collider.sharedMesh = _stairsColliderMesh;
+
+            var part = stairsObject.AddComponent<StairsPart>();
+            part.Init(stairs, level);
+            return part;
+        }
+
+        // Destroy works at the end of the frame; switching off removes the collider at once.
+        private static void Remove(GameObject part)
+        {
+            part.SetActive(false);
+            Destroy(part);
         }
 
         // Keeps one leaf per door. A door that did not change keeps its leaf, and so stays open or closed.
