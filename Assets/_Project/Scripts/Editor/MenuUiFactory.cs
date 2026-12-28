@@ -1,0 +1,112 @@
+using HouseBuilder.View;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace HouseBuilder.EditorTools
+{
+    /// <summary>Menu elements in the colors of the palette, shared by the main menu and the pause menu.</summary>
+    public static class MenuUiFactory
+    {
+        private const float ButtonFontSize = 30f;
+        private const float Spacing = 16f;
+        private const float DisabledAlpha = 0.4f;
+        private static readonly Vector2 ButtonSize = new Vector2(560f, 72f);
+        private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
+
+        /// <summary>Screen-space canvas that scales with the resolution and receives clicks.</summary>
+        public static GameObject CreateCanvas(string name)
+        {
+            var canvasObject = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceResolution;
+            return canvasObject;
+        }
+
+        public static void CreateEventSystem()
+        {
+            _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+
+        /// <summary>Full-screen background tinting everything behind it.</summary>
+        public static GameObject CreateScreen(Transform parent, string name, Color color)
+        {
+            var screen = new GameObject(name, typeof(RectTransform), typeof(Image));
+            screen.transform.SetParent(parent, false);
+            var rect = screen.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            screen.GetComponent<Image>().color = color;
+            return screen;
+        }
+
+        /// <summary>Column in the middle of the parent, as tall as its contents.</summary>
+        public static Transform CreateColumn(Transform parent)
+        {
+            var column = new GameObject("Column", typeof(RectTransform), typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter));
+            column.transform.SetParent(parent, false);
+
+            var layout = column.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = Spacing;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+            var fitter = column.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return column.transform;
+        }
+
+        public static TextMeshProUGUI CreateText(Transform parent, string text, float fontSize, Color color,
+            Vector2 size)
+        {
+            var labelObject = new GameObject("Text", typeof(RectTransform));
+            labelObject.transform.SetParent(parent, false);
+            labelObject.GetComponent<RectTransform>().sizeDelta = size;
+
+            var label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.fontSize = fontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = color;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        public static Button CreateButton(Transform parent, string text)
+        {
+            ArtPalette palette = ArtPaletteCreator.GetOrCreate();
+            var buttonObject = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            buttonObject.GetComponent<RectTransform>().sizeDelta = ButtonSize;
+
+            var image = buttonObject.GetComponent<Image>();
+            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            image.type = Image.Type.Sliced;
+
+            Color disabled = palette.FrameWhite;
+            disabled.a = DisabledAlpha;
+            var button = buttonObject.GetComponent<Button>();
+            ColorBlock colors = button.colors;
+            colors.normalColor = colors.selectedColor = palette.FrameWhite;
+            colors.highlightedColor = palette.AccentYellow;
+            colors.pressedColor = palette.WoodHoney;
+            colors.disabledColor = disabled;
+            button.colors = colors;
+
+            // Only the mouse is used; without this a clicked button would react to Space later.
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            TextMeshProUGUI label = CreateText(buttonObject.transform, text, ButtonFontSize, palette.UiText, ButtonSize);
+            label.name = "Label";
+            return button;
+        }
+    }
+}

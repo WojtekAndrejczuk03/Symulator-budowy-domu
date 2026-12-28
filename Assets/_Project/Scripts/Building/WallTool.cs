@@ -46,6 +46,7 @@ namespace HouseBuilder.Building
         private bool _isValid;
 
         public string DisplayName => "Ściana";
+        public bool IsDrawing => _isDrawing;
 
         private void Awake()
         {

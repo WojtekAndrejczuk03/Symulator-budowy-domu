@@ -9,5 +9,8 @@ namespace HouseBuilder.Building
     {
         /// <summary>Name shown in the HUD.</summary>
         string DisplayName { get; }
+
+        /// <summary>True while an operation is started but not finished; Esc then cancels it.</summary>
+        bool IsDrawing => false;
     }
 }

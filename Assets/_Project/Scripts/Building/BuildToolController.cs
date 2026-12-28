@@ -25,11 +25,16 @@ namespace HouseBuilder.Building
 
         private IBuildTool[] _buildTools;
         private int _activeTool;
+        private bool _isSuspended;
 
         public BuildingData Building { get; private set; }
         public CommandStack Commands { get; private set; }
 
         public bool IsBuildMode { get; private set; }
+
+        /// <summary>True while the game is paused.</summary>
+        public bool IsSuspended => _isSuspended;
+
         public IBuildTool ActiveTool => _buildTools.Length > 0 ? _buildTools[_activeTool] : null;
 
         /// <summary>Storey the tools build on, 0 = ground floor.</summary>
@@ -76,7 +81,7 @@ namespace HouseBuilder.Building
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || _isSuspended)
             {
                 return;
             }
@@ -148,10 +153,17 @@ namespace HouseBuilder.Building
             }
         }
 
+        /// <summary>Stops building while the game is paused, without leaving build mode.</summary>
+        public void SetSuspended(bool suspended)
+        {
+            _isSuspended = suspended;
+            SetBuildMode(IsBuildMode);
+        }
+
         public void SetBuildMode(bool buildMode)
         {
             IsBuildMode = buildMode;
-            _cursor.enabled = buildMode;
+            _cursor.enabled = buildMode && !_isSuspended;
             _grid.SetActive(buildMode);
             UpdateToolStates();
         }
@@ -216,7 +228,7 @@ namespace HouseBuilder.Building
             {
                 if (_tools[i] != null)
                 {
-                    _tools[i].enabled = IsBuildMode && i == _activeTool;
+                    _tools[i].enabled = IsBuildMode && !_isSuspended && i == _activeTool;
                 }
             }
 

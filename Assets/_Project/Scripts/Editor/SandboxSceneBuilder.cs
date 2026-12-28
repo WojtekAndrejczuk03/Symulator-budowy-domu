@@ -100,8 +100,9 @@ namespace HouseBuilder.EditorTools
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
-            CreateDoorInteractor(hud, controller, playerCamera);
-            CreateSaveController(hud, controller);
+            DoorInteractor doors = CreateDoorInteractor(hud, controller, playerCamera);
+            SaveController save = CreateSaveController(hud, controller);
+            CreatePauseMenu(hud, controller, save, doors);
             LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -378,7 +379,7 @@ namespace HouseBuilder.EditorTools
         }
 
         // "[E] open the door" under the crosshair, shown while looking at a door.
-        private static void CreateDoorInteractor(Transform hud, BuildToolController controller, Camera playerCamera)
+        private static DoorInteractor CreateDoorInteractor(Transform hud, BuildToolController controller, Camera playerCamera)
         {
             TextMeshProUGUI prompt = CreateCenteredLabel(hud, "DoorPrompt", -60f);
             prompt.gameObject.SetActive(false);
@@ -389,16 +390,52 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_prompt").objectReferenceValue = prompt;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return interactor;
         }
 
         // F5 / F9 with a message above the crosshair.
-        private static void CreateSaveController(Transform hud, BuildToolController controller)
+        private static SaveController CreateSaveController(Transform hud, BuildToolController controller)
         {
             var save = controller.gameObject.AddComponent<SaveController>();
             var serialized = new SerializedObject(save);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
-            serialized.FindProperty("_message").objectReferenceValue = CreateCenteredLabel(hud, "SaveMessage", 120f);
+            serialized.FindProperty("_message").objectReferenceValue = CreateCenteredLabel(hud, "SaveMessage", 330f);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return save;
+        }
+
+        // Esc: a dimmed screen with a column of buttons.
+        private static void CreatePauseMenu(Transform hud, BuildToolController controller, SaveController save,
+            DoorInteractor doors)
+        {
+            ArtPalette palette = ArtPaletteCreator.GetOrCreate();
+            Color dim = palette.UiText;
+            dim.a = 0.6f;
+            GameObject screen = MenuUiFactory.CreateScreen(hud, "PauseMenu", dim);
+            screen.transform.SetSiblingIndex(hud.childCount - 2); // over the HUD, but under the save message
+            Transform column = MenuUiFactory.CreateColumn(screen.transform);
+            MenuUiFactory.CreateText(column, "Pauza", 60f, palette.FrameWhite, new Vector2(560f, 100f));
+
+            var player = doors.GetComponent<FirstPersonController>();
+            var playerSerialized = new SerializedObject(player);
+            playerSerialized.FindProperty("_escapeFreesCursor").boolValue = false;
+            playerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var menu = hud.gameObject.AddComponent<PauseMenu>();
+            var serialized = new SerializedObject(menu);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_save").objectReferenceValue = save;
+            serialized.FindProperty("_player").objectReferenceValue = player;
+            serialized.FindProperty("_doors").objectReferenceValue = doors;
+            serialized.FindProperty("_panel").objectReferenceValue = screen;
+            serialized.FindProperty("_resume").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wróć do budowy");
+            serialized.FindProperty("_saveHouse").objectReferenceValue = MenuUiFactory.CreateButton(column, "Zapisz");
+            serialized.FindProperty("_loadHouse").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wczytaj");
+            serialized.FindProperty("_mainMenu").objectReferenceValue = MenuUiFactory.CreateButton(column, "Menu główne");
+            serialized.FindProperty("_quit").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wyjście z gry");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            screen.SetActive(false);
+            MenuUiFactory.CreateEventSystem();
         }
 
         private static TextMeshProUGUI CreateCenteredLabel(Transform hud, string name, float offset)
@@ -464,11 +501,7 @@ namespace HouseBuilder.EditorTools
         // Screen-space canvas with the crosshair in the middle.
         private static Transform CreateHud()
         {
-            var canvasObject = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler));
-            canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            GameObject canvasObject = MenuUiFactory.CreateCanvas("HUD");
 
             var crosshair = new GameObject("Crosshair", typeof(RectTransform));
             crosshair.transform.SetParent(canvasObject.transform, false);

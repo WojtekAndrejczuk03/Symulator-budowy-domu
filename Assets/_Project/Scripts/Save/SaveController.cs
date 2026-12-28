@@ -21,6 +21,9 @@ namespace HouseBuilder.Save
         private SaveService _service;
         private float _hideMessageAt;
 
+        /// <summary>Set by the main menu: the next scene starts with the saved house.</summary>
+        public static bool LoadOnStart { get; set; }
+
         /// <summary>True if the building changed since it was last saved or loaded.</summary>
         public bool HasUnsavedChanges { get; private set; }
 
@@ -36,6 +39,15 @@ namespace HouseBuilder.Save
         private void Start()
         {
             _controller.Building.BuildingChanged += OnBuildingChanged;
+
+            if (LoadOnStart)
+            {
+                LoadOnStart = false;
+                if (Load())
+                {
+                    _controller.Commands.Clear(); // there is no earlier house to go back to
+                }
+            }
         }
 
         private void OnDestroy()
@@ -57,7 +69,7 @@ namespace HouseBuilder.Save
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || _controller.IsSuspended)
             {
                 return;
             }

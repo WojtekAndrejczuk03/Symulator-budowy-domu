@@ -24,6 +24,9 @@ namespace HouseBuilder.Player
         [SerializeField] private float _lookSensitivity = 0.1f;
         [SerializeField] private float _maxPitch = 85f;
 
+        // Switched off in scenes with a pause menu, which handles Esc itself.
+        [SerializeField] private bool _escapeFreesCursor = true;
+
         // Small downward speed while grounded keeps the controller snapped to the floor.
         private const float GroundedStickVelocity = -2f;
 
@@ -103,11 +106,10 @@ namespace HouseBuilder.Player
             _controller.Move(velocity * Time.deltaTime);
         }
 
-        // Temporary: Esc frees the mouse, a click captures it again.
-        // Will move to the pause menu later.
-        private static void HandleCursorLock()
+        // Esc frees the mouse, a click captures it again.
+        private void HandleCursorLock()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (_escapeFreesCursor && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 SetCursorLocked(false);
             }
