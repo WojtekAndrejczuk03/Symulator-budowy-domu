@@ -13,6 +13,7 @@ AI jest narzędziem do tworzenia gry (kod z Claude Code, część grafik z gener
 - Wszystko na siatce 1 m × 1 m, ściany tylko pod kątem prostym.
 - Fundament = zbiór zajętych kratek (`HashSet<Vector2Int>`). Prostokąty dodają lub usuwają kratki.
 - Ściana leży na krawędzi kratki; jedna krawędź = najwyżej jeden moduł (`Solid`, `Window`, `Door`). Bez CSG.
+- Płot stoi na krawędziach poza fundamentem (`FenceRules`), więc nigdy nie dzieli krawędzi ze ścianą.
 - Maksymalnie 2 kondygnacje, wysokość kondygnacji 3 m.
 - Płaska działka, bez fizyki konstrukcji, bez ekonomii, bez NPC, bez mebli.
 
@@ -62,6 +63,7 @@ docs/
   GDD.md           opis gry
   AI_LOG.md        dziennik pracy z AI
   ART.md           kierunek graficzny
+  CODEX_GRAFIKI.md lista grafik do wygenerowania w Codexie
 ```
 
 ## Kierunek graficzny
@@ -106,3 +108,11 @@ Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrągl
 - [x] Dach płaski i dwuspadowy (narzędzie 6)
 - [x] Zapis/wczytanie JSON (F5 / F9), menu główne i pauza (Esc)
 - [ ] Test całości w edytorze i pierwszy build
+
+Po MVP (etapy w `docs/GDD.md`):
+
+- [x] Etap 1: otoczenie, płot z furtką (narzędzie 7, gumka pod 8)
+- [ ] Etap 2: grafiki z Codexa (`docs/CODEX_GRAFIKI.md`)
+- [ ] Etap 3: personalizacja
+- [ ] Etap 4: klimat
+- [ ] Etap 5: zlecenia

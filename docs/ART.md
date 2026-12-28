@@ -99,14 +99,18 @@ Własny shader HLSL dla URP (jak skybox, bez Shader Graph), który zastąpi `URP
 - **Zgodność:** shader musi odbierać cienie z głównego światła, ambient z gradientu i mgłę, a materiał szkła zostaje na `URP/Lit`.
 - **Wdrożenie:** `StylizedMaterialsCreator` dostaje przełącznik shadera, więc da się porównać oba style na scenie testu światła i wrócić do `URP/Lit` jednym kliknięciem.
 
-### Stylizowana trawa
+### Stylizowana trawa (wdrożona: `GrassField`, `StylizedGrass.shader`)
 
 - **Forma:** kępki z kilku zaokrąglonych źdźbeł (mesh generowany w kodzie albo model CC0), rozsiane po działce poza fundamentem i ścieżkami.
 - **Rysowanie:** GPU instancing (`Graphics.RenderMeshInstanced`), bez osobnych GameObjectów na każdą kępkę.
 - **Kolor:** gradient od GrassDark u podstawy do GrassLight na czubku, z lekkim losowym odchyleniem na kępkę.
 - **Ruch:** delikatne kołysanie na wietrze w vertex shaderze (sinus od pozycji w świecie i czasu), czubek rusza się, podstawa stoi.
 - **Wydajność:** kępki znikają z odległością (ok. 40 m, zanim zacznie się mgła); trawa nie rzuca cieni.
-- **Budowanie:** pod nowym fundamentem trawa znika, po jego usunięciu wraca.
+- **Budowanie:** pod nowym fundamentem trawa znika, po jego usunięciu wraca. W trybie budowy jest niższa, żeby nie zasłaniała siatki.
+
+### Otoczenie
+
+Drzewa, krzewy i wzgórza (`Scenery`) oraz chmury (`CloudField`) składają się z gładkich elipsoid (`BlobMesh`) w kolorach palety. Powstają w kodzie po starcie sceny, zawsze tak samo dla danego ziarna. Działka zostaje pusta.
 
 ## Prompty do generatorów grafik AI
 
@@ -114,7 +118,7 @@ Wspólny dopisek stylu do każdego promptu:
 
 > stylized, cute, toy-like, soft pastel colors, saturated, clay-like matte material, rounded chunky shapes, soft warm lighting, no text, no logos
 
-Przykłady:
+Lista grafik do wygenerowania, z rozmiarami i nazwami plików: `docs/CODEX_GRAFIKI.md`. Przykłady:
 
 - **Tekstura dachówki:** „seamless tileable texture of rounded clay roof tiles, top-down, flat lighting, pastel teal, soft shading, stylized, no text”
 - **Tekstura kostki brukowej:** „seamless tileable texture of rounded paving stones, top-down, flat lighting, warm light beige, stylized, soft edges”

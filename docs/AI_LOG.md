@@ -109,3 +109,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Czas:** około 0,5 h.
 - **Commity:** od `feat: przełączanie kondygnacji i strop z obrysu parteru` do `docs: postęp i dziennik AI`.
+
+## 2026-12-28 — Otoczenie, płot z furtką i plan rozbudowy (etap 1 po MVP)
+
+- **Cel:** zrobić z pustej działki miejsce, w którym chce się być: trawa na wietrze, drzewa, wzgórza, chmury i płot z furtką. Do tego plik zadań graficznych dla Codexa i plan dalszych etapów, ze zleceniami jako celem gry.
+- **Narzędzie:** Claude Code.
+- **Kluczowe prompty:** „uważam, że to za mało na projekt gry, potrzeba więcej rzeczy, np. podłączenie Codexa, żeby były lepsze grafiki”; „zacznij od otoczenia i przygotuj plik dla Codexa”.
+- **Co AI zrobiło dobrze:** całe otoczenie powstaje w kodzie z palety kolorów, bez zewnętrznych modeli; trawa jest rysowana instancjami i znika pod fundamentem; rysowanie linii ściany i płotu ma wspólny kod (`LineTool`); zapisy sprzed płotu nadal się wczytują.
+- **Co AI zrobiło źle i samo poprawiło:** w menu głównym drzewa zasłaniały podpowiedzi klawiszy, widać to było dopiero na zrzucie ekranu.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** od `docs: zadania graficzne dla Codexa` do `docs: etap 1 i plan rozbudowy`.

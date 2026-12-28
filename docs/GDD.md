@@ -36,13 +36,25 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 
 **Rozszerzenia (jeśli starczy czasu):**
 
-1. Płot i furtka stawiane wzdłuż linii siatki.
+1. [x] Płot i furtka stawiane wzdłuż linii siatki.
 2. Materiały: kolor i tekstura ścian, rodzaj dachówki, malowane pędzlem na module.
 3. Widok planu z góry (przełączany klawiszem) do wygodnego rysowania fundamentu.
 4. Taras i balkon jako wydzielona część fundamentu bez ścian.
 5. Dach dwuspadowy na kształtach L i T (osobny dach na każdy prostokąt).
-6. Otoczenie: chodnik, trawa, drzewa, poręcze balkonu.
+6. Otoczenie: chodnik, poręcze balkonu. [x] Trawa, drzewa, chmury.
 7. Cykl dnia i nocy, zrzut ekranu z poziomu gry.
+
+**Plan rozbudowy po MVP (28 grudnia 2026):** samo budowanie to za mało na grę, więc rozszerzenia idą etapami. Każdy etap kończy się grywalną wersją.
+
+- [x] **Etap 1: otoczenie.** Trawa na wietrze, drzewa, krzewy, wzgórza, chmury, płot z furtką, granica terenu.
+- [ ] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`.
+- [ ] **Etap 3: personalizacja.** Malowanie ścian i dachów, więcej okien i drzwi, balkon z poręczą.
+- [ ] **Etap 4: klimat.** Dźwięki, pora dnia, lampy, tryb zdjęć.
+- [ ] **Etap 5: zlecenia.** Cel gry obok trybu swobodnego:
+  - Zlecenie to lista wymagań, np. „dom z 2 oknami i dachem dwuspadowym”, „piętro ze schodami”, „płot z furtką wokół domu”.
+  - Wymagania sprawdza czysty kod na `BuildingData` (testy EditMode), a lista na ekranie odhacza je na bieżąco.
+  - Ocena w gwiazdkach: 1 za spełnienie wymagań, kolejne za cele dodatkowe (np. zmieszczenie się w podanej liczbie kratek). Bez pieniędzy i bez NPC.
+  - Ukończone zlecenia odblokowują następne; postęp zapisuje się w osobnym pliku.
 
 **Poza zakresem:** ściany pod kątem, więcej niż 2 piętra, nierówny teren, meble i wnętrza, fizyka konstrukcji, ekonomia, NPC.
 
@@ -54,12 +66,12 @@ Gracz ma dwa tryby: **spacer** (sam ruch, bez budowania) i **budowa** (pasek nar
 | --- | --- |
 | WASD, mysz, Spacja, Shift | ruch, rozglądanie, skok, sprint |
 | B | przełącz spacer / budowa |
-| 1–7 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, gumka |
+| 1–8 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, gumka |
 | LPM | klik = początek prostokąta lub ściany, drugi klik = koniec |
 | PPM / Esc | anuluj bieżącą operację (Esc bez rozpoczętej operacji: pauza) |
 | R | obróć element (drzwi: strona zawiasu i kierunek otwierania; schody, kierunek dachu) |
-| Q / E | wariant elementu (np. inny typ okna) |
-| E | otwórz / zamknij drzwi, na które patrzysz (gdy aktywne nie jest narzędzie okna ani drzwi) |
+| Q / E | wariant elementu (np. inny typ okna, płot / furtka) |
+| E | otwórz / zamknij drzwi lub furtkę, na które patrzysz (gdy aktywne narzędzie nie używa E do wariantów) |
 | kółko myszy | poprzednie / następne narzędzie |
 | PgUp / PgDn | aktywna kondygnacja: parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
@@ -94,6 +106,7 @@ Kliknięcie narzędzia tworzy komendę, komenda zmienia dane, a widok odbudowuje
 class BuildingData  { int version; List<FloorData> floors; List<FenceData> fences; }
 class FloorData     { int level; float height = 3f; HashSet<Vector2Int> cells;
                       List<WallData> walls; List<RoofData> roofs; List<StairsData> stairs; }
+class FenceData     { EdgeId edge; FenceKind kind; }   // Panel lub Gate, tylko poza fundamentem
 class WallData      { EdgeId edge; WallModule module; int variant; bool exterior; }
 struct EdgeId       { Vector2Int cell; EdgeDir dir; }   // dir: North lub East
 enum WallModule     { Solid, Window, Door }
@@ -104,7 +117,7 @@ Fundament to zbiór zajętych kratek. Dodanie prostokąta dodaje kratki, odjęci
 **Systemy:**
 
 - `GridCursor`: raycast ze środka kamery na płaszczyznę aktywnej kondygnacji, zwraca kratkę i najbliższą krawędź.
-- `BuildToolController` + narzędzia (`FoundationTool`, `WallTool`, `OpeningTool`, `StairsTool`, `RoofTool`, `EraseTool`): maszyna stanów, każde narzędzie implementuje `IBuildTool` (podgląd, potwierdzenie, anulowanie).
+- `BuildToolController` + narzędzia (`FoundationTool`, `WallTool`, `OpeningTool`, `StairsTool`, `RoofTool`, `FenceTool`, `EraseTool`): maszyna stanów, każde narzędzie implementuje `IBuildTool` (podgląd, potwierdzenie, anulowanie).
 - `CommandStack`: wzorzec Command. Każda zmiana to obiekt z `Do()` i `Undo()`; narzędzia nigdy nie zmieniają danych bezpośrednio.
 - `OutlineService`, `RoofGenerator`: czyste algorytmy (obrys z kratek, dach z obrysu), pokryte testami.
 - `BuildingView`: słucha zdarzenia `BuildingChanged` i odbudowuje obiekty danej kondygnacji z prefabów modułów.

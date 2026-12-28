@@ -16,6 +16,8 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 - [x] Okna i otwierane drzwi w kilku wariantach
 - [x] Dwie kondygnacje i schody
 - [x] Dach płaski (dowolny kształt) i dwuspadowy (prostokąt)
+- [x] Płot z otwieraną furtką
+- [x] Otoczenie: trawa na wietrze, drzewa, wzgórza i chmury
 - [x] Cofnij / ponów
 - [x] Zapis i wczytanie budowy
 - [x] Menu główne i pauza
@@ -26,10 +28,10 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 | --- | --- |
 | WASD, mysz, Spacja, Shift | ruch, rozglądanie, skok, sprint |
 | B | tryb spacer / budowa |
-| 1–7 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, gumka |
+| 1–8 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, gumka |
 | LPM / PPM | postaw / anuluj |
 | R, Q / E | obrót, wariant elementu |
-| E | otwórz / zamknij drzwi |
+| E | otwórz / zamknij drzwi i furtkę |
 | PgUp / PgDn | parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | F5 / F9 | zapis / wczytanie |
