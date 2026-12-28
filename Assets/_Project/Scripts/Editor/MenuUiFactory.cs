@@ -1,3 +1,4 @@
+using HouseBuilder.UI;
 using HouseBuilder.View;
 using TMPro;
 using UnityEditor;
@@ -13,7 +14,8 @@ namespace HouseBuilder.EditorTools
     {
         private const float ButtonFontSize = 30f;
         private const float Spacing = 16f;
-        private const float DisabledAlpha = 0.4f;
+        private const float DisabledAlpha = 0.25f;
+        private const float NormalBrightness = 0.88f;
         private static readonly Vector2 ButtonSize = new Vector2(560f, 72f);
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
@@ -123,24 +125,28 @@ namespace HouseBuilder.EditorTools
             buttonObject.GetComponent<RectTransform>().sizeDelta = ButtonSize;
 
             var image = buttonObject.GetComponent<Image>();
-            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            image.type = Image.Type.Sliced;
+            WoodUi.MakeButton(image, ButtonSize.y);
 
-            Color disabled = palette.FrameWhite;
+            // Multiplied by the picture: the plank lights up under the mouse.
+            Color normal = Color.white * NormalBrightness;
+            normal.a = 1f;
+            Color disabled = normal;
             disabled.a = DisabledAlpha;
             var button = buttonObject.GetComponent<Button>();
             ColorBlock colors = button.colors;
-            colors.normalColor = colors.selectedColor = palette.FrameWhite;
-            colors.highlightedColor = palette.AccentYellow;
+            colors.normalColor = colors.selectedColor = normal;
+            colors.highlightedColor = Color.white;
             colors.pressedColor = palette.WoodHoney;
             colors.disabledColor = disabled;
             button.colors = colors;
+            buttonObject.AddComponent<HoverScale>();
 
             // Only the mouse is used; without this a clicked button would react to Space later.
             button.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            TextMeshProUGUI label = CreateText(buttonObject.transform, text, ButtonFontSize, palette.UiText, ButtonSize);
+            TextMeshProUGUI label = CreateText(buttonObject.transform, text, ButtonFontSize, palette.WoodText, ButtonSize);
             label.name = "Label";
+            label.fontStyle = FontStyles.Bold;
             return button;
         }
     }

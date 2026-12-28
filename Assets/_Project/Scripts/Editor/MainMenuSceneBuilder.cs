@@ -23,15 +23,10 @@ namespace HouseBuilder.EditorTools
         private static readonly Vector3 CameraPosition = new Vector3(25f, 4f, 22f);
         private static readonly Quaternion CameraRotation = Quaternion.Euler(2f, 0f, 0f);
 
-        // Layout over the title picture: the name in the sky, buttons on the left, the house on the right.
-        private static readonly Vector2 TitlePosition = new Vector2(0f, -70f);
-        private static readonly Vector2 ButtonsPosition = new Vector2(130f, -10f);
-        private static readonly Vector2 ControlsPosition = new Vector2(0f, 30f);
-        private const float ControlsBackgroundAlpha = 0.8f;
-
-        private const string Controls =
-            "WASD, mysz, Spacja, Shift: ruch   ·   B: spacer / budowa   ·   1–9: narzędzia   ·   PgUp / PgDn: kondygnacja\n" +
-            "R, Q / E: obrót i wariant   ·   Ctrl+Z / Ctrl+Y: cofnij / ponów   ·   F5 / F9: zapis / wczytanie   ·   Esc: pauza";
+        // Layout over the title picture: the sign and buttons on the left, the house on the right.
+        private static readonly Vector2 SignPosition = new Vector2(70f, -50f);
+        private static readonly Vector2 SignSize = new Vector2(880f, 270f);
+        private static readonly Vector2 ButtonsPosition = new Vector2(230f, -360f);
 
         /// <summary>Both scenes of the game, e.g. from the console with -executeMethod.</summary>
         [MenuItem("HouseBuilder/Utwórz wszystkie sceny gry")]
@@ -86,13 +81,10 @@ namespace HouseBuilder.EditorTools
             }
 
             Transform main = MenuUiFactory.CreateGroup(canvas.transform, "Main");
-            TextMeshProUGUI title = MenuUiFactory.CreateText(main, "Symulator budowy domu", 110f, palette.UiText,
-                new Vector2(1600f, 170f));
-            title.fontStyle = FontStyles.Bold;
-            MenuUiFactory.Anchor(title.transform, new Vector2(0.5f, 1f), TitlePosition);
+            CreateSign(main, palette);
 
             Transform column = MenuUiFactory.CreateColumn(main);
-            MenuUiFactory.Anchor(column, new Vector2(0f, 0.5f), ButtonsPosition);
+            MenuUiFactory.Anchor(column, new Vector2(0f, 1f), ButtonsPosition);
 
             var menu = canvas.AddComponent<MainMenu>();
             var serialized = new SerializedObject(menu);
@@ -102,29 +94,31 @@ namespace HouseBuilder.EditorTools
                 MenuUiFactory.CreateButton(column, "Nowa budowa swobodna");
             serialized.FindProperty("_continue").objectReferenceValue =
                 MenuUiFactory.CreateButton(column, "Kontynuuj zapisany dom");
-            serialized.FindProperty("_mainColumn").objectReferenceValue = main.gameObject;
+            serialized.FindProperty("_main").objectReferenceValue = main.gameObject;
             serialized.FindProperty("_commissionList").objectReferenceValue =
                 CommissionUiBuilder.CreateList(canvas.transform);
+            serialized.FindProperty("_settingsScreen").objectReferenceValue = SettingsUiBuilder.Create(canvas.transform);
+            serialized.FindProperty("_settings").objectReferenceValue = MenuUiFactory.CreateButton(column, "Ustawienia");
             serialized.FindProperty("_quit").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wyjście");
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            CreateControls(main, palette);
         }
 
-        private static void CreateControls(Transform parent, ArtPalette palette)
+        private static void CreateSign(Transform parent, ArtPalette palette)
         {
-            Color color = palette.FrameWhite;
-            color.a = ControlsBackgroundAlpha;
-            GameObject panel = MenuUiFactory.CreateScreen(parent, "Controls", color);
-            var image = panel.GetComponent<Image>();
-            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            image.type = Image.Type.Sliced;
+            var sign = new GameObject("Sign", typeof(RectTransform), typeof(Image));
+            sign.transform.SetParent(parent, false);
+            var image = sign.GetComponent<Image>();
+            image.sprite = AiSpriteLoader.Load("ui_sign");
+            image.enabled = image.sprite != null;
             image.raycastTarget = false;
+            MenuUiFactory.Anchor(sign.transform, new Vector2(0f, 1f), SignPosition);
+            ((RectTransform)sign.transform).sizeDelta = SignSize;
 
-            var size = new Vector2(1720f, 96f);
-            MenuUiFactory.Anchor(panel.transform, new Vector2(0.5f, 0f), ControlsPosition);
-            ((RectTransform)panel.transform).sizeDelta = size;
-            MenuUiFactory.CreateText(panel.transform, Controls, 24f, palette.UiText, size);
+            TextMeshProUGUI title = MenuUiFactory.CreateText(sign.transform, "Symulator\nbudowy domu", 84f,
+                palette.WoodText, SignSize);
+            title.fontStyle = FontStyles.Bold;
+            title.lineSpacing = -20f;
         }
     }
 }

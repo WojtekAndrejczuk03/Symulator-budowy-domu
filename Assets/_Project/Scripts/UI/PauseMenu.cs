@@ -20,11 +20,14 @@ namespace HouseBuilder.UI
         [SerializeField] private SaveController _save;
         [SerializeField] private GamePause _pause;
         [SerializeField] private GameObject _panel;
+        [SerializeField] private GameObject _buttons;
+        [SerializeField] private SettingsScreen _settingsScreen;
 
         [Header("Buttons")]
         [SerializeField] private Button _resume;
         [SerializeField] private Button _saveHouse;
         [SerializeField] private Button _loadHouse;
+        [SerializeField] private Button _settings;
         [SerializeField] private Button _mainMenu;
         [SerializeField] private Button _quit;
 
@@ -51,6 +54,8 @@ namespace HouseBuilder.UI
                     Resume();
                 }
             });
+            _settings.onClick.AddListener(() => ShowSettings(true));
+            _settingsScreen.BackClicked += () => ShowSettings(false);
             _mainMenu.onClick.AddListener(() => Leave(_mainMenu, () => GameScenes.Load(GameScenes.MainMenu)));
             _quit.onClick.AddListener(() => Leave(_quit, GameScenes.Quit));
             _panel.SetActive(false);
@@ -63,7 +68,11 @@ namespace HouseBuilder.UI
                 return;
             }
 
-            if (IsPaused)
+            if (IsPaused && _settingsScreen.gameObject.activeSelf)
+            {
+                ShowSettings(false);
+            }
+            else if (IsPaused)
             {
                 Resume();
             }
@@ -87,7 +96,15 @@ namespace HouseBuilder.UI
             _pause.SetPaused(paused);
             ResetConfirmation();
             _loadHouse.interactable = _save.HasSave;
+            ShowSettings(false);
             _panel.SetActive(paused);
+        }
+
+        private void ShowSettings(bool visible)
+        {
+            ResetConfirmation();
+            _buttons.SetActive(!visible);
+            _settingsScreen.gameObject.SetActive(visible);
         }
 
         private void Leave(Button button, Action leave)

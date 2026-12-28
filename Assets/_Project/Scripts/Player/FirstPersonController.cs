@@ -1,3 +1,4 @@
+using HouseBuilder.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -76,7 +77,7 @@ namespace HouseBuilder.Player
 
         private void Look()
         {
-            Vector2 delta = _look.ReadValue<Vector2>() * _lookSensitivity;
+            Vector2 delta = _look.ReadValue<Vector2>() * (_lookSensitivity * GameSettings.MouseSensitivity);
 
             transform.Rotate(0f, delta.x, 0f);
 

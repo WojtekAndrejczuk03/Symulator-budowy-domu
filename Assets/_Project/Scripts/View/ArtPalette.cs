@@ -38,6 +38,7 @@ namespace HouseBuilder.View
 
         [Header("UI")]
         [SerializeField] private Color _uiText = new Color32(0x5B, 0x46, 0x36, 0xFF);
+        [SerializeField] private Color _woodText = new Color32(0x3A, 0x22, 0x12, 0xFF);
 
         public Color WallCream => _wallCream;
         public Color WallPeach => _wallPeach;
@@ -57,6 +58,7 @@ namespace HouseBuilder.View
         public Color Ground => _ground;
         public Color Sun => _sun;
         public Color UiText => _uiText;
+        public Color WoodText => _woodText;
 
         /// <summary>
         /// Colors used on surfaces, each of which gets its own material. Sky and light colors are left out.

@@ -2,6 +2,7 @@ using HouseBuilder.Building;
 using HouseBuilder.Model;
 using HouseBuilder.Player;
 using HouseBuilder.Save;
+using HouseBuilder.Settings;
 using HouseBuilder.UI;
 using HouseBuilder.View;
 using TMPro;
@@ -42,10 +43,12 @@ namespace HouseBuilder.EditorTools
         private const float WallLabelScale = 0.55f;
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
+        private const float ToolbarSlotBrightness = 0.85f;
         private const float ToolbarSpacing = 10f;
-        private static readonly Vector2 ToolbarSlotSize = new Vector2(132f, 116f);
+        private static readonly Vector2 ToolbarSlotSize = new Vector2(152f, 132f);
+        private static readonly Vector2 PausePanelSize = new Vector2(780f, 820f);
         private const float ToolbarIconSize = 72f;
-        private const float ToolbarIconTopMargin = 8f;
+        private const float ToolbarIconTopMargin = 16f;
 
         // Order = tools given to the BuildToolController.
         private static readonly string[] ToolIcons =
@@ -154,6 +157,7 @@ namespace HouseBuilder.EditorTools
             cameraObject.transform.localPosition = new Vector3(0f, EyeHeight, 0f);
 
             var camera = cameraObject.AddComponent<Camera>();
+            cameraObject.AddComponent<CameraSettings>();
             camera.nearClipPlane = 0.05f;
             cameraObject.AddComponent<AudioListener>();
 
@@ -467,8 +471,9 @@ namespace HouseBuilder.EditorTools
             dim.a = 0.6f;
             GameObject screen = MenuUiFactory.CreateScreen(hud, "PauseMenu", dim);
             screen.transform.SetSiblingIndex(hud.childCount - 2); // over the HUD, but under the save message
-            Transform column = MenuUiFactory.CreateColumn(screen.transform);
-            MenuUiFactory.CreateText(column, "Pauza", 60f, palette.FrameWhite, new Vector2(560f, 100f));
+            RectTransform panel = WoodUi.CreatePanel(screen.transform, PausePanelSize);
+            Transform column = MenuUiFactory.CreateColumn(panel);
+            MenuUiFactory.CreateText(column, "Pauza", 60f, palette.WoodText, new Vector2(560f, 100f));
 
             var player = doors.GetComponent<FirstPersonController>();
             var playerSerialized = new SerializedObject(player);
@@ -488,9 +493,12 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_save").objectReferenceValue = save;
             serialized.FindProperty("_pause").objectReferenceValue = pause;
             serialized.FindProperty("_panel").objectReferenceValue = screen;
+            serialized.FindProperty("_buttons").objectReferenceValue = panel.gameObject;
+            serialized.FindProperty("_settingsScreen").objectReferenceValue = SettingsUiBuilder.Create(screen.transform);
             serialized.FindProperty("_resume").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wróć do budowy");
             serialized.FindProperty("_saveHouse").objectReferenceValue = MenuUiFactory.CreateButton(column, "Zapisz");
             serialized.FindProperty("_loadHouse").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wczytaj");
+            serialized.FindProperty("_settings").objectReferenceValue = MenuUiFactory.CreateButton(column, "Ustawienia");
             serialized.FindProperty("_mainMenu").objectReferenceValue = MenuUiFactory.CreateButton(column, "Menu główne");
             serialized.FindProperty("_quit").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wyjście z gry");
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -631,8 +639,7 @@ namespace HouseBuilder.EditorTools
             slotRect.sizeDelta = ToolbarSlotSize;
             slotRect.pivot = new Vector2(0.5f, 0f); // the active slot grows upwards
             var slotImage = slot.GetComponent<Image>();
-            slotImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            slotImage.type = Image.Type.Sliced;
+            WoodUi.MakeSlot(slotImage);
             slotImage.raycastTarget = false;
             slot.SetActive(false);
 
@@ -648,12 +655,12 @@ namespace HouseBuilder.EditorTools
 
             TextMeshProUGUI keyLabel = CreateSlotLabel(slot.transform, "Key", 20f, TextAlignmentOptions.TopLeft,
                 FontStyles.Bold);
-            TextMeshProUGUI nameLabel = CreateSlotLabel(slot.transform, "Name", 22f, TextAlignmentOptions.Bottom,
-                FontStyles.Normal);
+            TextMeshProUGUI nameLabel = CreateSlotLabel(slot.transform, "Name", 19f, TextAlignmentOptions.Bottom,
+                FontStyles.Bold);
 
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
-            Color slotColor = palette.FrameWhite;
-            slotColor.a = 0.9f;
+            Color slotColor = Color.white * ToolbarSlotBrightness;
+            slotColor.a = 1f;
 
             var toolbar = bar.AddComponent<ToolbarHud>();
             var serialized = new SerializedObject(toolbar);
@@ -670,8 +677,8 @@ namespace HouseBuilder.EditorTools
             }
 
             serialized.FindProperty("_slotColor").colorValue = slotColor;
-            serialized.FindProperty("_activeColor").colorValue = palette.AccentYellow;
-            serialized.FindProperty("_textColor").colorValue = palette.UiText;
+            serialized.FindProperty("_activeColor").colorValue = Color.white; // the full brightness of the wood
+            serialized.FindProperty("_textColor").colorValue = palette.WoodText;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -684,8 +691,8 @@ namespace HouseBuilder.EditorTools
             var rect = labelObject.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(10f, 8f);
-            rect.offsetMax = new Vector2(-10f, -6f);
+            rect.offsetMin = new Vector2(16f, 17f);
+            rect.offsetMax = new Vector2(-16f, -14f);
 
             var label = labelObject.AddComponent<TextMeshProUGUI>();
             label.fontSize = fontSize;

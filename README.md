@@ -22,7 +22,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 - [x] Sześć zleceń z wymaganiami i oceną w gwiazdkach
 - [x] Cofnij / ponów
 - [x] Zapis i wczytanie budowy
-- [x] Menu główne i pauza
+- [x] Bajkowe menu główne, pauza i ustawienia (czułość myszy, pole widzenia, pełny ekran, legenda klawiszy)
 
 ## Sterowanie
 

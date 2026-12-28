@@ -14,21 +14,21 @@ namespace HouseBuilder.EditorTools
     public static class CommissionUiBuilder
     {
         private const float HudMargin = 24f;
-        private const float HudWidth = 470f;
-        private const float Padding = 20f;
-        private const float PanelAlpha = 0.88f;
-        private const float ListVeilAlpha = 0.6f;
+        private const float HudWidth = 560f;
+        private const float Padding = 62f;
+        private const float MetGoalDarkness = 0.45f;
         private const float UnlitStarAlpha = 0.2f;
         private static readonly Vector2 ListButtonSize = new Vector2(980f, 92f);
+        private static readonly Vector2 ListPanelSize = new Vector2(1240f, 1020f);
+        private static readonly Vector2 ResultPanelSize = new Vector2(960f, 820f);
+        private const float ListLabelMargin = 70f; // the peg of the plank
 
         public static CommissionList CreateList(Transform canvas)
         {
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
-            Color veil = palette.FrameWhite;
-            veil.a = ListVeilAlpha; // calms down the title picture behind the list
-            GameObject root = MenuUiFactory.CreateScreen(canvas, "CommissionList", veil);
-            Transform column = MenuUiFactory.CreateColumn(root.transform);
-            MenuUiFactory.CreateText(column, "Zlecenia", 64f, palette.UiText, new Vector2(900f, 100f));
+            GameObject root = MenuUiFactory.CreateGroup(canvas, "CommissionList").gameObject;
+            Transform column = MenuUiFactory.CreateColumn(WoodUi.CreatePanel(root.transform, ListPanelSize));
+            MenuUiFactory.CreateText(column, "Zlecenia", 64f, palette.WoodText, new Vector2(900f, 100f));
 
             var list = root.AddComponent<CommissionList>();
             var serialized = new SerializedObject(list);
@@ -39,14 +39,16 @@ namespace HouseBuilder.EditorTools
             {
                 Button button = MenuUiFactory.CreateButton(column, $"Zlecenie {i + 1}");
                 button.GetComponent<RectTransform>().sizeDelta = ListButtonSize;
+                WoodUi.MakeButton(button.GetComponent<Image>(), ListButtonSize.y);
 
                 StarsView starsView = CreateStars(button.transform, 48f);
-                Place(starsView.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-Padding, 0f));
+                Place(starsView.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-ListLabelMargin, 0f));
 
                 var label = button.GetComponentInChildren<TextMeshProUGUI>();
                 label.alignment = TextAlignmentOptions.Left;
                 label.fontSize = 28f;
-                Stretch(label.rectTransform, Padding, 200f);
+                label.fontStyle = FontStyles.Normal; // only the title of the commission is bold
+                Stretch(label.rectTransform, ListLabelMargin, 230f);
 
                 buttons.GetArrayElementAtIndex(i).objectReferenceValue = button;
                 stars.GetArrayElementAtIndex(i).objectReferenceValue = starsView;
@@ -69,12 +71,8 @@ namespace HouseBuilder.EditorTools
             Place(rect, Vector2.one, new Vector2(-HudMargin, -HudMargin));
             rect.sizeDelta = new Vector2(HudWidth, 0f);
 
-            Color background = palette.FrameWhite;
-            background.a = PanelAlpha;
             var image = panel.GetComponent<Image>();
-            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            image.type = Image.Type.Sliced;
-            image.color = background;
+            WoodUi.MakePanel(image);
             image.raycastTarget = false;
 
             var layout = panel.GetComponent<VerticalLayoutGroup>();
@@ -100,7 +98,8 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_goals").objectReferenceValue = goals;
             serialized.FindProperty("_hint").objectReferenceValue = hint;
             serialized.FindProperty("_stars").objectReferenceValue = stars;
-            serialized.FindProperty("_metColor").colorValue = palette.GrassDark;
+            serialized.FindProperty("_metColor").colorValue =
+                Color.Lerp(palette.GrassDark, palette.WoodText, MetGoalDarkness);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -110,11 +109,11 @@ namespace HouseBuilder.EditorTools
             Color dim = palette.UiText;
             dim.a = 0.6f;
             GameObject screen = MenuUiFactory.CreateScreen(hud, "CommissionResult", dim);
-            Transform column = MenuUiFactory.CreateColumn(screen.transform);
-            MenuUiFactory.CreateText(column, "Zlecenie wykonane!", 60f, palette.FrameWhite, new Vector2(1000f, 100f));
+            Transform column = MenuUiFactory.CreateColumn(WoodUi.CreatePanel(screen.transform, ResultPanelSize));
+            MenuUiFactory.CreateText(column, "Zlecenie wykonane!", 60f, palette.WoodText, new Vector2(800f, 100f));
             StarsView stars = CreateStars(column, 120f);
-            TextMeshProUGUI message = MenuUiFactory.CreateText(column, "", 32f, palette.FrameWhite,
-                new Vector2(1000f, 100f));
+            TextMeshProUGUI message = MenuUiFactory.CreateText(column, "", 32f, palette.WoodText,
+                new Vector2(800f, 100f));
 
             var result = hud.gameObject.AddComponent<CommissionResult>();
             var serialized = new SerializedObject(result);
@@ -174,7 +173,7 @@ namespace HouseBuilder.EditorTools
         private static TextMeshProUGUI CreateHudText(Transform parent, float fontSize, FontStyles style)
         {
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
-            TextMeshProUGUI text = MenuUiFactory.CreateText(parent, "", fontSize, palette.UiText,
+            TextMeshProUGUI text = MenuUiFactory.CreateText(parent, "", fontSize, palette.WoodText,
                 new Vector2(HudWidth - 2f * Padding, 0f));
             text.alignment = TextAlignmentOptions.TopLeft;
             text.fontStyle = style;

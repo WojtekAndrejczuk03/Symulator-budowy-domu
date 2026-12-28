@@ -36,6 +36,7 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 | Ground | `#8FBF7A` | niebo (dół), ambient z dołu |
 | Sun | `#FFF1D6` | kolor słońca |
 | UiText | `#5B4636` | tekst interfejsu (ciemny brąz zamiast czerni) |
+| WoodText | `#3A2212` | napisy na drewnianych przyciskach i ramkach |
 
 ## Geometria
 

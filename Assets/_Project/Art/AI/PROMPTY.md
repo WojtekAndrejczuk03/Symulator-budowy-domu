@@ -105,3 +105,40 @@
 - Liczba prób: 1
 - Prompt: cozy toy-like house on a gentle green hill: cream walls (#F4E9D8), teal gable roof with rounded tiles (#4FB3BF), honey wooden door, white framed windows, white picket fence, round trees, puffy clouds, soft hills behind, warm sunset light, peach horizon. House in the lower half of the picture and to the right of the center, empty calm sky in the upper third. Wide shot, landscape 1536x1024. Stylized, cute, toy-like, soft pastel saturated colors, clay-like matte material, rounded chunky shapes. No people, no animals, no text, no letters, no logo, no frame.
 - Obróbka (Claude Code): bez zmian.
+
+# Menu w stylu bajkowym
+
+## title.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 2
+- Prompt: Magical fairy-tale storybook landscape for the title screen of a cozy house building game. On the right a charming whimsical cottage with cream walls, a tall slightly curved teal shingle roof, a crooked chimney with a soft curl of smoke, round glowing windows, an arched honey wooden door, flower boxes and climbing roses, a small wooden balcony, a white picket fence and a stone path. Around it big round friendly trees with tiny hanging lanterns, giant pastel flowers and mushrooms, a small stream with a wooden bridge, fireflies and soft sparkles, rolling hills with a distant tiny fairy-tale castle, puffy clouds, a faint rainbow, dreamy golden and pink evening light. The left third is calmer: meadow, hills and sky without large objects, as space for menu buttons. The upper quarter is calm sky. Rich, detailed, enchanting children storybook illustration in 3D toy style, clay-like matte materials, rounded chunky shapes, soft pastel saturated colors, soft depth. No people, no animals, no text, no letters, no logo, no frame. Landscape 1536x1024.
+- Obróbka (Claude Code): bez zmian; zastępuje pierwszą wersję title.png opisaną wyżej.
+
+## ui_button.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 2
+- Prompt: One single long horizontal wooden plank used as a menu button, about six times wider than tall, fully visible and centered with margin around it, rounded ends, a small round wooden peg near the left end and one near the right end, plain calm light middle with straight horizontal grain so that dark text is easy to read on it. Landscape 1536x1024. Game UI element, seen exactly from the front, perfectly straight and symmetrical, no perspective, no tilt. Storybook toy style, hand-carved warm honey-brown wood (#C98B4E) with soft darker grooves and gentle grain, chunky rounded edges, soft light from above, clay-like matte finish. Completely empty surface: no text, no letters, no icons, no logo. Background: perfectly flat uniform solid magenta #FF00FF everywhere outside the wood, no cast shadow, no glow, no gradient, and no magenta on the wood.
+- Obróbka (Claude Code): tło magenta zamienione na przezroczyste, przycięte. Środek rozjaśniony kremem, żeby napisy były czytelne.
+
+## ui_panel.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 2
+- Prompt: One large rectangular wooden notice board used as a menu panel: a thick rounded frame of darker planks around a flat lighter surface made of wide horizontal planks with low contrast, simple rounded corners with one wooden peg each, frame thickness the same on all four sides. Fully visible, centered, filling most of the picture. Landscape 1536x1024. Game UI element, seen exactly from the front, perfectly straight and symmetrical, no perspective, no tilt. Storybook toy style, hand-carved warm honey-brown wood (#C98B4E) with soft darker grooves and gentle grain, chunky rounded edges, soft light from above, clay-like matte finish. Completely empty surface: no text, no letters, no icons, no logo. Background: perfectly flat uniform solid magenta #FF00FF everywhere outside the wood, no cast shadow, no glow, no gradient, and no magenta on the wood.
+- Obróbka (Claude Code): tło magenta zamienione na przezroczyste, przycięte. Środek rozjaśniony kremem, żeby napisy były czytelne.
+
+## ui_slot.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 2
+- Prompt: One small square wooden tile used as a tool slot: a thick rounded darker wooden rim around a flat, light, calm wooden surface of two horizontal planks with low contrast. Fully visible, centered, filling about 85 percent of the picture. Square 1024x1024. Game UI element, seen exactly from the front, perfectly straight and symmetrical, no perspective, no tilt. Storybook toy style, hand-carved warm honey-brown wood (#C98B4E) with soft darker grooves and gentle grain, chunky rounded edges, soft light from above, clay-like matte finish. Completely empty surface: no text, no letters, no icons, no logo. Background: perfectly flat uniform solid magenta #FF00FF everywhere outside the wood, no cast shadow, no glow, no gradient, and no magenta on the wood.
+- Obróbka (Claude Code): tło magenta zamienione na przezroczyste, przycięte. Środek rozjaśniony kremem, żeby napisy były czytelne.
+
+## ui_sign.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 2
+- Prompt: One wide wooden sign board for a game title, about three and a half times wider than tall, made of two long horizontal planks with softly uneven rounded ends, small green ivy leaves and a few tiny pink flowers only at the outer left and right corners, plain calm light middle for a title. No ropes, no posts. Fully visible, centered with margin. Landscape 1536x1024. Game UI element, seen exactly from the front, perfectly straight and symmetrical, no perspective, no tilt. Storybook toy style, hand-carved warm honey-brown wood (#C98B4E) with soft darker grooves and gentle grain, chunky rounded edges, soft light from above, clay-like matte finish. Completely empty surface: no text, no letters, no icons, no logo. Background: perfectly flat uniform solid magenta #FF00FF everywhere outside the wood, no cast shadow, no glow, no gradient, and no magenta on the wood.
+- Obróbka (Claude Code): tło magenta zamienione na przezroczyste, przycięte.

@@ -149,3 +149,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło źle i samo poprawiło:** Codex zgubił gotową ikonę okna i trzeba ją było odszukać w jego folderze; biały płot ginął na jasnym pasku; lista zleceń zlewała się z grafiką tytułową.
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Commity:** `feat: nowe okna i drzwi, ikony narzędzi i grafika tytułowa`.
+
+## 2026-12-28 — Bajkowe menu, drewniany interfejs i ustawienia
+
+- **Cel:** bardziej bajkowa grafika menu, przyciski i ramki z desek, osobny ekran ustawień z legendą klawiszy.
+- **Narzędzie:** Claude Code; pięć obrazów: Codex.
+- **Kluczowe prompty:** „pozmieniaj menu główne, daj ustawienia i tam ma być legenda przycisków, chcę lepszą grafikę, bardziej bajkową, a przyciski i ramka wybierania mają być w stylu desek drewna”.
+- **Co AI zrobiło dobrze:** ten sam ekran ustawień działa w menu głównym i w pauzie; deski są cięte na części, więc nie rozciągają się na końcach; ustawienia zapamiętują się między uruchomieniami.
+- **Co AI zrobiło źle i samo poprawiło:** napisy na drewnie były mało czytelne, a szpary między deskami przecinały tekst; pomogło rozjaśnienie środka i ciemniejszy kolor napisów.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** `feat: bajkowe menu z desek i ustawienia`.

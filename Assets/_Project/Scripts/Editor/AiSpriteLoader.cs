@@ -8,8 +8,11 @@ namespace HouseBuilder.EditorTools
     {
         private const string Folder = "Assets/_Project/Art/AI";
 
-        /// <summary>The sprite, or null with a warning when the file does not exist.</summary>
-        public static Sprite Load(string name)
+        /// <summary>
+        /// The sprite, or null with a warning when the file does not exist.
+        /// The border (left, bottom, right, top, in pixels) is not stretched in sliced images.
+        /// </summary>
+        public static Sprite Load(string name, Vector4 border = default)
         {
             string path = $"{Folder}/{name}.png";
             if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
@@ -19,11 +22,12 @@ namespace HouseBuilder.EditorTools
             }
 
             if (importer.textureType != TextureImporterType.Sprite || !importer.mipmapEnabled
-                || importer.npotScale != TextureImporterNPOTScale.None)
+                || importer.npotScale != TextureImporterNPOTScale.None || importer.spriteBorder != border)
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.npotScale = TextureImporterNPOTScale.None; // otherwise 3:2 pictures become square
+                importer.spriteBorder = border;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = true; // drawn much smaller than the picture
                 importer.SaveAndReimport();
