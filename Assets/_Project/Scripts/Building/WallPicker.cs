@@ -31,8 +31,9 @@ namespace HouseBuilder.Building
                     return true;
                 }
 
+                // Walls of both storeys stand on the same edges; only the height tells them apart.
                 Vector3 inside = hit.point - hit.normal * PushIntoWall;
-                if (floor.TryGetWall(GridMath.NearestEdge(inside), out wall))
+                if (IsOnStorey(inside.y, floor.Level) && floor.TryGetWall(GridMath.NearestEdge(inside), out wall))
                 {
                     return true;
                 }
@@ -45,6 +46,13 @@ namespace HouseBuilder.Building
 
             wall = default;
             return false;
+        }
+
+        // Walls of a storey reach from the bottom of its slab to the bottom of the next one.
+        private static bool IsOnStorey(float height, int level)
+        {
+            float bottom = GridMath.FloorElevation(level) - GridSettings.SlabThickness;
+            return height >= bottom && height < bottom + GridSettings.FloorHeight;
         }
     }
 }

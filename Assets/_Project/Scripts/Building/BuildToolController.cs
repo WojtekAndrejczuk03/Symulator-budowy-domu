@@ -8,7 +8,8 @@ namespace HouseBuilder.Building
 {
     /// <summary>
     /// Owns the building data and the command history, switches between walk and build
-    /// mode (B) and between build tools (1, 2, ... or the mouse wheel), and handles undo / redo.
+    /// mode (B), between build tools (1, 2, ... or the mouse wheel) and between storeys
+    /// (PgUp / PgDn), and handles undo / redo.
     /// Build tools execute their commands through <see cref="Commands"/>.
     /// </summary>
     public class BuildToolController : MonoBehaviour
@@ -31,6 +32,9 @@ namespace HouseBuilder.Building
         public bool IsBuildMode { get; private set; }
         public IBuildTool ActiveTool => _buildTools.Length > 0 ? _buildTools[_activeTool] : null;
 
+        /// <summary>Storey the tools build on, 0 = ground floor.</summary>
+        public int ActiveFloor => _cursor.ActiveFloor;
+
         /// <summary>Number of tool slots, empty ones included; slot i is selected with key i + 1.</summary>
         public int SlotCount => _buildTools.Length;
 
@@ -40,7 +44,7 @@ namespace HouseBuilder.Building
         /// <summary>The tool in a slot, or null for an empty slot.</summary>
         public IBuildTool GetTool(int slot) => _buildTools[slot];
 
-        /// <summary>Raised when the mode or the active tool changes.</summary>
+        /// <summary>Raised when the mode, the active tool or the active storey changes.</summary>
         public event Action StateChanged;
 
         private void Awake()
@@ -94,6 +98,18 @@ namespace HouseBuilder.Building
                 return;
             }
 
+            if (keyboard.pageUpKey.wasPressedThisFrame)
+            {
+                SelectFloor(ActiveFloor + 1);
+                return;
+            }
+
+            if (keyboard.pageDownKey.wasPressedThisFrame)
+            {
+                SelectFloor(ActiveFloor - 1);
+                return;
+            }
+
             float scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
             if (scroll != 0f)
             {
@@ -137,6 +153,34 @@ namespace HouseBuilder.Building
             IsBuildMode = buildMode;
             _cursor.enabled = buildMode;
             _grid.SetActive(buildMode);
+            UpdateToolStates();
+        }
+
+        /// <summary>
+        /// Switches the storey the tools build on. A storey entered for the first time gets
+        /// a ceiling slab in the shape of the storey below (an ordinary undo step).
+        /// </summary>
+        public void SelectFloor(int level)
+        {
+            if (level < 0 || level >= Building.Floors.Count || level == ActiveFloor)
+            {
+                return;
+            }
+
+            // Switching the tool off drops an operation started on the old storey.
+            if (_tools.Length > 0 && _tools[_activeTool] != null)
+            {
+                _tools[_activeTool].enabled = false;
+            }
+
+            _cursor.ActiveFloor = level;
+            _grid.transform.position = Vector3.up * (level * GridSettings.FloorHeight);
+
+            if (Storeys.NeedsCeiling(Building, level))
+            {
+                Commands.Execute(EditFootprintCommand.Add(level, Building.GetFloor(level - 1).Cells));
+            }
+
             UpdateToolStates();
         }
 

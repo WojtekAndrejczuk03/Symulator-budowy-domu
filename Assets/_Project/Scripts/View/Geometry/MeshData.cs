@@ -63,8 +63,8 @@ namespace HouseBuilder.View
             AddTriangle(ia, ic, id, submesh);
         }
 
-        /// <summary>Adds an axis-aligned box without its bottom face.</summary>
-        public void AddBox(Vector3 min, Vector3 max, int submesh = 0)
+        /// <summary>Adds an axis-aligned box, by default without its bottom face.</summary>
+        public void AddBox(Vector3 min, Vector3 max, int submesh = 0, bool withBottom = false)
         {
             float x0 = min.x, y0 = min.y, z0 = min.z;
             float x1 = max.x, y1 = max.y, z1 = max.z;
@@ -84,6 +84,13 @@ namespace HouseBuilder.View
             AddQuad(Vector3.back,
                 new Vector3(x0, y0, z0), new Vector3(x0, y1, z0), new Vector3(x1, y1, z0), new Vector3(x1, y0, z0),
                 submesh);
+
+            if (withBottom)
+            {
+                AddQuad(Vector3.down,
+                    new Vector3(x0, y0, z0), new Vector3(x1, y0, z0), new Vector3(x1, y0, z1), new Vector3(x0, y0, z1),
+                    submesh);
+            }
         }
 
         public void ApplyTo(Mesh mesh)

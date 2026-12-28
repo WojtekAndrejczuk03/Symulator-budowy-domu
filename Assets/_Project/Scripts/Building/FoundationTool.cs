@@ -12,7 +12,8 @@ namespace HouseBuilder.Building
     /// the second click the opposite corner. Ctrl on the second click subtracts the
     /// rectangle instead of adding it. Right click or Esc cancels. While drawing, guide
     /// lines extend the edges of the existing footprint. The tool builds only the slab;
-    /// walls come from the wall tool.
+    /// walls come from the wall tool. On the upper storey it edits the ceiling slab, which can
+    /// only cover cells of the storey below.
     /// </summary>
     public class FoundationTool : MonoBehaviour, IBuildTool
     {
@@ -179,7 +180,8 @@ namespace HouseBuilder.Building
             CellRect rect = CellRect.FromCorners(_start, _end);
             ICommand command = subtract
                 ? EditFootprintCommand.Remove(_floor, rect.Cells())
-                : EditFootprintCommand.Add(_floor, rect.Cells());
+                : EditFootprintCommand.Add(_floor,
+                    Storeys.SupportedCells(_controller.Building, _floor, rect.Cells()));
 
             _controller.Commands.Execute(command);
             _isDrawing = false;

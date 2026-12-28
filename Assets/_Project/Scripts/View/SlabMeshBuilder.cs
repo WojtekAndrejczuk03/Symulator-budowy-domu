@@ -7,11 +7,12 @@ namespace HouseBuilder.View
     /// <summary>
     /// Builds the mesh of a slab (foundation or ceiling) from occupied cells:
     /// one top quad per cell and a side quad on every outline edge. The slab spans
-    /// local heights 0..<see cref="GridSettings.SlabThickness"/>; there is no bottom face.
+    /// local heights 0..<see cref="GridSettings.SlabThickness"/>; the bottom face
+    /// is optional, because a ceiling is seen from below and a foundation never is.
     /// </summary>
     public static class SlabMeshBuilder
     {
-        public static void Build(Mesh mesh, IReadOnlyCollection<Vector2Int> cells)
+        public static void Build(Mesh mesh, IReadOnlyCollection<Vector2Int> cells, bool withBottom = false)
         {
             float size = GridSettings.CellSize;
             float top = GridSettings.SlabThickness;
@@ -24,6 +25,13 @@ namespace HouseBuilder.View
                 data.AddQuad(Vector3.up,
                     new Vector3(x, top, z), new Vector3(x, top, z + size),
                     new Vector3(x + size, top, z + size), new Vector3(x + size, top, z));
+
+                if (withBottom)
+                {
+                    data.AddQuad(Vector3.down,
+                        new Vector3(x, 0f, z), new Vector3(x + size, 0f, z),
+                        new Vector3(x + size, 0f, z + size), new Vector3(x, 0f, z + size));
+                }
             }
 
             foreach (OutlineEdge outline in OutlineService.GetOutlineEdges(cells))

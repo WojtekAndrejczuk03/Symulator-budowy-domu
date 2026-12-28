@@ -121,7 +121,7 @@ namespace HouseBuilder.View
 
             if (Show(parts.Slab, floor.Cells.Count > 0))
             {
-                SlabMeshBuilder.Build(parts.Slab.Mesh, floor.Cells);
+                SlabMeshBuilder.Build(parts.Slab.Mesh, floor.Cells, withBottom: level > 0);
                 RefreshCollider(parts.Slab);
             }
 

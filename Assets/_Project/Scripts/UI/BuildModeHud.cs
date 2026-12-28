@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HouseBuilder.UI
 {
-    /// <summary>Shows the current mode and build tool in a corner of the screen.</summary>
+    /// <summary>Shows the current mode, build tool and storey in a corner of the screen.</summary>
     public class BuildModeHud : MonoBehaviour
     {
         [SerializeField] private BuildToolController _controller;
@@ -28,8 +28,9 @@ namespace HouseBuilder.UI
         private void Refresh()
         {
             IBuildTool tool = _controller.ActiveTool;
+            string floor = _controller.ActiveFloor == 0 ? "parter" : "piętro";
             _label.text = _controller.IsBuildMode
-                ? $"Budowa · {tool?.DisplayName ?? "brak narzędzia"}   <alpha=#88>[B] spacer"
+                ? $"Budowa · {tool?.DisplayName ?? "brak narzędzia"} · {floor}   <alpha=#88>[B] spacer   [PgUp/PgDn] kondygnacja"
                 : "Spacer   <alpha=#88>[B] budowa";
         }
     }
