@@ -17,8 +17,9 @@ namespace HouseBuilder.EditorTools
         private const string ScenePath = ScenesFolder + "/" + GameScenes.MainMenu + ".unity";
         private const string SandboxPath = ScenesFolder + "/" + GameScenes.Sandbox + ".unity";
 
-        // Unity's plane primitive is 10 × 10 m; the ground should reach the horizon.
-        private const float GroundScale = 20f;
+        // Above the edge of the plot, looking over it at the trees.
+        private static readonly Vector3 CameraPosition = new Vector3(25f, 4f, 22f);
+        private static readonly Quaternion CameraRotation = Quaternion.Euler(2f, 0f, 0f);
 
         private const string Controls =
             "WASD, mysz, Spacja, Shift: ruch   ·   B: spacer / budowa   ·   1–7: narzędzia   ·   PgUp / PgDn: kondygnacja\n" +
@@ -48,13 +49,8 @@ namespace HouseBuilder.EditorTools
             }
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            Camera.main.transform.SetPositionAndRotation(new Vector3(0f, 2f, 0f), Quaternion.identity);
-
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.localScale = new Vector3(GroundScale, 1f, GroundScale);
-            ground.GetComponent<MeshRenderer>().sharedMaterial =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
+            Camera.main.transform.SetPositionAndRotation(CameraPosition, CameraRotation);
+            SurroundingsBuilder.CreateLandscape();
 
             CreateMenu();
             LightingStyleApplier.Apply();

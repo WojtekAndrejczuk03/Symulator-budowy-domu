@@ -28,8 +28,6 @@ namespace HouseBuilder.EditorTools
 
         private const string UnlitShader = UrpMaterialUtility.UnlitShader;
 
-        // Ground extends beyond the plot so the player does not fall off the edge.
-        private const float GroundMargin = 10f;
         private const float PlayerHeight = 1.8f;
         private const float PlayerRadius = 0.3f;
 
@@ -82,11 +80,13 @@ namespace HouseBuilder.EditorTools
             float plotLength = GridSettings.PlotSize * GridSettings.CellSize;
             var plotCenter = new Vector3(plotLength / 2f, 0f, plotLength / 2f);
 
-            CreateGround(plotCenter, plotLength);
+            SurroundingsBuilder.CreateLandscape();
+            SurroundingsBuilder.CreateBoundary();
             GameObject grid = CreateGrid();
             Camera playerCamera = CreatePlayer(inputActions, new Vector3(plotCenter.x, PlayerSpawnHeight, 5f));
             GridCursor gridCursor = CreateGridCursor(playerCamera);
             BuildToolController controller = CreateBuilding();
+            SurroundingsBuilder.CreateGrass(controller, playerCamera);
             FoundationTool foundationTool = CreateFoundationTool(controller, gridCursor, playerCamera);
             WallTool wallTool = CreateWallTool(controller, gridCursor, playerCamera);
             OpeningTool windowTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Window);
@@ -109,19 +109,6 @@ namespace HouseBuilder.EditorTools
             AddSceneToBuildSettings();
 
             Debug.Log($"Scena testowa gotowa: {ScenePath}");
-        }
-
-        private static void CreateGround(Vector3 plotCenter, float plotLength)
-        {
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-
-            // Unity's plane primitive is 10 × 10 m.
-            float scale = (plotLength + GroundMargin * 2f) / 10f;
-            ground.transform.position = plotCenter;
-            ground.transform.localScale = new Vector3(scale, 1f, scale);
-            ground.GetComponent<MeshRenderer>().sharedMaterial =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.GrassLight));
         }
 
         private static GameObject CreateGrid()
