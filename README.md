@@ -6,18 +6,19 @@ Sandbox w pierwszej osobie, w którym projektujesz i budujesz dom: wyznaczasz fu
 
 Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci, Poznań), tworzony z pomocą narzędzi AI.
 
-> **Status:** w trakcie tworzenia (MVP planowane na 20.12.2026).
+> **Status:** wszystkie funkcje MVP są zaimplementowane, trwa testowanie i dopracowanie.
 
 ## Funkcje
 
-- [ ] Budowanie na siatce w widoku z pierwszej osoby
-- [ ] Fundament z prostokątów: kształty L, T, U, taras; linie pomocnicze i wymiary
-- [ ] Ściany zewnętrzne generowane z obrysu, ściany wewnętrzne stawiane ręcznie
-- [ ] Okna i drzwi w kilku wariantach
-- [ ] Dwie kondygnacje i schody
-- [ ] Dach płaski i dwuspadowy
-- [ ] Cofnij / ponów
-- [ ] Zapis i wczytanie budowy
+- [x] Budowanie na siatce w widoku z pierwszej osoby
+- [x] Fundament z prostokątów: kształty L, T, U, taras; linie pomocnicze i wymiary
+- [x] Ściany zewnętrzne i wewnętrzne stawiane ręcznie po krawędziach siatki
+- [x] Okna i otwierane drzwi w kilku wariantach
+- [x] Dwie kondygnacje i schody
+- [x] Dach płaski (dowolny kształt) i dwuspadowy (prostokąt)
+- [x] Cofnij / ponów
+- [x] Zapis i wczytanie budowy
+- [x] Menu główne i pauza
 
 ## Sterowanie
 
@@ -28,9 +29,11 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 | 1–7 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, gumka |
 | LPM / PPM | postaw / anuluj |
 | R, Q / E | obrót, wariant elementu |
+| E | otwórz / zamknij drzwi |
 | PgUp / PgDn | parter / piętro |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | F5 / F9 | zapis / wczytanie |
+| Esc | anuluj rysowanie / pauza |
 
 ## Pobierz i zagraj
 

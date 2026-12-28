@@ -23,16 +23,16 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 
 **MVP (musi być):**
 
-- [ ] Kontroler FPP: chodzenie, skok, sprint, celownik na środku ekranu.
-- [ ] Siatka 1 m × 1 m na działce, podświetlenie kratki, na którą patrzy gracz.
-- [ ] Fundament: rysowanie prostokątów (dodaj i odejmij), linie pomocnicze i wymiary w metrach podczas rysowania.
-- [ ] Ściany (zewnętrzne i wewnętrzne) stawiane ręcznie po krawędziach kratek przy fundamencie. Fundament nie stawia ścian sam.
-- [ ] Okna i drzwi wstawiane w moduł ściany (2–3 rodzaje każdego).
-- [ ] Drugie piętro: strop z obrysu, przełączanie aktywnej kondygnacji, schody jako gotowy element.
-- [ ] Dach: płaski dla dowolnego kształtu i dwuspadowy dla prostokąta.
-- [ ] Podgląd przed postawieniem (zielony = OK, czerwony = kolizja), usuwanie, cofnij i ponów (undo/redo).
-- [ ] Zapis i wczytanie budowy do pliku JSON.
-- [ ] Menu główne i pauza.
+- [x] Kontroler FPP: chodzenie, skok, sprint, celownik na środku ekranu.
+- [x] Siatka 1 m × 1 m na działce, podświetlenie kratki, na którą patrzy gracz.
+- [x] Fundament: rysowanie prostokątów (dodaj i odejmij), linie pomocnicze i wymiary w metrach podczas rysowania.
+- [x] Ściany (zewnętrzne i wewnętrzne) stawiane ręcznie po krawędziach kratek przy fundamencie. Fundament nie stawia ścian sam.
+- [x] Okna i drzwi wstawiane w moduł ściany (2–3 rodzaje każdego).
+- [x] Drugie piętro: strop z obrysu, przełączanie aktywnej kondygnacji, schody jako gotowy element.
+- [x] Dach: płaski dla dowolnego kształtu i dwuspadowy dla prostokąta.
+- [x] Podgląd przed postawieniem (zielony = OK, czerwony = kolizja), usuwanie, cofnij i ponów (undo/redo).
+- [x] Zapis i wczytanie budowy do pliku JSON.
+- [x] Menu główne i pauza.
 
 **Rozszerzenia (jeśli starczy czasu):**
 
@@ -56,7 +56,7 @@ Gracz ma dwa tryby: **spacer** (sam ruch, bez budowania) i **budowa** (pasek nar
 | B | przełącz spacer / budowa |
 | 1–7 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, gumka |
 | LPM | klik = początek prostokąta lub ściany, drugi klik = koniec |
-| PPM / Esc | anuluj bieżącą operację |
+| PPM / Esc | anuluj bieżącą operację (Esc bez rozpoczętej operacji: pauza) |
 | R | obróć element (drzwi: strona zawiasu i kierunek otwierania; schody, kierunek dachu) |
 | Q / E | wariant elementu (np. inny typ okna) |
 | E | otwórz / zamknij drzwi, na które patrzysz (gdy aktywne nie jest narzędzie okna ani drzwi) |

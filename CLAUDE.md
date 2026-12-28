@@ -51,7 +51,9 @@ Assets/
       Building/    GridCursor, BuildToolController, narzędzia
       View/        BuildingView, meshe ścian i dachu
         Geometry/  MeshData, RoundedBoxMesh (HouseBuilder.Geometry.asmdef, testowane)
-      Player/  UI/  Save/
+      Player/  UI/
+      Save/        SaveController (F5 / F9)
+        Format/    BuildingJson, SaveService (HouseBuilder.Save.asmdef, testowane)
     Prefabs/  Materials/  Scenes/
     Art/AI/        grafiki z generatorów AI
     Tests/EditMode/
@@ -96,10 +98,11 @@ Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrągl
 
 ## Postęp (MVP do 20 grudnia 2026)
 
-- [x] Kontroler FPP, siatka, GridCursor (scena testowa: menu `HouseBuilder → Utwórz scenę testową`)
+- [x] Kontroler FPP, siatka, GridCursor (sceny: menu `HouseBuilder → Utwórz wszystkie sceny gry`)
 - [x] Fundament (dodaj/odejmij prostokąt, linie pomocnicze, wymiary)
 - [x] Ściany stawiane ręcznie (narzędzie 2, łańcuchem), gumka, undo/redo, pasek narzędzi
 - [x] Okna i drzwi (warianty Q/E, drzwi otwierane klawiszem E)
-- [ ] Drugie piętro i schody (plan: `docs/kroki/kroki-2.txt`)
-- [ ] Dach płaski i dwuspadowy
-- [ ] Zapis/wczytanie JSON, menu główne i pauza
+- [x] Drugie piętro (PgUp / PgDn, strop z obrysu parteru) i schody (narzędzie 5)
+- [x] Dach płaski i dwuspadowy (narzędzie 6)
+- [x] Zapis/wczytanie JSON (F5 / F9), menu główne i pauza (Esc)
+- [ ] Test całości w edytorze i pierwszy build

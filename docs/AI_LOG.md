@@ -98,3 +98,14 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co trzeba było poprawić ręcznie:** zrezygnowałem z automatycznych ścian zewnętrznych z obrysu fundamentu, bo wolę stawiać wszystkie ściany sam; dopisałem rysowanie ścian łańcuchem i pasek narzędzi. AI samo dodało do palety ciemny kolor tekstu (UiText), bo żaden z istniejących nie był czytelny na jasnych slotach.
 - **Czas:** około 2 h.
 - **Commity:** `feat: ściany stawiane ręcznie`, `feat: gumka do ścian`, `feat: pasek narzędzi`, `feat: wstawianie okien i drzwi z otwieraniem`, `docs: postęp i dziennik AI`.
+
+## 2026-12-28 — Piętro, schody, dach, zapis i menu (domknięcie MVP)
+
+- **Cel:** wszystkie brakujące funkcje MVP: druga kondygnacja, schody, dach płaski i dwuspadowy, zapis do JSON, menu główne i pauza.
+- **Narzędzie:** Claude Code (praca samodzielna przez około 30 minut, na osobnej gałęzi).
+- **Kluczowe prompty:** „znajdź sobie zadań na około 30 minut i działaj ciągle, ja wrócę i będziemy ewentualnie poprawiać”, „rób commity po kolei”.
+- **Co AI zrobiło dobrze:** dach pamięta tylko jedną kratkę i sam dopasowuje się do obrysu; wczytanie zapisu jest zwykłą komendą, więc Ctrl+Z cofa je jak każdą inną zmianę; uszkodzony plik zapisu jest odrzucany w całości; poza testami EditMode grę sprawdzał tymczasowy skrypt w trybie Play (wejście gracza po schodach, kliknięcia narzędziami, przejścia między menu, zrzuty ekranu).
+- **Co AI zrobiło źle i samo poprawiło:** otwór w stropie był za krótki i gracz uderzał głową w sufit na pierwszych stopniach; pod szczytem dachu była szpara; po usunięciu fundamentu piętro zostawało w powietrzu; celownik był widoczny na menu pauzy.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Czas:** około 0,5 h.
+- **Commity:** od `feat: przełączanie kondygnacji i strop z obrysu parteru` do `docs: postęp i dziennik AI`.
