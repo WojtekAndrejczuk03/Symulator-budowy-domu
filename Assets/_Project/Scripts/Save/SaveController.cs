@@ -21,9 +21,6 @@ namespace HouseBuilder.Save
         private SaveService _service;
         private float _hideMessageAt;
 
-        /// <summary>Set by the main menu: the next scene starts with the saved house.</summary>
-        public static bool LoadOnStart { get; set; }
-
         /// <summary>True if the building changed since it was last saved or loaded.</summary>
         public bool HasUnsavedChanges { get; private set; }
 
@@ -31,7 +28,7 @@ namespace HouseBuilder.Save
 
         private void Awake()
         {
-            _service = SaveService.Default;
+            _service = GameSession.SaveService;
             _message.gameObject.SetActive(false);
         }
 
@@ -40,9 +37,9 @@ namespace HouseBuilder.Save
         {
             _controller.Building.BuildingChanged += OnBuildingChanged;
 
-            if (LoadOnStart)
+            if (GameSession.LoadOnStart)
             {
-                LoadOnStart = false;
+                GameSession.LoadOnStart = false;
                 if (Load())
                 {
                     _controller.Commands.Clear(); // there is no earlier house to go back to

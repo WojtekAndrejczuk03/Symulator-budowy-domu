@@ -1,3 +1,5 @@
+using HouseBuilder.Model;
+using HouseBuilder.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,6 +15,18 @@ namespace HouseBuilder.UI
         {
             Time.timeScale = 1f; // the pause menu stops the time
             SceneManager.LoadScene(scene);
+        }
+
+        public static void PlayFree(bool loadSave)
+        {
+            GameSession.StartFree(loadSave);
+            Load(Sandbox);
+        }
+
+        public static void PlayCommission(Commission commission)
+        {
+            GameSession.StartCommission(commission);
+            Load(Sandbox);
         }
 
         public static void Quit()

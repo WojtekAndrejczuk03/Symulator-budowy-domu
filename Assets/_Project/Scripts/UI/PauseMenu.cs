@@ -1,6 +1,5 @@
 using System;
 using HouseBuilder.Building;
-using HouseBuilder.Player;
 using HouseBuilder.Save;
 using TMPro;
 using UnityEngine;
@@ -19,8 +18,7 @@ namespace HouseBuilder.UI
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private SaveController _save;
-        [SerializeField] private FirstPersonController _player;
-        [SerializeField] private DoorInteractor _doors;
+        [SerializeField] private GamePause _pause;
         [SerializeField] private GameObject _panel;
 
         [Header("Buttons")]
@@ -69,6 +67,10 @@ namespace HouseBuilder.UI
             {
                 Resume();
             }
+            else if (_pause.IsPaused)
+            {
+                // Another panel, e.g. the result of a commission, is on the screen.
+            }
             else if (!(_controller.IsBuildMode && _controller.ActiveTool is { IsDrawing: true }))
             {
                 Pause();
@@ -82,10 +84,7 @@ namespace HouseBuilder.UI
         private void SetPaused(bool paused)
         {
             IsPaused = paused;
-            Time.timeScale = paused ? 0f : 1f;
-            _controller.SetSuspended(paused);
-            _doors.enabled = !paused;
-            _player.enabled = !paused; // also frees or captures the mouse
+            _pause.SetPaused(paused);
             ResetConfirmation();
             _loadHouse.interactable = _save.HasSave;
             _panel.SetActive(paused);

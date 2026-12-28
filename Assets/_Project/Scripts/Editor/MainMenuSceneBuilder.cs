@@ -75,10 +75,15 @@ namespace HouseBuilder.EditorTools
 
             var menu = canvas.AddComponent<MainMenu>();
             var serialized = new SerializedObject(menu);
+            serialized.FindProperty("_commissions").objectReferenceValue =
+                MenuUiFactory.CreateButton(column, "Zlecenia");
             serialized.FindProperty("_newHouse").objectReferenceValue =
-                MenuUiFactory.CreateButton(column, "Nowa budowa");
+                MenuUiFactory.CreateButton(column, "Nowa budowa swobodna");
             serialized.FindProperty("_continue").objectReferenceValue =
                 MenuUiFactory.CreateButton(column, "Kontynuuj zapisany dom");
+            serialized.FindProperty("_mainColumn").objectReferenceValue = column.gameObject;
+            serialized.FindProperty("_commissionList").objectReferenceValue =
+                CommissionUiBuilder.CreateList(canvas.transform);
             serialized.FindProperty("_quit").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wyjście");
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

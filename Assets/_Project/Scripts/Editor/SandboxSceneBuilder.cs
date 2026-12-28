@@ -103,7 +103,8 @@ namespace HouseBuilder.EditorTools
             CreateToolbar(hud, controller);
             DoorInteractor doors = CreateDoorInteractor(hud, controller, playerCamera);
             SaveController save = CreateSaveController(hud, controller);
-            CreatePauseMenu(hud, controller, save, doors);
+            GamePause pause = CreatePauseMenu(hud, controller, save, doors);
+            CommissionUiBuilder.CreateHud(hud, controller, CommissionUiBuilder.CreateResult(hud, pause, save));
             LightingStyleApplier.Apply();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -403,7 +404,7 @@ namespace HouseBuilder.EditorTools
         }
 
         // Esc: a dimmed screen with a column of buttons.
-        private static void CreatePauseMenu(Transform hud, BuildToolController controller, SaveController save,
+        private static GamePause CreatePauseMenu(Transform hud, BuildToolController controller, SaveController save,
             DoorInteractor doors)
         {
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
@@ -419,12 +420,18 @@ namespace HouseBuilder.EditorTools
             playerSerialized.FindProperty("_escapeFreesCursor").boolValue = false;
             playerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-            var menu = hud.gameObject.AddComponent<PauseMenu>();
-            var serialized = new SerializedObject(menu);
+            var pause = hud.gameObject.AddComponent<GamePause>();
+            var serialized = new SerializedObject(pause);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
-            serialized.FindProperty("_save").objectReferenceValue = save;
             serialized.FindProperty("_player").objectReferenceValue = player;
             serialized.FindProperty("_doors").objectReferenceValue = doors;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var menu = hud.gameObject.AddComponent<PauseMenu>();
+            serialized = new SerializedObject(menu);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_save").objectReferenceValue = save;
+            serialized.FindProperty("_pause").objectReferenceValue = pause;
             serialized.FindProperty("_panel").objectReferenceValue = screen;
             serialized.FindProperty("_resume").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wróć do budowy");
             serialized.FindProperty("_saveHouse").objectReferenceValue = MenuUiFactory.CreateButton(column, "Zapisz");
@@ -434,6 +441,7 @@ namespace HouseBuilder.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
             screen.SetActive(false);
             MenuUiFactory.CreateEventSystem();
+            return pause;
         }
 
         private static TextMeshProUGUI CreateCenteredLabel(Transform hud, string name, float offset)

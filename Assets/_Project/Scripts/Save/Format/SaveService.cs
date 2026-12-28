@@ -16,28 +16,19 @@ namespace HouseBuilder.Save
             _path = path;
         }
 
-        /// <summary>The single save slot of the game, in the user's data folder.</summary>
-        public static SaveService Default => new SaveService(Path.Combine(Application.persistentDataPath, FileName));
+        /// <summary>The house built freely, in the user's data folder.</summary>
+        public static SaveService Default => InDataFolder(FileName);
+
+        /// <summary>Every commission has its own file, so it never overwrites the freely built house.</summary>
+        public static SaveService For(Commission commission) => InDataFolder($"zlecenie-{commission.Id}.json");
+
+        private static SaveService InDataFolder(string file) =>
+            new SaveService(Path.Combine(Application.persistentDataPath, file));
 
         public bool Exists => File.Exists(_path);
 
-        /// <summary>
-        /// Writes the building. The new file replaces the old one only when it is complete,
-        /// so a crash or a full disk cannot damage the previous save.
-        /// </summary>
-        public void Save(BuildingData building)
-        {
-            string temporary = _path + ".tmp";
-            File.WriteAllText(temporary, BuildingJson.Serialize(BuildingSnapshot.Capture(building)));
-            if (File.Exists(_path))
-            {
-                File.Replace(temporary, _path, null);
-            }
-            else
-            {
-                File.Move(temporary, _path);
-            }
-        }
+        public void Save(BuildingData building) =>
+            SafeFile.Write(_path, BuildingJson.Serialize(BuildingSnapshot.Capture(building)));
 
         /// <exception cref="InvalidDataException">The file is damaged.</exception>
         /// <exception cref="IOException">The file cannot be read.</exception>
