@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HouseBuilder.Commands;
 using HouseBuilder.Model;
@@ -48,6 +49,32 @@ namespace HouseBuilder.Tests
 
             _stack.Execute(new AddCellsCommand(1, Rect(0, 0, 0, 0).Cells()));
             Assert.IsFalse(Storeys.NeedsCeiling(_building, 1));
+        }
+
+        [Test]
+        public void RemovingTheFoundation_RemovesWhatStoodAboveIt_AsOneUndoStep()
+        {
+            _stack.Execute(EditFootprintCommand.Add(0, Rect(0, 0, 3, 3).Cells()));
+            _stack.Execute(EditFootprintCommand.Add(1, Rect(0, 0, 3, 3).Cells()));
+            var wall = new WallData(new EdgeId(new Vector2Int(3, 1), EdgeDir.East), WallModule.Window);
+            _stack.Execute(new PlaceWallCommand(1, wall));
+            FloorData upper = _building.GetFloor(1);
+            var changed = new List<int>();
+            _building.BuildingChanged += changed.Add;
+
+            _stack.Execute(EditFootprintCommand.Remove(0, Rect(2, 0, 3, 3).Cells()));
+            Assert.AreEqual(8, upper.Cells.Count);
+            Assert.IsEmpty(upper.Walls);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, changed, "both storeys are rebuilt");
+
+            _stack.Undo();
+            Assert.AreEqual(16, upper.Cells.Count);
+            Assert.AreEqual(wall, upper.Walls.Single());
+            CollectionAssert.AreEqual(new[] { 0, 1, 0, 1 }, changed);
+
+            _stack.Redo();
+            Assert.AreEqual(8, upper.Cells.Count);
+            Assert.AreEqual(8, _building.GetFloor(0).Cells.Count);
         }
     }
 }

@@ -10,6 +10,7 @@ namespace HouseBuilder.Commands
     /// builds every wall with the wall tool. Walls left with no footprint cell on either side
     /// and stairs that lost any of their cells are removed together with the cells and come back on undo.
     /// A roof stays as long as any cell of the part it covered is left.
+    /// Cells of the storey above that lost their support are removed in the same way.
     /// </summary>
     public sealed class EditFootprintCommand : ICommand
     {
@@ -18,11 +19,16 @@ namespace HouseBuilder.Commands
         private readonly List<StairsData> _removedStairs = new List<StairsData>();
         private List<RoofData> _roofsBefore;
 
-        public int Floor { get; }
+        private readonly int _level;
+
+        // Removes what was left hanging on the storey above; null if nothing was.
+        private EditFootprintCommand _above;
+
+        public int Floor => _above == null ? _level : BuildingData.AllFloors;
 
         private EditFootprintCommand(int floor, ICommand cellsCommand)
         {
-            Floor = floor;
+            _level = floor;
             _cellsCommand = cellsCommand;
         }
 
@@ -34,12 +40,13 @@ namespace HouseBuilder.Commands
 
         public bool Do(BuildingData building)
         {
-            FloorData floor = building.GetFloor(Floor);
+            FloorData floor = building.GetFloor(_level);
+            _above = null;
             _removedWalls.Clear();
             _removedStairs.Clear();
 
             _roofsBefore = new List<RoofData>(floor.Roofs);
-            List<ResolvedRoof> visibleRoofs = ResolvedRoof.ForStorey(building, Floor);
+            List<ResolvedRoof> visibleRoofs = ResolvedRoof.ForStorey(building, _level);
 
             if (!_cellsCommand.Do(building))
             {
@@ -65,12 +72,31 @@ namespace HouseBuilder.Commands
                 }
             }
 
+            RemoveUnsupportedCellsAbove(building);
             return true;
+        }
+
+        private void RemoveUnsupportedCellsAbove(BuildingData building)
+        {
+            int level = _level + 1;
+            if (level >= building.Floors.Count)
+            {
+                return;
+            }
+
+            List<Vector2Int> hanging = building.GetFloor(level).Cells
+                .Where(cell => !Storeys.IsSupported(building, level, cell)).ToList();
+            if (hanging.Count > 0)
+            {
+                _above = Remove(level, hanging);
+                _above.Do(building);
+            }
         }
 
         public void Undo(BuildingData building)
         {
-            FloorData floor = building.GetFloor(Floor);
+            _above?.Undo(building);
+            FloorData floor = building.GetFloor(_level);
 
             foreach (WallData wall in _removedWalls)
             {
