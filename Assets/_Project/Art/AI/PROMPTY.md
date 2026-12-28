@@ -108,13 +108,6 @@
 
 # Menu w stylu bajkowym
 
-## title.png
-- Data: 2026-12-28
-- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
-- Liczba prób: 2
-- Prompt: Magical fairy-tale storybook landscape for the title screen of a cozy house building game. On the right a charming whimsical cottage with cream walls, a tall slightly curved teal shingle roof, a crooked chimney with a soft curl of smoke, round glowing windows, an arched honey wooden door, flower boxes and climbing roses, a small wooden balcony, a white picket fence and a stone path. Around it big round friendly trees with tiny hanging lanterns, giant pastel flowers and mushrooms, a small stream with a wooden bridge, fireflies and soft sparkles, rolling hills with a distant tiny fairy-tale castle, puffy clouds, a faint rainbow, dreamy golden and pink evening light. The left third is calmer: meadow, hills and sky without large objects, as space for menu buttons. The upper quarter is calm sky. Rich, detailed, enchanting children storybook illustration in 3D toy style, clay-like matte materials, rounded chunky shapes, soft pastel saturated colors, soft depth. No people, no animals, no text, no letters, no logo, no frame. Landscape 1536x1024.
-- Obróbka (Claude Code): bez zmian; zastępuje pierwszą wersję title.png opisaną wyżej.
-
 ## ui_button.png
 - Data: 2026-12-28
 - Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)

@@ -146,3 +146,7 @@ Do repo trafiają tylko assety, które wolno publikować (szczegóły: `docs/GDD
 - **Kenney**: modele, tekstury i UI, CC0.
 
 Przed dodaniem zawsze sprawdź licencję konkretnej paczki na jej stronie. Paczki z Asset Store (także darmowe) importuj tylko do `Assets/ThirdParty/`, który jest w `.gitignore`, i wypisz je w README jako wymagane do otwarcia projektu.
+
+## Czcionka
+
+Mali (SemiBold, a dla pogrubień Bold) z Google Fonts, licencja SIL Open Font License (`Assets/_Project/Art/Fonts/OFL.txt`). Ustawia ją `GameFont` we wszystkich napisach budowanej sceny. Zestaw znaków jest stały, więc nowy znak specjalny trzeba dopisać w `GameFont` i usunąć stare pliki `Mali-*.asset`.

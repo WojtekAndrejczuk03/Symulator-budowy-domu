@@ -58,6 +58,7 @@ namespace HouseBuilder.EditorTools
             CreateMenu();
             LightingStyleApplier.Apply();
 
+            GameFont.ApplyToScene();
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[]
             {

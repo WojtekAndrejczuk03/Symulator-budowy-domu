@@ -159,3 +159,11 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło źle i samo poprawiło:** napisy na drewnie były mało czytelne, a szpary między deskami przecinały tekst; pomogło rozjaśnienie środka i ciemniejszy kolor napisów.
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Commity:** `feat: bajkowe menu z desek i ustawienia`.
+
+## 2026-12-28 — Powrót do pierwszego tła menu i nowa czcionka
+
+- **Cel:** poprawki po obejrzeniu menu: „poprzednie tło było lepsze, wróć do tamtego, poza tym jest git, ale czcionka mi nie pasuje”.
+- **Narzędzie:** Claude Code.
+- **Co AI zrobiło dobrze:** porównało cztery darmowe kroje na polskich znakach przed wyborem; dwa odpadły, bo nie miały „ą, ę, ń”.
+- **Decyzja autora:** bardziej szczegółowe, bajkowe tło z Codexa odrzucone; zostaje pierwsza grafika tytułowa.
+- **Commity:** `feat: czcionka Mali i pierwsze tło menu`.

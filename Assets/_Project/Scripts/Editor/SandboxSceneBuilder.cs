@@ -121,6 +121,7 @@ namespace HouseBuilder.EditorTools
             CommissionUiBuilder.CreateHud(hud, controller, CommissionUiBuilder.CreateResult(hud, pause, save));
             LightingStyleApplier.Apply();
 
+            GameFont.ApplyToScene();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings();
 
@@ -597,7 +598,7 @@ namespace HouseBuilder.EditorTools
             var rect = labelObject.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(HudMargin, -HudMargin);
-            rect.sizeDelta = new Vector2(900f, 60f);
+            rect.sizeDelta = new Vector2(1100f, 40f);
 
             var label = labelObject.AddComponent<TextMeshProUGUI>();
             label.fontSize = HudFontSize;
