@@ -44,7 +44,7 @@ namespace HouseBuilder.EditorTools
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
         private const float ToolbarSpacing = 10f;
-        private static readonly Vector2 ToolbarSlotSize = new Vector2(112f, 84f);
+        private static readonly Vector2 ToolbarSlotSize = new Vector2(132f, 84f);
 
         [MenuItem("HouseBuilder/Utwórz scenę testową")]
         public static void Build()
