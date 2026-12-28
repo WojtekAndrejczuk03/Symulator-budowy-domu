@@ -22,7 +22,7 @@ namespace HouseBuilder.EditorTools
         private static readonly Quaternion CameraRotation = Quaternion.Euler(2f, 0f, 0f);
 
         private const string Controls =
-            "WASD, mysz, Spacja, Shift: ruch   ·   B: spacer / budowa   ·   1–8: narzędzia   ·   PgUp / PgDn: kondygnacja\n" +
+            "WASD, mysz, Spacja, Shift: ruch   ·   B: spacer / budowa   ·   1–9: narzędzia   ·   PgUp / PgDn: kondygnacja\n" +
             "R, Q / E: obrót i wariant   ·   Ctrl+Z / Ctrl+Y: cofnij / ponów   ·   F5 / F9: zapis / wczytanie   ·   Esc: pauza";
 
         /// <summary>Both scenes of the game, e.g. from the console with -executeMethod.</summary>

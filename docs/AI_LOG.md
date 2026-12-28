@@ -129,3 +129,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło źle i samo poprawiło:** pierwsza wersja dachówki z Codexa była brzoskwiniowa i zbyt mocno cieniowana, mimo że prompt prosił o jasną szarość.
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Commity:** `feat: zlecenia oceniane w gwiazdkach`, `feat: dachówka na dachu dwuspadowym`.
+
+## 2026-12-28 — Cztery tekstury z Codexa i malowanie ścian (etap 2, początek etapu 3)
+
+- **Cel:** dać domowi prawdziwe materiały (deski, kostka, tynk, cegła) i pozwolić graczowi wybrać wykończenie ścian.
+- **Narzędzie:** Claude Code; tekstury: Codex (wbudowane generowanie obrazów), cztery zadania uruchomione równolegle przez Claude Code.
+- **Kluczowe prompty:** „tak, uruchom codexa i zrób te 4 tekstury”. Prompty tekstur są w `Assets/_Project/Art/AI/PROMPTY.md`.
+- **Co AI zrobiło dobrze:** wykończenie jest częścią danych ściany, więc działa z cofaniem, zapisem i wstawianiem okien; stare zapisy wczytują się z tynkiem kremowym; jednym kliknięciem można pomalować moduł, ścianę albo kondygnację.
+- **Co AI zrobiło źle i samo poprawiło:** pierwszy tynk z Codexa miał fale jak dachówka; sufit pod dachem przejmował cegłę ze ścian; podpis narzędzia chował się w ścianie piętra. Dwa ostatnie błędy były widoczne dopiero na zrzutach ekranu.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** `feat: malowanie ścian i tekstury z Codexa`.

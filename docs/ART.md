@@ -20,6 +20,7 @@ Inspiracją jest ogólny klimat gier w stylu Slime Rancher. To wyłącznie inspi
 |---|---|---|
 | WallCream | `#F4E9D8` | ściany (domyślnie) |
 | WallPeach | `#F7C9A9` | ściany (wariant) |
+| WallBrick | `#D98A6C` | ściany z cegły |
 | RoofTeal | `#4FB3BF` | dach |
 | RoofRaspberry | `#D96C75` | dach (wariant) |
 | WoodHoney | `#C98B4E` | drewno, drzwi |
@@ -60,7 +61,15 @@ Grubość ściany jest w `GridSettings`, reszta w `WallStyle`. Żadnych magiczny
 - Shader `Universal Render Pipeline/Lit`, materiały w `Assets/_Project/Materials/Stylized/`, generowane skryptem z menu `HouseBuilder/Art/Create Stylized Materials` na podstawie palety.
 - Matowe: Smoothness 0.15, Metallic 0.
 - Szkło: Surface Type Transparent, alfa ok. 0.6, Smoothness 0.6.
-- Tekstury tylko wtedy, gdy kolor nie wystarcza (np. delikatny wzór dachówki), zawsze miękkie i mało kontrastowe.
+- Tekstury tylko wtedy, gdy kolor nie wystarcza (np. delikatny wzór dachówki), zawsze miękkie i mało kontrastowe. Są prawie białe i mnożą się przez kolor z palety (`TexturedMaterialsCreator`):
+
+| Tekstura | Gdzie | Rozmiar w grze |
+|---|---|---|
+| `tex_roof_tiles` | połacie dachu dwuspadowego | 1,33 × 1,33 m |
+| `tex_wood_planks` | drzwi, schody, furtka, podłoga piętra i jej spód | 0,6 × 2 m |
+| `tex_paving` | fundament | 2 × 2 m |
+| `tex_plaster` | ściany tynkowane i sufit pod dachem (odbicie lustrzane) | 2 × 2 m |
+| `tex_bricks` | ściany z cegły | 1 × 1 m |
 
 ## Światło, mgła, niebo
 

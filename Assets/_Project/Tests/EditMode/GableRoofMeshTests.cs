@@ -13,7 +13,7 @@ namespace HouseBuilder.Tests
         private static MeshData Build(bool ridgeAlongX, RoofOverhang overhang)
         {
             var data = new MeshData(3);
-            GableRoofMesh.Append(data, new Vector2(2f, 3f), new Vector2(8f, 7f), ridgeAlongX, HalfWall, overhang, 0, 2, 1);
+            GableRoofMesh.Append(data, new Vector2(2f, 3f), new Vector2(8f, 7f), ridgeAlongX, HalfWall, overhang, 0, 2, 1, 1);
             return data;
         }
 

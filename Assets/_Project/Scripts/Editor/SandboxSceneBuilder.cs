@@ -39,6 +39,7 @@ namespace HouseBuilder.EditorTools
         public const float PlayerSpawnHeight = 0.1f;
         private const float EdgeMarkerThickness = 0.08f;
         private const float DimensionsFontSize = 4f;
+        private const float WallLabelScale = 0.55f;
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
         private const float ToolbarSpacing = 10f;
@@ -95,9 +96,10 @@ namespace HouseBuilder.EditorTools
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
             StairsTool stairsTool = CreateStairsTool(controller, gridCursor, playerCamera);
             RoofTool roofTool = CreateRoofTool(controller, gridCursor, playerCamera);
+            PaintTool paintTool = CreatePaintTool(controller, gridCursor, playerCamera);
             // Element index + 1 = number key (see docs/GDD.md).
             ConfigureController(controller, gridCursor, grid,
-                foundationTool, wallTool, windowTool, doorTool, stairsTool, roofTool, fenceTool, eraseTool);
+                foundationTool, wallTool, windowTool, doorTool, stairsTool, roofTool, fenceTool, paintTool, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
@@ -188,10 +190,19 @@ namespace HouseBuilder.EditorTools
             var serialized = new SerializedObject(view);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_slabMaterial").objectReferenceValue =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.Path));
+                TexturedMaterialsCreator.Paving();
 
             Material[] wallMaterials = StylizedMaterialsCreator.LoadWallMaterials();
-            serialized.FindProperty("_wallMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WallSubmesh];
+            serialized.FindProperty("_upperSlabMaterial").objectReferenceValue =
+                wallMaterials[WallMeshBuilder.WoodSubmesh];
+            SerializedProperty finishes = serialized.FindProperty("_wallMaterials");
+            finishes.arraySize = WallFinishes.Count;
+            for (int i = 0; i < WallFinishes.Count; i++)
+            {
+                finishes.GetArrayElementAtIndex(i).objectReferenceValue =
+                    wallMaterials[WallMeshBuilder.FinishSubmesh((WallFinish)i)];
+            }
+
             serialized.FindProperty("_frameMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.FrameSubmesh];
             serialized.FindProperty("_glassMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.GlassSubmesh];
             serialized.FindProperty("_woodMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WoodSubmesh];
@@ -206,7 +217,7 @@ namespace HouseBuilder.EditorTools
                 roofMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
                     StylizedMaterialsCreator.Load(roofColors[i]);
                 tileMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
-                    TexturedMaterialsCreator.GetOrCreateRoofTiles(roofColors[i]);
+                    TexturedMaterialsCreator.RoofTiles(roofColors[i]);
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -304,7 +315,7 @@ namespace HouseBuilder.EditorTools
 
             GameObject highlight = CreateMarker(PrimitiveType.Cube, "WallHighlight", toolObject.transform,
                 previewMaterial);
-            TextMeshPro label = CreateWorldLabel("Label", toolObject.transform);
+            TextMeshPro label = CreateWallLabel("Label", toolObject.transform);
 
             var tool = toolObject.AddComponent<OpeningTool>();
             var serialized = new SerializedObject(tool);
@@ -330,6 +341,35 @@ namespace HouseBuilder.EditorTools
                 renderer.sharedMaterials = materials;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 serialized.FindProperty("_leafPreview").objectReferenceValue = leaf.GetComponent<MeshFilter>();
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        private static PaintTool CreatePaintTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("PaintTool");
+            GameObject highlight = CreateMarker(PrimitiveType.Cube, "WallHighlight", toolObject.transform,
+                GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true));
+
+            var tool = toolObject.AddComponent<PaintTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_highlight").objectReferenceValue = highlight.GetComponent<MeshRenderer>();
+            serialized.FindProperty("_label").objectReferenceValue = CreateWallLabel("Label", toolObject.transform);
+
+            // Order = WallFinish.
+            ArtPalette palette = ArtPaletteCreator.GetOrCreate();
+            Color[] colors = { palette.WallCream, palette.WallPeach, palette.WallBrick };
+            SerializedProperty finishColors = serialized.FindProperty("_finishColors");
+            finishColors.arraySize = colors.Length;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                finishColors.GetArrayElementAtIndex(i).colorValue = colors[i];
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -494,6 +534,15 @@ namespace HouseBuilder.EditorTools
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
             label.rectTransform.sizeDelta = new Vector2(10f, 2f);
+            return label;
+        }
+
+        // Smaller dark text shown right in front of a light wall.
+        private static TextMeshPro CreateWallLabel(string name, Transform parent)
+        {
+            TextMeshPro label = CreateWorldLabel(name, parent);
+            label.fontSize = DimensionsFontSize * WallLabelScale;
+            label.color = ArtPaletteCreator.GetOrCreate().UiText;
             return label;
         }
 

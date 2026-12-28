@@ -17,6 +17,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 - [x] Dwie kondygnacje i schody
 - [x] Dach płaski (dowolny kształt) i dwuspadowy (prostokąt)
 - [x] Płot z otwieraną furtką
+- [x] Malowanie ścian: tynk kremowy, tynk brzoskwiniowy, cegła
 - [x] Otoczenie: trawa na wietrze, drzewa, wzgórza i chmury
 - [x] Sześć zleceń z wymaganiami i oceną w gwiazdkach
 - [x] Cofnij / ponów
@@ -29,7 +30,7 @@ Projekt zaliczeniowy z przedmiotu „Tworzenie gier z AI” (Collegium Da Vinci,
 | --- | --- |
 | WASD, mysz, Spacja, Shift | ruch, rozglądanie, skok, sprint |
 | B | tryb spacer / budowa |
-| 1–8 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, gumka |
+| 1–9 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, malowanie, gumka |
 | LPM / PPM | postaw / anuluj |
 | R, Q / E | obrót, wariant elementu |
 | E | otwórz / zamknij drzwi i furtkę |

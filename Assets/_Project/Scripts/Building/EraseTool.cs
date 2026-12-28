@@ -142,7 +142,8 @@ namespace HouseBuilder.Building
         {
             return wall.Module == WallModule.Solid
                 ? new RemoveWallCommand(floor, wall.Edge)
-                : new PlaceWallCommand(floor, new WallData(wall.Edge, WallModule.Solid, exterior: wall.Exterior));
+                : new PlaceWallCommand(floor, new WallData(wall.Edge, WallModule.Solid, exterior: wall.Exterior,
+                    finish: wall.Finish));
         }
 
         private void UpdateHighlight(bool visible, WallData wall, int floor)

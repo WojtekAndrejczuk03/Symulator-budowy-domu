@@ -37,7 +37,7 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 **Rozszerzenia (jeśli starczy czasu):**
 
 1. [x] Płot i furtka stawiane wzdłuż linii siatki.
-2. Materiały: kolor i tekstura ścian, rodzaj dachówki, malowane pędzlem na module.
+2. Materiały: [x] kolor i tekstura ścian malowane na module, ścianie lub kondygnacji; rodzaj dachówki.
 3. Widok planu z góry (przełączany klawiszem) do wygodnego rysowania fundamentu.
 4. Taras i balkon jako wydzielona część fundamentu bez ścian.
 5. Dach dwuspadowy na kształtach L i T (osobny dach na każdy prostokąt).
@@ -47,8 +47,8 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 **Plan rozbudowy po MVP (28 grudnia 2026):** samo budowanie to za mało na grę, więc rozszerzenia idą etapami. Każdy etap kończy się grywalną wersją.
 
 - [x] **Etap 1: otoczenie.** Trawa na wietrze, drzewa, krzewy, wzgórza, chmury, płot z furtką, granica terenu.
-- [ ] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`.
-- [ ] **Etap 3: personalizacja.** Malowanie ścian i dachów, więcej okien i drzwi, balkon z poręczą.
+- [ ] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`. Zrobione: wszystkie 5 tekstur. Zostały ikony i grafika tytułowa.
+- [ ] **Etap 3: personalizacja.** Malowanie ścian (zrobione), więcej okien i drzwi, balkon z poręczą.
 - [ ] **Etap 4: klimat.** Dźwięki, pora dnia, lampy, tryb zdjęć.
 - [x] **Etap 5: zlecenia** (zrobione przed etapami 2–4). Cel gry obok trybu swobodnego:
   - Zlecenie to lista wymagań, np. „dom z 2 oknami i dachem dwuspadowym”, „piętro ze schodami”, „płot z furtką wokół domu”.
@@ -68,11 +68,11 @@ Gracz ma dwa tryby: **spacer** (sam ruch, bez budowania) i **budowa** (pasek nar
 | --- | --- |
 | WASD, mysz, Spacja, Shift | ruch, rozglądanie, skok, sprint |
 | B | przełącz spacer / budowa |
-| 1–8 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, gumka |
+| 1–9 | narzędzie: fundament, ściana, okno, drzwi, schody, dach, płot, malowanie, gumka |
 | LPM | klik = początek prostokąta lub ściany, drugi klik = koniec |
 | PPM / Esc | anuluj bieżącą operację (Esc bez rozpoczętej operacji: pauza) |
-| R | obróć element (drzwi: strona zawiasu i kierunek otwierania; schody, kierunek dachu) |
-| Q / E | wariant elementu (np. inny typ okna, płot / furtka) |
+| R | obróć element (drzwi: strona zawiasu i kierunek otwierania; schody, kierunek dachu; malowanie: moduł / cała ściana / cała kondygnacja) |
+| Q / E | wariant elementu (np. inny typ okna, płot / furtka, wykończenie ściany) |
 | E | otwórz / zamknij drzwi lub furtkę, na które patrzysz (gdy aktywne narzędzie nie używa E do wariantów) |
 | kółko myszy | poprzednie / następne narzędzie |
 | PgUp / PgDn | aktywna kondygnacja: parter / piętro |

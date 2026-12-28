@@ -20,28 +20,37 @@ namespace HouseBuilder.Model
         /// <summary>How a door hangs, chosen with R; see <see cref="DoorOrientation"/>. 0 for other modules.</summary>
         public int Orientation { get; }
 
-        public WallData(EdgeId edge, WallModule module, int variant = 0, bool exterior = false, int orientation = 0)
+        /// <summary>Paint or bricks, the same on both sides of the wall.</summary>
+        public WallFinish Finish { get; }
+
+        public WallData(EdgeId edge, WallModule module, int variant = 0, bool exterior = false, int orientation = 0,
+            WallFinish finish = WallFinish.Cream)
         {
             Edge = edge;
             Module = module;
             Variant = variant;
             Exterior = exterior;
             Orientation = orientation;
+            Finish = finish;
         }
+
+        public WallData WithFinish(WallFinish finish) =>
+            new WallData(Edge, Module, Variant, Exterior, Orientation, finish);
 
         public bool Equals(WallData other) =>
             Edge == other.Edge && Module == other.Module
-            && Variant == other.Variant && Exterior == other.Exterior && Orientation == other.Orientation;
+            && Variant == other.Variant && Exterior == other.Exterior && Orientation == other.Orientation
+            && Finish == other.Finish;
 
         public override bool Equals(object obj) => obj is WallData other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Edge, (int)Module, Variant, Exterior, Orientation);
+        public override int GetHashCode() => HashCode.Combine(Edge, (int)Module, Variant, Exterior, Orientation, (int)Finish);
 
         public static bool operator ==(WallData a, WallData b) => a.Equals(b);
 
         public static bool operator !=(WallData a, WallData b) => !a.Equals(b);
 
         public override string ToString() =>
-            $"Wall({Edge}, {Module}, variant {Variant}, orientation {Orientation}{(Exterior ? ", exterior" : "")})";
+            $"Wall({Edge}, {Module}, variant {Variant}, {Finish}, orientation {Orientation}{(Exterior ? ", exterior" : "")})";
     }
 }

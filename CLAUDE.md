@@ -111,8 +111,8 @@ Bajkowy, pastelowy styl z miękkim światłem, matowymi materiałami i zaokrągl
 
 Po MVP (etapy w `docs/GDD.md`):
 
-- [x] Etap 1: otoczenie, płot z furtką (narzędzie 7, gumka pod 8)
-- [ ] Etap 2: grafiki z Codexa (`docs/CODEX_GRAFIKI.md`)
-- [ ] Etap 3: personalizacja
+- [x] Etap 1: otoczenie, płot z furtką (narzędzie 7)
+- [ ] Etap 2: grafiki z Codexa (`docs/CODEX_GRAFIKI.md`); są tekstury, brakuje ikon i grafiki tytułowej
+- [ ] Etap 3: personalizacja; jest malowanie ścian (narzędzie 8, gumka pod 9), brakuje nowych okien i drzwi oraz balkonu
 - [ ] Etap 4: klimat
 - [x] Etap 5: zlecenia (`Model/Commissions`, `GameSession`, `CommissionHud`)

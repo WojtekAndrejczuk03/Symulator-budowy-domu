@@ -31,9 +31,10 @@ namespace HouseBuilder.View
         /// the eave (V), in meters, so rows of tiles are level and not stretched.
         /// </param>
         /// <param name="trimSubmesh">Submesh of the edges and undersides of the sloped slabs.</param>
-        /// <param name="wallSubmesh">Submesh of the end walls and the ceiling.</param>
+        /// <param name="wallSubmesh">Submesh of the end walls.</param>
+        /// <param name="ceilingSubmesh">Submesh of the flat ceiling under the roof.</param>
         public static void Append(MeshData data, Vector2 min, Vector2 max, bool ridgeAlongX, float halfWall,
-            RoofOverhang overhang, int tileSubmesh, int trimSubmesh, int wallSubmesh)
+            RoofOverhang overhang, int tileSubmesh, int trimSubmesh, int wallSubmesh, int ceilingSubmesh)
         {
             // "Across" runs from eave to eave, "along" follows the ridge.
             float acrossMin = ridgeAlongX ? min.y : min.x;
@@ -65,7 +66,7 @@ namespace HouseBuilder.View
             AddEndWall(alongMin - (overhangStart > 0f ? halfWall : 0f), -1f);
             AddEndWall(alongMax + (overhangEnd > 0f ? halfWall : 0f), 1f);
 
-            AddFace(data, wallSubmesh, Vector3.down,
+            AddFace(data, ceilingSubmesh, Vector3.down,
                 Point(acrossMin, 0f, alongMin), Point(acrossMax, 0f, alongMin),
                 Point(acrossMax, 0f, alongMax), Point(acrossMin, 0f, alongMax));
 

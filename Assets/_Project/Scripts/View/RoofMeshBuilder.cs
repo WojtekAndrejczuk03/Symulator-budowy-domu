@@ -12,13 +12,16 @@ namespace HouseBuilder.View
         /// <summary>Slopes of a gable roof, covered with tiles.</summary>
         public const int TileSubmesh = 0;
 
-        /// <summary>Gable walls and the ceiling seen from inside.</summary>
+        /// <summary>Gable walls, finished like the walls below.</summary>
         public const int WallSubmesh = 1;
 
         /// <summary>Plain parts of a roof: edges, undersides and the whole flat roof.</summary>
         public const int TrimSubmesh = 2;
 
-        public const int SubmeshCount = 3;
+        /// <summary>The ceiling seen from inside.</summary>
+        public const int CeilingSubmesh = 3;
+
+        public const int SubmeshCount = 4;
 
         private const float Overhang = 0.35f;
         private const float FlatThickness = 0.2f;
@@ -58,7 +61,7 @@ namespace HouseBuilder.View
 
             GableRoofMesh.Append(data, (Vector2)bounds.Min * size, (Vector2)(bounds.Max + Vector2Int.one) * size,
                 roof.Data.RidgeAlongX, GridSettings.WallThickness / 2f, overhang, TileSubmesh, TrimSubmesh,
-                WallSubmesh);
+                WallSubmesh, CeilingSubmesh);
         }
 
         // No overhang on a side where the upper storey stands: it would stick into its rooms.
@@ -87,7 +90,7 @@ namespace HouseBuilder.View
                 AddTop(data, min, max);
                 data.AddQuad(Vector3.down,
                     new Vector3(min.x, 0f, min.y), new Vector3(max.x, 0f, min.y),
-                    new Vector3(max.x, 0f, max.y), new Vector3(min.x, 0f, max.y), WallSubmesh);
+                    new Vector3(max.x, 0f, max.y), new Vector3(min.x, 0f, max.y), CeilingSubmesh);
 
                 for (int i = 0; i < Directions.Length; i++)
                 {

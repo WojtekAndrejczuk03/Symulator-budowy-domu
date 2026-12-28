@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HouseBuilder.Model;
 using UnityEngine;
@@ -22,7 +23,18 @@ namespace HouseBuilder.View
         public const int FrameSubmesh = 1;
         public const int GlassSubmesh = 2;
         public const int WoodSubmesh = 3;
-        public const int SubmeshCount = 4;
+        public const int PeachSubmesh = 4;
+        public const int BrickSubmesh = 5;
+        public const int SubmeshCount = 6;
+
+        /// <summary>Submesh of walls with the given finish.</summary>
+        public static int FinishSubmesh(WallFinish finish) => finish switch
+        {
+            WallFinish.Cream => WallSubmesh,
+            WallFinish.Peach => PeachSubmesh,
+            WallFinish.Brick => BrickSubmesh,
+            _ => throw new ArgumentOutOfRangeException(nameof(finish), finish, null)
+        };
 
         public static void Build(Mesh mesh, IReadOnlyCollection<WallData> walls)
         {
@@ -41,9 +53,15 @@ namespace HouseBuilder.View
         /// </summary>
         private readonly struct RunBuilder
         {
-            private const float Bottom = -GridSettings.SlabThickness;
+            // A hair above the bottom of the slab, so the two do not flicker where they overlap.
+            private const float Bottom = -GridSettings.SlabThickness + 0.002f;
             private const float Top = GridSettings.WallHeight;
             private const float Thickness = GridSettings.WallThickness;
+
+            // Ends of runs stay just behind the face of a perpendicular wall and tops differ by a hair,
+            // so where walls with different finishes overlap in a corner, their surfaces do not flicker.
+            private const float RunEnd = Thickness / 2f - 0.003f;
+            private const float TopStep = 0.002f;
 
             private readonly MeshData _data;
             private readonly WallRun _run;
@@ -62,11 +80,17 @@ namespace HouseBuilder.View
             {
                 float size = GridSettings.CellSize;
                 float runEnd = _run.Length * size;
-                float cursor = -Thickness / 2f;
+                float cursor = -RunEnd;
 
                 for (int i = 0; i < _run.Length; i++)
                 {
                     WallData wall = _run.Walls[i];
+                    if (i > 0 && wall.Finish != _run.Walls[i - 1].Finish)
+                    {
+                        WallPiece(cursor, i * size, Bottom, Top, _run.Walls[i - 1].Finish);
+                        cursor = i * size;
+                    }
+
                     WallModule module = wall.Module;
                     if (module == WallModule.Solid)
                     {
@@ -78,31 +102,32 @@ namespace HouseBuilder.View
                     float to = center + WallStyle.OpeningWidth / 2f;
 
                     // Full-height wall up to the opening, then the pieces around the opening itself.
-                    WallPiece(cursor, from, Bottom, Top);
+                    WallPiece(cursor, from, Bottom, Top, wall.Finish);
                     if (module == WallModule.Window)
                     {
-                        AddWindow(from, to, wall.Variant);
+                        AddWindow(from, to, wall.Variant, wall.Finish);
                     }
                     else
                     {
-                        AddDoor(from, to);
+                        AddDoor(from, to, wall.Finish);
                     }
 
                     cursor = to;
                 }
 
-                WallPiece(cursor, runEnd + Thickness / 2f, Bottom, Top);
+                WallPiece(cursor, runEnd + RunEnd, Bottom, Top, _run.Walls[_run.Length - 1].Finish);
             }
 
-            private void AddWindow(float from, float to, int variant)
+            private void AddWindow(float from, float to, int variant, WallFinish finish)
             {
                 const float sillTop = WallStyle.WindowSillHeight;
                 const float sillBottom = sillTop - WallStyle.SillThickness;
 
                 // Wall below the sill and above the opening; their tops and bottoms hide under the sill and frame.
                 WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom,
-                    (sillBottom + sillTop) / 2f);
-                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top);
+                    (sillBottom + sillTop) / 2f, finish);
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top,
+                    finish);
 
                 AddFrame(from, to, sillTop, FrameSubmesh);
 
@@ -127,11 +152,12 @@ namespace HouseBuilder.View
                     WallStyle.FrameRadius / 2f, FrameSubmesh);
             }
 
-            private void AddDoor(float from, float to)
+            private void AddDoor(float from, float to, WallFinish finish)
             {
                 // Threshold from the ground up to the floor surface, and the wall above the opening.
-                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom, 0f);
-                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top);
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom, 0f, finish);
+                WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, WallStyle.OpeningTop, Top,
+                    finish);
 
                 AddFrame(from, to, 0f, WoodSubmesh);
             }
@@ -149,9 +175,10 @@ namespace HouseBuilder.View
                 Box(from - width, to + width, WallStyle.OpeningTop, top, depth, WallStyle.FrameRadius, submesh);
             }
 
-            private void WallPiece(float from, float to, float bottom, float top)
+            private void WallPiece(float from, float to, float bottom, float top, WallFinish finish)
             {
-                Box(from, to, bottom, top, Thickness, WallStyle.WallRadius, WallSubmesh);
+                Box(from, to, bottom, top - (int)finish * TopStep, Thickness, WallStyle.WallRadius,
+                    FinishSubmesh(finish));
             }
 
             private void Box(float from, float to, float bottom, float top, float depth, float radius, int submesh)

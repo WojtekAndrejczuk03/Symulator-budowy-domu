@@ -12,6 +12,7 @@ namespace HouseBuilder.View
         [Header("Walls")]
         [SerializeField] private Color _wallCream = new Color32(0xF4, 0xE9, 0xD8, 0xFF);
         [SerializeField] private Color _wallPeach = new Color32(0xF7, 0xC9, 0xA9, 0xFF);
+        [SerializeField] private Color _wallBrick = new Color32(0xD9, 0x8A, 0x6C, 0xFF);
 
         [Header("Roofs")]
         [SerializeField] private Color _roofTeal = new Color32(0x4F, 0xB3, 0xBF, 0xFF);
@@ -40,6 +41,7 @@ namespace HouseBuilder.View
 
         public Color WallCream => _wallCream;
         public Color WallPeach => _wallPeach;
+        public Color WallBrick => _wallBrick;
         public Color RoofTeal => _roofTeal;
         public Color RoofRaspberry => _roofRaspberry;
         public Color WoodHoney => _woodHoney;
@@ -63,6 +65,7 @@ namespace HouseBuilder.View
         {
             (nameof(WallCream), _wallCream),
             (nameof(WallPeach), _wallPeach),
+            (nameof(WallBrick), _wallBrick),
             (nameof(RoofTeal), _roofTeal),
             (nameof(RoofRaspberry), _roofRaspberry),
             (nameof(WoodHoney), _woodHoney),

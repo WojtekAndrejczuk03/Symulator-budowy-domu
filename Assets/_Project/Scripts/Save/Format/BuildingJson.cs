@@ -85,7 +85,8 @@ namespace HouseBuilder.Save
                     Module = wall.Module,
                     Variant = wall.Variant,
                     Orientation = wall.Orientation,
-                    Exterior = wall.Exterior
+                    Exterior = wall.Exterior,
+                    Finish = wall.Finish
                 }).ToList(),
                 Stairs = floor.Stairs.Select(stairs => new StairsFile
                 {
@@ -141,7 +142,7 @@ namespace HouseBuilder.Save
             EdgeId edge = ReadEdge(wall.X, wall.Y, wall.Dir);
             RequireInRange(wall.Variant, WallModuleVariants.Count(wall.Module), "wall variant");
             RequireInRange(wall.Orientation, DoorOrientation.Count, "door orientation");
-            return new WallData(edge, wall.Module, wall.Variant, wall.Exterior, wall.Orientation);
+            return new WallData(edge, wall.Module, wall.Variant, wall.Exterior, wall.Orientation, wall.Finish);
         }
 
         private static StairsData ReadStairs(StairsFile stairs)
@@ -203,6 +204,9 @@ namespace HouseBuilder.Save
             [JsonProperty("variant")] public int Variant;
             [JsonProperty("orientation")] public int Orientation;
             [JsonProperty("exterior")] public bool Exterior;
+
+            // Missing in saves made before painting was added; then it is the first finish.
+            [JsonProperty("finish")] public WallFinish Finish;
         }
 
         private sealed class StairsFile

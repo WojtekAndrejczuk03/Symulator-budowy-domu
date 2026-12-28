@@ -67,10 +67,12 @@ namespace HouseBuilder.EditorTools
         public static Material[] LoadWallMaterials()
         {
             var materials = new Material[WallMeshBuilder.SubmeshCount];
-            materials[WallMeshBuilder.WallSubmesh] = Load(nameof(ArtPalette.WallCream));
+            materials[WallMeshBuilder.WallSubmesh] = TexturedMaterialsCreator.Plaster(nameof(ArtPalette.WallCream));
+            materials[WallMeshBuilder.PeachSubmesh] = TexturedMaterialsCreator.Plaster(nameof(ArtPalette.WallPeach));
+            materials[WallMeshBuilder.BrickSubmesh] = TexturedMaterialsCreator.Bricks();
             materials[WallMeshBuilder.FrameSubmesh] = Load(nameof(ArtPalette.FrameWhite));
             materials[WallMeshBuilder.GlassSubmesh] = Load(nameof(ArtPalette.Glass));
-            materials[WallMeshBuilder.WoodSubmesh] = Load(nameof(ArtPalette.WoodHoney));
+            materials[WallMeshBuilder.WoodSubmesh] = TexturedMaterialsCreator.WoodPlanks();
             return materials;
         }
 

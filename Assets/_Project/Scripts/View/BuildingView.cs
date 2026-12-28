@@ -15,7 +15,10 @@ namespace HouseBuilder.View
     {
         [SerializeField] private BuildToolController _controller;
         [SerializeField] private Material _slabMaterial;
-        [SerializeField] private Material _wallMaterial;
+        [SerializeField] private Material _upperSlabMaterial;
+
+        // Order = WallFinish.
+        [SerializeField] private Material[] _wallMaterials;
         [SerializeField] private Material _frameMaterial;
         [SerializeField] private Material _glassMaterial;
         [SerializeField] private Material _woodMaterial;
@@ -69,7 +72,7 @@ namespace HouseBuilder.View
                 {
                     // The slab's top is the floor surface of the storey.
                     Slab = CreatePart($"Floor{level}_Slab", floorSurface - GridSettings.SlabThickness,
-                        new[] { _slabMaterial }),
+                        new[] { level == 0 ? _slabMaterial : _upperSlabMaterial }),
                     Walls = CreatePart($"Floor{level}_Walls", floorSurface, WallMaterials())
                 };
             }
@@ -113,7 +116,11 @@ namespace HouseBuilder.View
         private Material[] WallMaterials()
         {
             var materials = new Material[WallMeshBuilder.SubmeshCount];
-            materials[WallMeshBuilder.WallSubmesh] = _wallMaterial;
+            for (int i = 0; i < WallFinishes.Count; i++)
+            {
+                materials[WallMeshBuilder.FinishSubmesh((WallFinish)i)] = _wallMaterials[i];
+            }
+
             materials[WallMeshBuilder.FrameSubmesh] = _frameMaterial;
             materials[WallMeshBuilder.GlassSubmesh] = _glassMaterial;
             materials[WallMeshBuilder.WoodSubmesh] = _woodMaterial;
@@ -192,7 +199,10 @@ namespace HouseBuilder.View
             var materials = new Material[RoofMeshBuilder.SubmeshCount];
             materials[RoofMeshBuilder.TileSubmesh] = _roofTileMaterials[roof.Data.Color % _roofTileMaterials.Length];
             materials[RoofMeshBuilder.TrimSubmesh] = _roofMaterials[roof.Data.Color % _roofMaterials.Length];
-            materials[RoofMeshBuilder.WallSubmesh] = _wallMaterial;
+            materials[RoofMeshBuilder.WallSubmesh] =
+                _wallMaterials[(int)WallFinishes.Dominant(_building.GetFloor(level))];
+
+            materials[RoofMeshBuilder.CeilingSubmesh] = _wallMaterials[(int)WallFinish.Cream];
 
             roofObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             roofObject.AddComponent<MeshRenderer>().sharedMaterials = materials;

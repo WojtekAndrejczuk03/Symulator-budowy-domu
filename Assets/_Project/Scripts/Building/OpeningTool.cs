@@ -25,7 +25,6 @@ namespace HouseBuilder.Building
         [SerializeField] private TMP_Text _label;
         [SerializeField] private Color _validColor = new Color(0.25f, 0.85f, 0.35f, 0.45f);
         [SerializeField] private float _maxDistance = 20f;
-        [SerializeField] private float _labelHeight = 0.4f;
 
         // The highlight is slightly bigger than the wall, so it shows over it.
         private const float HighlightGrow = 0.04f;
@@ -141,7 +140,7 @@ namespace HouseBuilder.Building
         private WallData Opening(WallData target)
         {
             int orientation = _module == WallModule.Door ? _orientation : 0;
-            return new WallData(target.Edge, _module, _variant, target.Exterior, orientation);
+            return new WallData(target.Edge, _module, _variant, target.Exterior, orientation, target.Finish);
         }
 
         private void UpdatePreview(bool visible, WallData target, int floor)
@@ -173,9 +172,7 @@ namespace HouseBuilder.Building
                 text += $"\nustawienie {_orientation + 1}/{DoorOrientation.Count}   [R]";
             }
 
-            Transform label = _label.transform;
-            label.position = GridMath.EdgeCenter(target.Edge, baseHeight + GridSettings.WallHeight + _labelHeight);
-            label.rotation = Quaternion.LookRotation(label.position - _camera.transform.position);
+            WallLabel.Place(_label.transform, target.Edge, baseHeight, _camera.transform.position);
             _label.text = text;
         }
 
