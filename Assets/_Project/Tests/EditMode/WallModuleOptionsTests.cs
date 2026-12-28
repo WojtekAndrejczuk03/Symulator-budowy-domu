@@ -13,8 +13,8 @@ namespace HouseBuilder.Tests
         public void Variants_CycleInBothDirections()
         {
             Assert.AreEqual(1, WallModuleVariants.Cycle(WallModule.Window, 0, 1));
-            Assert.AreEqual(0, WallModuleVariants.Cycle(WallModule.Window, 1, 1));
-            Assert.AreEqual(1, WallModuleVariants.Cycle(WallModule.Door, 0, -1));
+            Assert.AreEqual(0, WallModuleVariants.Cycle(WallModule.Window, WallModuleVariants.WindowCount - 1, 1));
+            Assert.AreEqual(WallModuleVariants.DoorCount - 1, WallModuleVariants.Cycle(WallModule.Door, 0, -1));
             Assert.AreEqual(0, WallModuleVariants.Cycle(WallModule.Solid, 0, 1));
         }
 

@@ -46,6 +46,41 @@ namespace HouseBuilder.EditorTools
             return screen;
         }
 
+        /// <summary>Full-screen group without a background.</summary>
+        public static RectTransform CreateGroup(Transform parent, string name)
+        {
+            var group = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            group.SetParent(parent, false);
+            group.anchorMin = Vector2.zero;
+            group.anchorMax = Vector2.one;
+            group.offsetMin = group.offsetMax = Vector2.zero;
+            return group;
+        }
+
+        /// <summary>Picture covering the whole screen; what does not fit is cut off, never stretched.</summary>
+        public static void CreateBackground(Transform parent, Sprite picture)
+        {
+            var background = new GameObject("Background", typeof(RectTransform), typeof(Image),
+                typeof(AspectRatioFitter));
+            background.transform.SetParent(parent, false);
+            var image = background.GetComponent<Image>();
+            image.sprite = picture;
+            image.raycastTarget = false;
+
+            var fitter = background.GetComponent<AspectRatioFitter>();
+            // Mode first: without a mode the editor overwrites the ratio with that of the current rectangle.
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = picture.rect.width / picture.rect.height;
+        }
+
+        /// <summary>Attaches an element to a point of its parent, given as 0–1 of the parent size.</summary>
+        public static void Anchor(Transform element, Vector2 anchor, Vector2 position)
+        {
+            var rect = (RectTransform)element;
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+        }
+
         /// <summary>Column in the middle of the parent, as tall as its contents.</summary>
         public static Transform CreateColumn(Transform parent)
         {

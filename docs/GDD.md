@@ -47,8 +47,8 @@ MVP to wersja, która musi działać do końca tygodnia 5. Rozszerzenia robisz d
 **Plan rozbudowy po MVP (28 grudnia 2026):** samo budowanie to za mało na grę, więc rozszerzenia idą etapami. Każdy etap kończy się grywalną wersją.
 
 - [x] **Etap 1: otoczenie.** Trawa na wietrze, drzewa, krzewy, wzgórza, chmury, płot z furtką, granica terenu.
-- [ ] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`. Zrobione: wszystkie 5 tekstur. Zostały ikony i grafika tytułowa.
-- [ ] **Etap 3: personalizacja.** Malowanie ścian (zrobione), więcej okien i drzwi, balkon z poręczą.
+- [x] **Etap 2: grafiki.** Tekstury dachówki, drewna, kostki, tynku i cegły, ikony na pasku narzędzi, grafika tytułowa. Generuje je Codex według `docs/CODEX_GRAFIKI.md`.
+- [ ] **Etap 3: personalizacja.** Malowanie ścian (zrobione), więcej okien i drzwi (zrobione: po 4 rodzaje), balkon z poręczą.
 - [ ] **Etap 4: klimat.** Dźwięki, pora dnia, lampy, tryb zdjęć.
 - [x] **Etap 5: zlecenia** (zrobione przed etapami 2–4). Cel gry obok trybu swobodnego:
   - Zlecenie to lista wymagań, np. „dom z 2 oknami i dachem dwuspadowym”, „piętro ze schodami”, „płot z furtką wokół domu”.

@@ -1,9 +1,11 @@
 using HouseBuilder.UI;
 using HouseBuilder.View;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace HouseBuilder.EditorTools
 {
@@ -20,6 +22,12 @@ namespace HouseBuilder.EditorTools
         // Above the edge of the plot, looking over it at the trees.
         private static readonly Vector3 CameraPosition = new Vector3(25f, 4f, 22f);
         private static readonly Quaternion CameraRotation = Quaternion.Euler(2f, 0f, 0f);
+
+        // Layout over the title picture: the name in the sky, buttons on the left, the house on the right.
+        private static readonly Vector2 TitlePosition = new Vector2(0f, -70f);
+        private static readonly Vector2 ButtonsPosition = new Vector2(130f, -10f);
+        private static readonly Vector2 ControlsPosition = new Vector2(0f, 30f);
+        private const float ControlsBackgroundAlpha = 0.8f;
 
         private const string Controls =
             "WASD, mysz, Spacja, Shift: ruch   ·   B: spacer / budowa   ·   1–9: narzędzia   ·   PgUp / PgDn: kondygnacja\n" +
@@ -70,8 +78,21 @@ namespace HouseBuilder.EditorTools
             GameObject canvas = MenuUiFactory.CreateCanvas("MainMenu");
             MenuUiFactory.CreateEventSystem();
 
-            Transform column = MenuUiFactory.CreateColumn(canvas.transform);
-            MenuUiFactory.CreateText(column, "Symulator budowy domu", 84f, palette.UiText, new Vector2(1400f, 170f));
+            // Without the picture the landscape of the scene shows instead.
+            Sprite picture = AiSpriteLoader.Load("title");
+            if (picture != null)
+            {
+                MenuUiFactory.CreateBackground(canvas.transform, picture);
+            }
+
+            Transform main = MenuUiFactory.CreateGroup(canvas.transform, "Main");
+            TextMeshProUGUI title = MenuUiFactory.CreateText(main, "Symulator budowy domu", 110f, palette.UiText,
+                new Vector2(1600f, 170f));
+            title.fontStyle = FontStyles.Bold;
+            MenuUiFactory.Anchor(title.transform, new Vector2(0.5f, 1f), TitlePosition);
+
+            Transform column = MenuUiFactory.CreateColumn(main);
+            MenuUiFactory.Anchor(column, new Vector2(0f, 0.5f), ButtonsPosition);
 
             var menu = canvas.AddComponent<MainMenu>();
             var serialized = new SerializedObject(menu);
@@ -81,13 +102,29 @@ namespace HouseBuilder.EditorTools
                 MenuUiFactory.CreateButton(column, "Nowa budowa swobodna");
             serialized.FindProperty("_continue").objectReferenceValue =
                 MenuUiFactory.CreateButton(column, "Kontynuuj zapisany dom");
-            serialized.FindProperty("_mainColumn").objectReferenceValue = column.gameObject;
+            serialized.FindProperty("_mainColumn").objectReferenceValue = main.gameObject;
             serialized.FindProperty("_commissionList").objectReferenceValue =
                 CommissionUiBuilder.CreateList(canvas.transform);
             serialized.FindProperty("_quit").objectReferenceValue = MenuUiFactory.CreateButton(column, "Wyjście");
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            MenuUiFactory.CreateText(column, Controls, 24f, palette.UiText, new Vector2(1700f, 130f));
+            CreateControls(main, palette);
+        }
+
+        private static void CreateControls(Transform parent, ArtPalette palette)
+        {
+            Color color = palette.FrameWhite;
+            color.a = ControlsBackgroundAlpha;
+            GameObject panel = MenuUiFactory.CreateScreen(parent, "Controls", color);
+            var image = panel.GetComponent<Image>();
+            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+
+            var size = new Vector2(1720f, 96f);
+            MenuUiFactory.Anchor(panel.transform, new Vector2(0.5f, 0f), ControlsPosition);
+            ((RectTransform)panel.transform).sizeDelta = size;
+            MenuUiFactory.CreateText(panel.transform, Controls, 24f, palette.UiText, size);
         }
     }
 }

@@ -69,6 +69,9 @@ Dopisz do każdej ikony:
 | 11 | `icon_roof.png` | teal gable roof |
 | 12 | `icon_eraser.png` | raspberry pink eraser |
 | 13 | `icon_fence.png` | piece of white picket fence |
+| 15 | `icon_paint.png` | paint roller with a honey-colored handle and a peach roller |
+
+Ikony powstały na jednolitym tle (magenta, dla gumki zieleń), które Claude Code zamienił na przezroczystość. Dokładne prompty są w `Assets/_Project/Art/AI/PROMPTY.md`.
 
 ## Grafika tytułowa (1536 × 1024)
 

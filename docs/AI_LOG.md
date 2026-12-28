@@ -139,3 +139,13 @@ Jak AI było używane przy tworzeniu gry. Jeden wpis na każdą funkcję lub wi�
 - **Co AI zrobiło źle i samo poprawiło:** pierwszy tynk z Codexa miał fale jak dachówka; sufit pod dachem przejmował cegłę ze ścian; podpis narzędzia chował się w ścianie piętra. Dwa ostatnie błędy były widoczne dopiero na zrzutach ekranu.
 - **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
 - **Commity:** `feat: malowanie ścian i tekstury z Codexa`.
+
+## 2026-12-28 — Ikony, grafika tytułowa, nowe okna i drzwi (koniec etapu 2)
+
+- **Cel:** zastąpić napisy na pasku narzędzi ikonami, dać menu prawdziwą grafikę tytułową i dołożyć okna i drzwi.
+- **Narzędzie:** Claude Code; obrazy: Codex, dziesięć zadań po pięć naraz.
+- **Kluczowe prompty:** wspólny opis stylu, kąta i światła dla wszystkich ikon, żeby wyglądały jak jeden zestaw (`Assets/_Project/Art/AI/PROMPTY.md`).
+- **Co AI zrobiło dobrze:** wszystkie obrazy udały się w pierwszej próbie i pasują do siebie; ikony na jednolitym tle dało się czysto wyciąć; pasek i menu działają też bez plików graficznych.
+- **Co AI zrobiło źle i samo poprawiło:** Codex zgubił gotową ikonę okna i trzeba ją było odszukać w jego folderze; biały płot ginął na jasnym pasku; lista zleceń zlewała się z grafiką tytułową.
+- **Co trzeba było poprawić ręcznie:** (do uzupełnienia po teście w edytorze)
+- **Commity:** `feat: nowe okna i drzwi, ikony narzędzi i grafika tytułowa`.

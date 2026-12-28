@@ -10,7 +10,7 @@ namespace HouseBuilder.View
     /// runs (see <see cref="WallRuns"/>), so a straight wall is one piece instead of a block per meter.
     /// Each run reaches half a wall thickness past its ends, which fills corners, T-joints and free ends.
     /// Windows and doors are openings in the run with a frame around them; a window also gets a sill,
-    /// a glass pane and (variant 0) bars dividing it. Door leaves move, so they are separate objects
+    /// a glass pane and, in some variants, bars dividing it. Door leaves move, so they are separate objects
     /// (see <see cref="DoorLeafMesh"/>).
     ///
     /// Local height 0 is the storey's floor surface. Walls start at the bottom of the slab:
@@ -120,8 +120,8 @@ namespace HouseBuilder.View
 
             private void AddWindow(float from, float to, int variant, WallFinish finish)
             {
-                const float sillTop = WallStyle.WindowSillHeight;
-                const float sillBottom = sillTop - WallStyle.SillThickness;
+                float sillTop = SillHeight(variant);
+                float sillBottom = sillTop - WallStyle.SillThickness;
 
                 // Wall below the sill and above the opening; their tops and bottoms hide under the sill and frame.
                 WallPiece(from - WallStyle.PieceOverlap, to + WallStyle.PieceOverlap, Bottom,
@@ -137,20 +137,38 @@ namespace HouseBuilder.View
 
                 Box(from, to, sillTop, WallStyle.OpeningTop, WallStyle.GlassThickness, 0f, GlassSubmesh);
 
-                if (variant != 0)
+                if (variant == 1)
                 {
                     return; // one large pane
                 }
 
-                // Bars dividing the window into four panes.
                 float middle = (from + to) / 2f;
-                float middleHeight = (sillTop + WallStyle.OpeningTop) / 2f;
                 float halfBar = WallStyle.MuntinWidth / 2f;
                 Box(middle - halfBar, middle + halfBar, sillTop, WallStyle.OpeningTop, WallStyle.MuntinDepth,
                     WallStyle.FrameRadius / 2f, FrameSubmesh);
-                Box(from, to, middleHeight - halfBar, middleHeight + halfBar, WallStyle.MuntinDepth,
-                    WallStyle.FrameRadius / 2f, FrameSubmesh);
+
+                int crossBars = CrossBars(variant);
+                for (int i = 1; i <= crossBars; i++)
+                {
+                    float height = Mathf.Lerp(sillTop, WallStyle.OpeningTop, i / (crossBars + 1f));
+                    Box(from, to, height - halfBar, height + halfBar, WallStyle.MuntinDepth,
+                        WallStyle.FrameRadius / 2f, FrameSubmesh);
+                }
             }
+
+            private static float SillHeight(int variant) => variant switch
+            {
+                2 => WallStyle.LowSillHeight,
+                3 => WallStyle.HighSillHeight,
+                _ => WallStyle.WindowSillHeight
+            };
+
+            private static int CrossBars(int variant) => variant switch
+            {
+                0 => 1,
+                2 => 2,
+                _ => 0
+            };
 
             private void AddDoor(float from, float to, WallFinish finish)
             {

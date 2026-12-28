@@ -33,6 +33,12 @@ namespace HouseBuilder.View
         /// <summary>Top of the window sill, where the window opening starts.</summary>
         public const float WindowSillHeight = 0.9f;
 
+        /// <summary>Sill height of the tall window (variant 2).</summary>
+        public const float LowSillHeight = 0.3f;
+
+        /// <summary>Sill height of the small window (variant 3).</summary>
+        public const float HighSillHeight = 1.4f;
+
         /// <summary>Width of the frame bars around an opening, on the wall face.</summary>
         public const float FrameWidth = 0.12f;
 
@@ -74,6 +80,16 @@ namespace HouseBuilder.View
 
         /// <summary>Height above the floor where the glass of a glazed door starts.</summary>
         public const float LeafGlassBottom = 1.0f;
+
+        /// <summary>Bottom of the glass of a fully glazed door (variant 2).</summary>
+        public const float LeafFullGlassBottom = 0.25f;
+
+        /// <summary>Bottom and top of the small window in a door (variant 3).</summary>
+        public const float LeafSmallGlassBottom = 1.4f;
+        public const float LeafSmallGlassTop = 1.8f;
+
+        /// <summary>Width of the wood beside the small window in a door (variant 3).</summary>
+        public const float LeafSmallGlassBorder = 0.18f;
 
         /// <summary>Angle of a fully open door leaf, in degrees.</summary>
         public const float DoorOpenAngle = 90f;

@@ -14,10 +14,14 @@ namespace HouseBuilder.UI
     {
         [SerializeField] private BuildToolController _controller;
 
-        // A disabled slot that is copied for every tool: background image, key and name labels.
+        // A disabled slot that is copied for every tool: background image, icon, key and name labels.
         [SerializeField] private Image _slotTemplate;
         [SerializeField] private TMP_Text _keyLabelTemplate;
         [SerializeField] private TMP_Text _nameLabelTemplate;
+        [SerializeField] private Image _iconTemplate;
+
+        // Order = tools; a tool without an icon shows only its name.
+        [SerializeField] private Sprite[] _icons;
 
         [Header("Colors")]
         [SerializeField] private Color _slotColor = Color.white;
@@ -33,12 +37,14 @@ namespace HouseBuilder.UI
             public Image Background;
             public TMP_Text Key;
             public TMP_Text Name;
+            public Image Icon;
         }
 
         // Start, not Awake: the controller sets up its tools in Awake.
         private void Start()
         {
-            if (_controller == null || _slotTemplate == null || _keyLabelTemplate == null || _nameLabelTemplate == null)
+            if (_controller == null || _slotTemplate == null || _keyLabelTemplate == null || _nameLabelTemplate == null
+                || _iconTemplate == null)
             {
                 Debug.LogError("ToolbarHud: brakuje referencji w scenie. Przebuduj scenę: " +
                                "HouseBuilder → Utwórz scenę testową.", this);
@@ -63,6 +69,7 @@ namespace HouseBuilder.UI
         {
             int keyIndex = _keyLabelTemplate.transform.GetSiblingIndex();
             int nameIndex = _nameLabelTemplate.transform.GetSiblingIndex();
+            int iconIndex = _iconTemplate.transform.GetSiblingIndex();
 
             for (int i = 0; i < _controller.SlotCount; i++)
             {
@@ -74,12 +81,16 @@ namespace HouseBuilder.UI
                 {
                     Background = background,
                     Key = background.transform.GetChild(keyIndex).GetComponent<TMP_Text>(),
-                    Name = background.transform.GetChild(nameIndex).GetComponent<TMP_Text>()
+                    Name = background.transform.GetChild(nameIndex).GetComponent<TMP_Text>(),
+                    Icon = background.transform.GetChild(iconIndex).GetComponent<Image>()
                 };
 
                 IBuildTool tool = _controller.GetTool(i);
                 slot.Key.text = (i + 1).ToString();
                 slot.Name.text = tool != null ? tool.DisplayName : "";
+                Sprite icon = i < _icons.Length ? _icons[i] : null;
+                slot.Icon.sprite = icon;
+                slot.Icon.enabled = icon != null;
                 _slots.Add(slot);
             }
         }

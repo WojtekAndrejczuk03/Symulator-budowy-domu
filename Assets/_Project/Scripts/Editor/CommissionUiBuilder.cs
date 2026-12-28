@@ -17,14 +17,16 @@ namespace HouseBuilder.EditorTools
         private const float HudWidth = 470f;
         private const float Padding = 20f;
         private const float PanelAlpha = 0.88f;
+        private const float ListVeilAlpha = 0.6f;
         private const float UnlitStarAlpha = 0.2f;
         private static readonly Vector2 ListButtonSize = new Vector2(980f, 92f);
 
         public static CommissionList CreateList(Transform canvas)
         {
             ArtPalette palette = ArtPaletteCreator.GetOrCreate();
-            var root = new GameObject("CommissionList", typeof(RectTransform));
-            root.transform.SetParent(canvas, false);
+            Color veil = palette.FrameWhite;
+            veil.a = ListVeilAlpha; // calms down the title picture behind the list
+            GameObject root = MenuUiFactory.CreateScreen(canvas, "CommissionList", veil);
             Transform column = MenuUiFactory.CreateColumn(root.transform);
             MenuUiFactory.CreateText(column, "Zlecenia", 64f, palette.UiText, new Vector2(900f, 100f));
 

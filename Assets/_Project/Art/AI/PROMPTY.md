@@ -35,3 +35,73 @@
 - Liczba prób: 2
 - Prompt (ostatnia próba): Use case: game texture. Asset type: seamless 1024 x 1024 tileable texture for a building game. Primary request: chunky rounded bricks in running bond, 4 bricks across and 8 rows, soft shallow grooves. Make the pattern exactly seamless at all four borders: top and bottom borders must show identical brick boundaries at identical horizontal positions; left and right borders must continue the same courses with matching groove positions. Use alternating half-brick offsets for the middle rows while ensuring the top and bottom courses align identically for vertical tiling. Keep all bricks evenly spaced and consistent in size. Orthographic top-down view, flat even lighting, no cast shadows, no perspective. Near-white and light neutral grey only, strictly neutral grayscale with no peach, beige, or other color tint; average brightness around 85%, very low contrast. Grooves are delicate yet clearly readable from a distance. Large simple shapes, no focal brick or standout element. Stylized, cute, toy-like, clay-like matte material, rounded chunky shapes, soft warm lighting kept neutral white in color. No text, letters, logos, watermark, frame, or border.
 - Obróbka (Claude Code): zmniejszona do 1024 × 1024 px, kontrast × 1,6.
+
+## icon_foundation.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a thick low square slab of light warm grey stone foundation with a few rounded paving stones on top. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_wall.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a short thick piece of cream plastered wall (#F4E9D8), wider than tall, with a few peach bricks showing in one corner. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_window.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a thick white framed window with four panes of light blue glass and a sill. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px. Przyciemnione, żeby biel odcinała się od jasnego paska narzędzi.
+
+## icon_door.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a honey-colored wooden door (#C98B4E) in a thick wooden frame, closed, with a round yellow knob. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_stairs.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a short flight of four chunky honey-colored wooden steps (#C98B4E). Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_roof.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a teal gable roof (#4FB3BF) with rounded tiles, only the roof, no house. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_fence.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a piece of white picket fence with three chunky rounded pickets and two rails. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px. Przyciemnione, żeby biel odcinała się od jasnego paska narzędzi.
+
+## icon_paint.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a paint roller with a honey-colored wooden handle and a peach (#F7C9A9) paint-covered roller. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid magenta #FF00FF color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## icon_eraser.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: game UI icon for a house building game, one single object: a chunky raspberry pink rubber eraser block (#D96C75) with a cream paper sleeve. Part of a matching icon set: same three-quarter view from slightly above with the front facing lower left, same soft light from the upper left, clay-like matte toy material, chunky rounded shapes, thick simple silhouette, soft pastel saturated colors, few details, readable at 64 pixels. Object centered and filling about 80 percent of the square frame. Background: perfectly flat, uniform, solid green #00FF00 color over the whole image, no gradient, no floor, no cast shadow, no reflection, no glow, no outline, and none of that color on the object. No text, no letters, no logo, no frame. Square 1024x1024.
+- Obróbka (Claude Code): tło zamienione na przezroczyste, przedmiot wyśrodkowany, 512 × 512 px.
+
+## title.png
+- Data: 2026-12-28
+- Narzędzie/model: Codex, wbudowane image_gen (model nieudostępniony)
+- Liczba prób: 1
+- Prompt: cozy toy-like house on a gentle green hill: cream walls (#F4E9D8), teal gable roof with rounded tiles (#4FB3BF), honey wooden door, white framed windows, white picket fence, round trees, puffy clouds, soft hills behind, warm sunset light, peach horizon. House in the lower half of the picture and to the right of the center, empty calm sky in the upper third. Wide shot, landscape 1536x1024. Stylized, cute, toy-like, soft pastel saturated colors, clay-like matte material, rounded chunky shapes. No people, no animals, no text, no letters, no logo, no frame.
+- Obróbka (Claude Code): bez zmian.

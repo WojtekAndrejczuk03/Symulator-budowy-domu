@@ -43,7 +43,16 @@ namespace HouseBuilder.EditorTools
         private const float HudFontSize = 28f;
         private const float HudMargin = 24f;
         private const float ToolbarSpacing = 10f;
-        private static readonly Vector2 ToolbarSlotSize = new Vector2(132f, 84f);
+        private static readonly Vector2 ToolbarSlotSize = new Vector2(132f, 116f);
+        private const float ToolbarIconSize = 72f;
+        private const float ToolbarIconTopMargin = 8f;
+
+        // Order = tools given to the BuildToolController.
+        private static readonly string[] ToolIcons =
+        {
+            "icon_foundation", "icon_wall", "icon_window", "icon_door", "icon_stairs", "icon_roof", "icon_fence",
+            "icon_paint", "icon_eraser"
+        };
 
         [MenuItem("HouseBuilder/Utwórz scenę testową")]
         public static void Build()
@@ -627,6 +636,16 @@ namespace HouseBuilder.EditorTools
             slotImage.raycastTarget = false;
             slot.SetActive(false);
 
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            icon.transform.SetParent(slot.transform, false);
+            var iconRect = icon.GetComponent<RectTransform>();
+            iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0.5f, 1f);
+            iconRect.anchoredPosition = new Vector2(0f, -ToolbarIconTopMargin);
+            iconRect.sizeDelta = Vector2.one * ToolbarIconSize;
+            var iconImage = icon.GetComponent<Image>();
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+
             TextMeshProUGUI keyLabel = CreateSlotLabel(slot.transform, "Key", 20f, TextAlignmentOptions.TopLeft,
                 FontStyles.Bold);
             TextMeshProUGUI nameLabel = CreateSlotLabel(slot.transform, "Name", 22f, TextAlignmentOptions.Bottom,
@@ -642,6 +661,14 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_slotTemplate").objectReferenceValue = slotImage;
             serialized.FindProperty("_keyLabelTemplate").objectReferenceValue = keyLabel;
             serialized.FindProperty("_nameLabelTemplate").objectReferenceValue = nameLabel;
+            serialized.FindProperty("_iconTemplate").objectReferenceValue = iconImage;
+            SerializedProperty icons = serialized.FindProperty("_icons");
+            icons.arraySize = ToolIcons.Length;
+            for (int i = 0; i < ToolIcons.Length; i++)
+            {
+                icons.GetArrayElementAtIndex(i).objectReferenceValue = AiSpriteLoader.Load(ToolIcons[i]);
+            }
+
             serialized.FindProperty("_slotColor").colorValue = slotColor;
             serialized.FindProperty("_activeColor").colorValue = palette.AccentYellow;
             serialized.FindProperty("_textColor").colorValue = palette.UiText;
