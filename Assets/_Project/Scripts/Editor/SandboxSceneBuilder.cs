@@ -92,9 +92,10 @@ namespace HouseBuilder.EditorTools
             OpeningTool doorTool = CreateOpeningTool(controller, gridCursor, playerCamera, WallModule.Door);
             EraseTool eraseTool = CreateEraseTool(controller, gridCursor, playerCamera);
             StairsTool stairsTool = CreateStairsTool(controller, gridCursor, playerCamera);
-            // Element index + 1 = number key (see docs/GDD.md): 6 roof is not there yet.
+            RoofTool roofTool = CreateRoofTool(controller, gridCursor, playerCamera);
+            // Element index + 1 = number key (see docs/GDD.md).
             ConfigureController(controller, gridCursor, grid,
-                foundationTool, wallTool, windowTool, doorTool, stairsTool, null, eraseTool);
+                foundationTool, wallTool, windowTool, doorTool, stairsTool, roofTool, eraseTool);
             Transform hud = CreateHud();
             CreateModeLabel(hud, controller);
             CreateToolbar(hud, controller);
@@ -202,6 +203,14 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_frameMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.FrameSubmesh];
             serialized.FindProperty("_glassMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.GlassSubmesh];
             serialized.FindProperty("_woodMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WoodSubmesh];
+
+            // Order = RoofData.Color.
+            SerializedProperty roofMaterials = serialized.FindProperty("_roofMaterials");
+            roofMaterials.arraySize = RoofData.ColorCount;
+            roofMaterials.GetArrayElementAtIndex(0).objectReferenceValue =
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.RoofTeal));
+            roofMaterials.GetArrayElementAtIndex(1).objectReferenceValue =
+                StylizedMaterialsCreator.Load(nameof(ArtPalette.RoofRaspberry));
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             return controller;
@@ -331,6 +340,31 @@ namespace HouseBuilder.EditorTools
             renderer.shadowCastingMode = ShadowCastingMode.Off;
 
             var tool = toolObject.AddComponent<StairsTool>();
+            var serialized = new SerializedObject(tool);
+            serialized.FindProperty("_controller").objectReferenceValue = controller;
+            serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;
+            serialized.FindProperty("_camera").objectReferenceValue = playerCamera;
+            serialized.FindProperty("_preview").objectReferenceValue = preview.GetComponent<MeshFilter>();
+            serialized.FindProperty("_label").objectReferenceValue = CreateWorldLabel("Label", toolObject.transform);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return tool;
+        }
+
+        private static RoofTool CreateRoofTool(BuildToolController controller, GridCursor gridCursor,
+            Camera playerCamera)
+        {
+            var toolObject = new GameObject("RoofTool");
+
+            var preview = new GameObject("RoofPreview", typeof(MeshFilter), typeof(MeshRenderer));
+            preview.transform.SetParent(toolObject.transform, false);
+            Material material = GetOrCreateMaterial("BuildPreview", UnlitShader, Color.white, transparent: true);
+            var materials = new Material[RoofMeshBuilder.SubmeshCount];
+            System.Array.Fill(materials, material);
+            var renderer = preview.GetComponent<MeshRenderer>();
+            renderer.sharedMaterials = materials;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var tool = toolObject.AddComponent<RoofTool>();
             var serialized = new SerializedObject(tool);
             serialized.FindProperty("_controller").objectReferenceValue = controller;
             serialized.FindProperty("_cursor").objectReferenceValue = gridCursor;

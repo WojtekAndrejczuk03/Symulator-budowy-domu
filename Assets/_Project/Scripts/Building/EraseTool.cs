@@ -8,7 +8,7 @@ namespace HouseBuilder.Building
 {
     /// <summary>
     /// Removes one element per left click. The wall under the crosshair is highlighted red.
-    /// A window or a door turns back into a solid wall; a solid wall or stairs are removed.
+    /// A window or a door turns back into a solid wall; a solid wall, stairs or a roof are removed.
     /// </summary>
     public class EraseTool : MonoBehaviour, IBuildTool
     {
@@ -114,6 +114,10 @@ namespace HouseBuilder.Building
             if (part.TryGetComponent(out StairsPart stairs) && stairs.Floor == floor)
             {
                 erase = new RemoveStairsCommand(floor, stairs.Stairs);
+            }
+            else if (part.TryGetComponent(out RoofPart roof) && roof.Floor == floor)
+            {
+                erase = new RemoveRoofCommand(floor, roof.Roof.Anchor);
             }
 
             return erase != null;

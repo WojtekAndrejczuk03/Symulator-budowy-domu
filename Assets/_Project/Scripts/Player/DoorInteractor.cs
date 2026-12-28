@@ -10,7 +10,7 @@ namespace HouseBuilder.Player
 {
     /// <summary>
     /// Opens and closes the door the player looks at with E, in walk and build mode alike.
-    /// While the window or door tool is active, E switches its variant instead.
+    /// While the window, door or roof tool is active, E switches its variant instead.
     /// </summary>
     public class DoorInteractor : MonoBehaviour
     {
@@ -48,7 +48,7 @@ namespace HouseBuilder.Player
 
         private bool KeyIsFree()
         {
-            return !(_controller.IsBuildMode && _controller.ActiveTool is OpeningTool);
+            return !(_controller.IsBuildMode && _controller.ActiveTool is OpeningTool or RoofTool);
         }
 
         private DoorLeaf DoorInSight()

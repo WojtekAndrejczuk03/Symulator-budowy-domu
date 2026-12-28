@@ -7,8 +7,9 @@ namespace HouseBuilder.View
 {
     /// <summary>
     /// Shows the building data in the scene. Listens to <see cref="BuildingData.BuildingChanged"/>
-    /// and rebuilds only the storey that changed: its slab, walls, door leaves and stairs,
-    /// plus the slab above, which has an opening over the stairs.
+    /// and rebuilds only the storey that changed: its slab, walls, door leaves, stairs and roofs,
+    /// plus what depends on it: the slab above (it has an opening over the stairs) and the roofs below
+    /// (they cover only what the changed storey does not).
     /// </summary>
     public class BuildingView : MonoBehaviour
     {
@@ -18,6 +19,9 @@ namespace HouseBuilder.View
         [SerializeField] private Material _frameMaterial;
         [SerializeField] private Material _glassMaterial;
         [SerializeField] private Material _woodMaterial;
+
+        // Order = RoofData.Color.
+        [SerializeField] private Material[] _roofMaterials;
 
         private BuildingData _building;
         private FloorParts[] _floors;
@@ -43,6 +47,7 @@ namespace HouseBuilder.View
             public MeshPart Walls;
             public readonly Dictionary<EdgeId, DoorLeaf> Doors = new Dictionary<EdgeId, DoorLeaf>();
             public readonly Dictionary<StairsData, StairsPart> Stairs = new Dictionary<StairsData, StairsPart>();
+            public readonly List<RoofPart> Roofs = new List<RoofPart>();
         }
 
         // Start, not Awake: the controller creates the building data in its Awake.
@@ -151,6 +156,49 @@ namespace HouseBuilder.View
 
             SyncDoors(floor, parts);
             SyncStairs(floor, parts);
+
+            RebuildRoofs(level);
+            if (level > 0)
+            {
+                RebuildRoofs(level - 1);
+            }
+        }
+
+        private void RebuildRoofs(int level)
+        {
+            List<RoofPart> parts = _floors[level].Roofs;
+            foreach (RoofPart part in parts)
+            {
+                Remove(part.gameObject);
+            }
+
+            parts.Clear();
+            foreach (ResolvedRoof roof in ResolvedRoof.ForStorey(_building, level))
+            {
+                parts.Add(CreateRoof(roof, level));
+            }
+        }
+
+        private RoofPart CreateRoof(ResolvedRoof roof, int level)
+        {
+            var roofObject = new GameObject(roof.Data.ToString());
+            roofObject.transform.SetParent(transform, false);
+            roofObject.transform.localPosition = Vector3.up * RoofMeshBuilder.BaseElevation(level);
+
+            var mesh = new Mesh { name = "Roof" };
+            RoofMeshBuilder.Build(mesh, _building, level, roof);
+
+            var materials = new Material[RoofMeshBuilder.SubmeshCount];
+            materials[RoofMeshBuilder.RoofSubmesh] = _roofMaterials[roof.Data.Color % _roofMaterials.Length];
+            materials[RoofMeshBuilder.WallSubmesh] = _wallMaterial;
+
+            roofObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            roofObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            roofObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+
+            var part = roofObject.AddComponent<RoofPart>();
+            part.Init(roof.Data, level, mesh);
+            return part;
         }
 
         private void RebuildSlab(int level)

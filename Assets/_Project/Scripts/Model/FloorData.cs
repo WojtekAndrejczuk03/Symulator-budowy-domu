@@ -5,7 +5,7 @@ namespace HouseBuilder.Model
 {
     /// <summary>
     /// One storey of the building: the occupied cells (foundation or ceiling footprint)
-    /// the wall modules on grid edges and the stairs. Read-only for everything except commands.
+    /// the wall modules on grid edges, the stairs and the roofs. Read-only for everything except commands.
     /// </summary>
     public sealed class FloorData
     {
@@ -16,6 +16,8 @@ namespace HouseBuilder.Model
 
         private readonly List<StairsData> _stairs = new List<StairsData>();
 
+        private readonly List<RoofData> _roofs = new List<RoofData>();
+
         /// <summary>Storey index, 0 = ground floor.</summary>
         public int Level { get; }
 
@@ -24,6 +26,12 @@ namespace HouseBuilder.Model
 
         /// <summary>Stairs going up from this storey.</summary>
         public IReadOnlyList<StairsData> Stairs => _stairs;
+
+        /// <summary>
+        /// Roofs over parts of this storey, oldest first. Use <see cref="ResolvedRoof.ForStorey"/> to get
+        /// the ones that are visible and the cells they cover.
+        /// </summary>
+        public IReadOnlyList<RoofData> Roofs => _roofs;
 
         public FloorData(int level)
         {
@@ -78,5 +86,12 @@ namespace HouseBuilder.Model
 
         /// <summary>Removes the stairs. Returns false if they were not there.</summary>
         internal bool RemoveStairs(StairsData stairs) => _stairs.Remove(stairs);
+
+        /// <summary>Replaces all roofs of the storey.</summary>
+        internal void SetRoofs(IReadOnlyCollection<RoofData> roofs)
+        {
+            _roofs.Clear();
+            _roofs.AddRange(roofs);
+        }
     }
 }
