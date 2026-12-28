@@ -33,11 +33,14 @@ namespace HouseBuilder.View
         public IReadOnlyList<int> GetTriangles(int submesh) => _triangles[submesh];
 
         /// <summary>Adds a vertex and returns its index.</summary>
-        public int AddVertex(Vector3 position, Vector3 normal)
+        public int AddVertex(Vector3 position, Vector3 normal) => AddVertex(position, normal, Uv(position, normal));
+
+        /// <summary>Adds a vertex with its own UV, in meters, and returns its index.</summary>
+        public int AddVertex(Vector3 position, Vector3 normal, Vector2 uv)
         {
             _vertices.Add(position);
             _normals.Add(normal);
-            _uvs.Add(Uv(position, normal));
+            _uvs.Add(uv);
             return _vertices.Count - 1;
         }
 

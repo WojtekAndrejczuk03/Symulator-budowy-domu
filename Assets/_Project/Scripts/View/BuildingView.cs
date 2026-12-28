@@ -22,6 +22,7 @@ namespace HouseBuilder.View
 
         // Order = RoofData.Color.
         [SerializeField] private Material[] _roofMaterials;
+        [SerializeField] private Material[] _roofTileMaterials;
 
         private BuildingData _building;
         private FloorParts[] _floors;
@@ -189,7 +190,8 @@ namespace HouseBuilder.View
             RoofMeshBuilder.Build(mesh, _building, level, roof);
 
             var materials = new Material[RoofMeshBuilder.SubmeshCount];
-            materials[RoofMeshBuilder.RoofSubmesh] = _roofMaterials[roof.Data.Color % _roofMaterials.Length];
+            materials[RoofMeshBuilder.TileSubmesh] = _roofTileMaterials[roof.Data.Color % _roofTileMaterials.Length];
+            materials[RoofMeshBuilder.TrimSubmesh] = _roofMaterials[roof.Data.Color % _roofMaterials.Length];
             materials[RoofMeshBuilder.WallSubmesh] = _wallMaterial;
 
             roofObject.AddComponent<MeshFilter>().sharedMesh = mesh;

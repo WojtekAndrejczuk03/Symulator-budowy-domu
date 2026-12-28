@@ -12,8 +12,8 @@ namespace HouseBuilder.Tests
 
         private static MeshData Build(bool ridgeAlongX, RoofOverhang overhang)
         {
-            var data = new MeshData(2);
-            GableRoofMesh.Append(data, new Vector2(2f, 3f), new Vector2(8f, 7f), ridgeAlongX, HalfWall, overhang, 0, 1);
+            var data = new MeshData(3);
+            GableRoofMesh.Append(data, new Vector2(2f, 3f), new Vector2(8f, 7f), ridgeAlongX, HalfWall, overhang, 0, 2, 1);
             return data;
         }
 
@@ -46,6 +46,28 @@ namespace HouseBuilder.Tests
             MeshData data = Build(true, new RoofOverhang(0f, Overhang, Overhang, Overhang));
 
             Assert.AreEqual(2f, data.Vertices.Min(v => v.x), 1e-4f);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Tiles_RunAlongTheRidge_AndAreNotStretched(bool ridgeAlongX)
+        {
+            MeshData data = Build(ridgeAlongX, Everywhere);
+            var tiles = data.GetTriangles(0).Distinct().ToList();
+            Assert.AreEqual(8, tiles.Count, "two slopes");
+
+            foreach (int i in tiles)
+            {
+                Vector3 vertex = data.Vertices[i];
+                Assert.AreEqual(ridgeAlongX ? vertex.x : vertex.z, data.Uvs[i].x, 1e-4f);
+            }
+
+            float eaveHeight = tiles.Min(i => data.Vertices[i].y);
+            float slope = Mathf.Sqrt(1f + GableRoofMesh.Pitch * GableRoofMesh.Pitch) / GableRoofMesh.Pitch;
+            foreach (int i in tiles)
+            {
+                Assert.AreEqual((data.Vertices[i].y - eaveHeight) * slope, data.Uvs[i].y, 1e-3f);
+            }
         }
 
         [TestCase(true)]

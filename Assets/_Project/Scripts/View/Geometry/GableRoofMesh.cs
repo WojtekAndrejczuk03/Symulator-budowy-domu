@@ -26,10 +26,14 @@ namespace HouseBuilder.View
         /// <param name="ridgeAlongX">Ridge direction: along X or along Z.</param>
         /// <param name="halfWall">How far the walls below stand out of the covered area.</param>
         /// <param name="overhang">How far the slabs reach past the covered area; 0 where a taller wall stands.</param>
-        /// <param name="roofSubmesh">Submesh of the sloped slabs.</param>
+        /// <param name="tileSubmesh">
+        /// Submesh of the slopes seen from above. Their UVs run along the ridge (U) and up the slope from
+        /// the eave (V), in meters, so rows of tiles are level and not stretched.
+        /// </param>
+        /// <param name="trimSubmesh">Submesh of the edges and undersides of the sloped slabs.</param>
         /// <param name="wallSubmesh">Submesh of the end walls and the ceiling.</param>
         public static void Append(MeshData data, Vector2 min, Vector2 max, bool ridgeAlongX, float halfWall,
-            RoofOverhang overhang, int roofSubmesh, int wallSubmesh)
+            RoofOverhang overhang, int tileSubmesh, int trimSubmesh, int wallSubmesh)
         {
             // "Across" runs from eave to eave, "along" follows the ridge.
             float acrossMin = ridgeAlongX ? min.y : min.x;
@@ -68,13 +72,11 @@ namespace HouseBuilder.View
             void AddSlope(float eave)
             {
                 Vector3 outward = Point(Mathf.Sign(eave - middle), 0f, 0f);
-                AddFace(data, roofSubmesh, Vector3.up,
-                    Point(eave, Over(eave), start), Point(middle, Over(middle), start),
-                    Point(middle, Over(middle), end), Point(eave, Over(eave), end));
-                AddFace(data, roofSubmesh, Vector3.down,
+                AddTiles(eave);
+                AddFace(data, trimSubmesh, Vector3.down,
                     Point(eave, Under(eave), start), Point(middle, Under(middle), start),
                     Point(middle, Under(middle), end), Point(eave, Under(eave), end));
-                AddFace(data, roofSubmesh, outward,
+                AddFace(data, trimSubmesh, outward,
                     Point(eave, Under(eave), start), Point(eave, Over(eave), start),
                     Point(eave, Over(eave), end), Point(eave, Under(eave), end));
                 AddSlabEnd(start, -1f);
@@ -82,10 +84,30 @@ namespace HouseBuilder.View
 
                 void AddSlabEnd(float along, float side)
                 {
-                    AddFace(data, roofSubmesh, Point(0f, 0f, side),
+                    AddFace(data, trimSubmesh, Point(0f, 0f, side),
                         Point(eave, Under(eave), along), Point(eave, Over(eave), along),
                         Point(middle, Over(middle), along), Point(middle, Under(middle), along));
                 }
+            }
+
+            void AddTiles(float eave)
+            {
+                Vector3 bottomStart = Point(eave, Over(eave), start);
+                Vector3 topStart = Point(middle, Over(middle), start);
+                Vector3 topEnd = Point(middle, Over(middle), end);
+                Vector3 bottomEnd = Point(eave, Over(eave), end);
+                float length = Vector3.Distance(bottomStart, topStart);
+
+                Vector3 normal = Vector3.Cross(topStart - bottomStart, topEnd - bottomStart).normalized;
+                bool facesUp = normal.y > 0f;
+                normal = facesUp ? normal : -normal;
+
+                int a = data.AddVertex(bottomStart, normal, new Vector2(start, 0f));
+                int b = data.AddVertex(topStart, normal, new Vector2(start, length));
+                int c = data.AddVertex(topEnd, normal, new Vector2(end, length));
+                int d = data.AddVertex(bottomEnd, normal, new Vector2(end, 0f));
+                data.AddTriangle(a, facesUp ? b : c, facesUp ? c : b, tileSubmesh);
+                data.AddTriangle(a, facesUp ? c : d, facesUp ? d : c, tileSubmesh);
             }
 
             void AddEndWall(float along, float side)

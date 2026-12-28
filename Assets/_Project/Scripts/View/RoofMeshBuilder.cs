@@ -9,12 +9,16 @@ namespace HouseBuilder.View
     /// </summary>
     public static class RoofMeshBuilder
     {
-        public const int RoofSubmesh = 0;
+        /// <summary>Slopes of a gable roof, covered with tiles.</summary>
+        public const int TileSubmesh = 0;
 
         /// <summary>Gable walls and the ceiling seen from inside.</summary>
         public const int WallSubmesh = 1;
 
-        public const int SubmeshCount = 2;
+        /// <summary>Plain parts of a roof: edges, undersides and the whole flat roof.</summary>
+        public const int TrimSubmesh = 2;
+
+        public const int SubmeshCount = 3;
 
         private const float Overhang = 0.35f;
         private const float FlatThickness = 0.2f;
@@ -53,7 +57,8 @@ namespace HouseBuilder.View
                 SideOverhang(building, level, roof.Region, Vector2Int.up));
 
             GableRoofMesh.Append(data, (Vector2)bounds.Min * size, (Vector2)(bounds.Max + Vector2Int.one) * size,
-                roof.Data.RidgeAlongX, GridSettings.WallThickness / 2f, overhang, RoofSubmesh, WallSubmesh);
+                roof.Data.RidgeAlongX, GridSettings.WallThickness / 2f, overhang, TileSubmesh, TrimSubmesh,
+                WallSubmesh);
         }
 
         // No overhang on a side where the upper storey stands: it would stick into its rooms.
@@ -115,7 +120,7 @@ namespace HouseBuilder.View
         {
             data.AddQuad(Vector3.up,
                 new Vector3(min.x, FlatThickness, min.y), new Vector3(min.x, FlatThickness, max.y),
-                new Vector3(max.x, FlatThickness, max.y), new Vector3(max.x, FlatThickness, min.y), RoofSubmesh);
+                new Vector3(max.x, FlatThickness, max.y), new Vector3(max.x, FlatThickness, min.y), TrimSubmesh);
         }
 
         // A box outside the cell: next to one side, or at the corner between two sides.
@@ -126,7 +131,7 @@ namespace HouseBuilder.View
             float x1 = outward.x > 0 ? max.x + Overhang : outward.x < 0 ? min.x : max.x;
             float z0 = outward.y > 0 ? max.y : outward.y < 0 ? min.y - Overhang : min.y;
             float z1 = outward.y > 0 ? max.y + Overhang : outward.y < 0 ? min.y : max.y;
-            data.AddBox(new Vector3(x0, 0f, z0), new Vector3(x1, FlatThickness, z1), RoofSubmesh, withBottom: true);
+            data.AddBox(new Vector3(x0, 0f, z0), new Vector3(x1, FlatThickness, z1), TrimSubmesh, withBottom: true);
         }
     }
 }

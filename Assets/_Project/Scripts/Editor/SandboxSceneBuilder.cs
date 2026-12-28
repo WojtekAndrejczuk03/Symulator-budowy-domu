@@ -197,12 +197,18 @@ namespace HouseBuilder.EditorTools
             serialized.FindProperty("_woodMaterial").objectReferenceValue = wallMaterials[WallMeshBuilder.WoodSubmesh];
 
             // Order = RoofData.Color.
+            string[] roofColors = { nameof(ArtPalette.RoofTeal), nameof(ArtPalette.RoofRaspberry) };
             SerializedProperty roofMaterials = serialized.FindProperty("_roofMaterials");
-            roofMaterials.arraySize = RoofData.ColorCount;
-            roofMaterials.GetArrayElementAtIndex(0).objectReferenceValue =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.RoofTeal));
-            roofMaterials.GetArrayElementAtIndex(1).objectReferenceValue =
-                StylizedMaterialsCreator.Load(nameof(ArtPalette.RoofRaspberry));
+            SerializedProperty tileMaterials = serialized.FindProperty("_roofTileMaterials");
+            roofMaterials.arraySize = tileMaterials.arraySize = roofColors.Length;
+            for (int i = 0; i < roofColors.Length; i++)
+            {
+                roofMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
+                    StylizedMaterialsCreator.Load(roofColors[i]);
+                tileMaterials.GetArrayElementAtIndex(i).objectReferenceValue =
+                    TexturedMaterialsCreator.GetOrCreateRoofTiles(roofColors[i]);
+            }
+
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var fences = buildingObject.AddComponent<FenceView>();
